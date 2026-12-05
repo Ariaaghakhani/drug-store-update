@@ -80,7 +80,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       // BACKEND_URL: 'https://lanelle-unbronzed-carpologically.ngrok-free.dev/',
-      BACKEND_URL: 'http://localhost:8081',
+      BACKEND_URL: 'https://api.capsulepharmacy.ir',
       CMS_URL: 'https://ancient-balance-34dc5d8db0.strapiapp.com',
       // One deployment = one store. Sent as `X-Tenant` on every backend request (storefront + its staff panel).
       // Set per deployment via NUXT_PUBLIC_TENANT_ID; empty = header omitted (backend falls back to Origin/SYSTEM).
