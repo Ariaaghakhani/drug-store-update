@@ -27,25 +27,3 @@
     <ChatbotWidget />
   </div>
 </template>
-
-<script setup>
-useHead({
-  title: 'داروخانه آنلاین | سلامتی در درب منزل',
-  meta: [
-    {
-      name: 'description',
-      content:
-        'دارو و محصولات بهداشتی خود را با تحویل ایمن در منزل دریافت کنید. داروسازان مجرب ۲۴/۷ در خدمت شما',
-    },
-    {
-      property: 'og:title',
-      content: 'داروخانه آنلاین | سلامتی در درب منزل',
-    },
-    {
-      property: 'og:description',
-      content:
-        'دارو و محصولات بهداشتی خود را با تحویل ایمن در منزل دریافت کنید',
-    },
-  ],
-})
-</script>
