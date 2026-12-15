@@ -7,12 +7,12 @@
           <div class="grid lg:grid-cols-4 gap-6">
             <!-- Desktop Sidebar -->
             <aside
-              class="hidden lg:block lg:col-span-1 sticky top-8 self-start"
+              class="hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain lg:sticky lg:top-8 lg:col-span-1 lg:block lg:self-start"
             >
-              <UCard class="flex flex-col">
+              <UCard :ui="{ body: 'p-3 sm:p-4' }">
                 <!-- Logo & Brand -->
                 <div
-                  class="pb-6 border-b border-gray-200 dark:border-gray-700"
+                  class="mb-3 border-b border-gray-200 px-2 pb-3 dark:border-gray-700"
                 >
                   <!-- same as the storefront Header: the logo goes to the home page -->
                   <NuxtLink to="/" aria-label="صفحه اصلی" class="inline-flex rounded-lg">
@@ -20,65 +20,34 @@
                   </NuxtLink>
                 </div>
 
-                <!-- Navigation Menu -->
-                <nav class="space-y-1 pt-6 flex-1">
-                  <template v-for="(item, index) in menuItems" :key="item.id">
-                    <p
-                      v-if="item.group && item.group !== menuItems[index - 1]?.group"
-                      class="px-4 pt-4 pb-1 text-xs font-medium text-gray-400 dark:text-gray-500"
-                    >
-                      {{ GROUP_LABELS[item.group] }}
-                    </p>
-                    <div
-                      v-else-if="!item.group && menuItems[index - 1]?.group"
-                      class="my-3 border-t border-gray-200 dark:border-gray-700"
-                    />
-                    <NuxtLink
-                      :to="item.to"
-                      class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-right transition-colors text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
-                      active-class="!bg-teal-50 dark:!bg-teal-900/20 !text-teal-600 dark:!text-teal-400 font-medium"
-                    >
-                      <UIcon :name="item.icon" class="w-5 h-5 flex-shrink-0" />
-                      <span>{{ item.label }}</span>
-                      <UBadge
-                        v-if="item.badge !== undefined"
-                        color="neutral"
-                        variant="subtle"
-                        size="xs"
-                        class="mr-auto"
-                      >
-                        {{ item.badge }}
-                      </UBadge>
-                    </NuxtLink>
-                  </template>
-                </nav>
+                <PanelNavigation :items="menuItems" :grouped="userRole !== 'customer'" />
 
                 <!-- Quick Links + Logout (separated) -->
                 <div
-                  class="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700 space-y-1"
+                  class="mt-3 space-y-0.5 border-t border-gray-200 pt-2 dark:border-gray-700"
                 >
                   <NuxtLink
                     to="/"
-                    class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-right transition-colors text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+                    class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-right transition-colors text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
                   >
                     <UIcon
                       name="i-heroicons-home"
-                      class="w-5 h-5 flex-shrink-0"
+                      class="size-4 shrink-0"
                     />
                     <span>صفحه اصلی</span>
                   </NuxtLink>
                   <NuxtLink
                     to="/medications"
-                    class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-right transition-colors text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+                    class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-right transition-colors text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
                   >
                     <UIcon
                       name="i-heroicons-squares-2x2"
-                      class="w-5 h-5 flex-shrink-0"
+                      class="size-4 shrink-0"
                     />
                     <span>محصولات</span>
                   </NuxtLink>
                   <button
-                    class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-right transition-colors text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
+                    class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-right transition-colors text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800"
                     @click="toggleColorMode"
                   >
                     <UIcon
@@ -87,19 +56,19 @@
                           ? 'i-heroicons-sun'
                           : 'i-heroicons-moon'
                       "
-                      class="w-5 h-5 flex-shrink-0"
+                      class="size-4 shrink-0"
                     />
                     <span>{{
                       colorMode === 'dark' ? 'حالت روز' : 'حالت شب'
                     }}</span>
                   </button>
                   <button
-                    class="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-right transition-colors text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
+                    class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-right transition-colors text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
                     @click="handleLogout"
                   >
                     <UIcon
                       name="i-heroicons-arrow-right-on-rectangle"
-                      class="w-5 h-5 flex-shrink-0"
+                      class="size-4 shrink-0"
                     />
                     <span>خروج از حساب</span>
                   </button>
@@ -205,7 +174,7 @@
           <div
             v-if="isProfileMenuOpen"
             dir="rtl"
-            class="fixed bottom-16 inset-x-0 z-50 bg-white dark:bg-gray-900 rounded-t-2xl shadow-2xl"
+            class="fixed inset-x-0 bottom-16 z-50 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain rounded-t-2xl bg-white shadow-2xl dark:bg-gray-900"
           >
             <!-- User Info -->
             <div
@@ -214,6 +183,7 @@
               <NuxtLink
                 to="/panel/profile"
                 aria-label="عکس پروفایل، رفتن به اطلاعات شخصی"
+                @click="isProfileMenuOpen = false"
                 class="w-12 h-12 bg-gradient-to-br from-teal-400 to-teal-600 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
               >
                 <img v-if="avatar.url.value" :src="avatar.url.value" alt="" class="w-full h-full object-cover" />
@@ -234,27 +204,12 @@
               </div>
             </div>
 
-            <!-- Menu Items -->
-            <nav class="px-3 py-3 space-y-0.5">
-              <NuxtLink
-                v-for="item in menuItems"
-                :key="item.id"
-                :to="item.to"
-                class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-                active-class="!bg-teal-50 dark:!bg-teal-900/20 !text-teal-600 dark:!text-teal-400 font-medium"
-                @click="isProfileMenuOpen = false"
-              >
-                <UIcon :name="item.icon" class="w-5 h-5 flex-shrink-0" />
-                <span class="flex-1">{{ item.label }}</span>
-                <UBadge
-                  v-if="item.badge !== undefined"
-                  color="neutral"
-                  variant="subtle"
-                  size="xs"
-                  >{{ item.badge }}</UBadge
-                >
-              </NuxtLink>
-            </nav>
+            <PanelNavigation
+              :items="menuItems"
+              :grouped="userRole !== 'customer'"
+              class="px-3 py-3"
+              @select="isProfileMenuOpen = false"
+            />
 
             <!-- Dark/Light + Logout -->
             <div
@@ -333,6 +288,7 @@
                   ? 'text-teal-600 dark:text-teal-400'
                   : 'text-gray-500 dark:text-gray-400'
               "
+              :aria-expanded="isProfileMenuOpen"
               @click="isProfileMenuOpen = !isProfileMenuOpen"
             >
               <UIcon name="i-heroicons-user-circle" class="w-6 h-6" />
@@ -347,7 +303,7 @@
 
 <script setup>
 import NotificationBell from '@/components/panel/notifications/NotificationBell.vue'
-import { GROUP_LABELS } from '~/utils/panelMenus.js'
+import PanelNavigation from '@/components/panel/PanelNavigation.vue'
 
 const route = useRoute()
 const userStore = useUserStore()
