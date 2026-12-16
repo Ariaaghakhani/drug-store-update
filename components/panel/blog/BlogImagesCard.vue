@@ -11,17 +11,23 @@
         icon="i-heroicons-arrow-up-tray"
         accept="image/jpeg,image/png,image/webp"
         multiple
-        :loading="uploading"
-        @pick="upload"
+        :disabled="uploading || busyId !== null"
+        @pick="addImages"
       />
     </div>
 
     <div class="p-4 sm:p-6">
-      <p v-if="!images.length" class="text-sm text-gray-500 dark:text-gray-400 text-center py-6">
+      <div v-if="pendingImages.length" class="mb-4 space-y-3">
+        <BlogImagePreviews :images="pendingImages" :disabled="uploading" @remove="removeImage" />
+        <UButton color="primary" size="sm" :loading="uploading" :disabled="busyId !== null" @click="upload">
+          ذخیره عکس‌ها
+        </UButton>
+      </div>
+      <p v-if="!images.length && !pendingImages.length" class="text-sm text-gray-500 dark:text-gray-400 text-center py-6">
         هنوز عکسی برای این پست ثبت نشده است
       </p>
 
-      <div v-else class="grid grid-cols-2 gap-3">
+      <div v-if="images.length" class="grid grid-cols-2 gap-3">
         <div v-for="image in images" :key="image.id" class="space-y-2 min-w-0">
           <div class="relative aspect-square rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800">
             <img :src="image.url" :alt="image.fileName" loading="lazy" class="w-full h-full object-cover">
@@ -39,7 +45,7 @@
               variant="outline"
               size="xs"
               :loading="busyId === image.id && busyAction === 'primary'"
-              :disabled="busyId !== null"
+              :disabled="uploading || busyId !== null"
               @click="setPrimary(image)"
             >
               کاور کن
@@ -49,7 +55,7 @@
               variant="ghost"
               size="xs"
               icon="i-heroicons-trash"
-              :disabled="busyId !== null"
+              :disabled="uploading || busyId !== null"
               @click="deleteTarget = image"
             >
               حذف
@@ -75,6 +81,8 @@
 <script setup>
 // Images of one blog post (BLOG_POST attachments). The cover is the primary one. Writes go to the attachment endpoints;
 // the parent reloads its image list from the `changed` event, so the post form keeps its unsaved text.
+import BlogImagePreviews from '@/components/panel/blog/BlogImagePreviews.vue'
+import { useBlogImageQueue } from '@/composables/useBlogImageQueue.js'
 import PanelConfirmDialog from '@/components/panel/PanelConfirmDialog.vue'
 import FilePickButton from '@/components/panel/FilePickButton.vue'
 import { apiErrorMessage } from '~/utils/apiError.js'
@@ -91,19 +99,19 @@ const app = useNuxtApp()
 const toast = useAppToast()
 
 const uploading = ref(false)
+const { pendingImages, addImages, removeImage, clearImages, imageFormData } = useBlogImageQueue()
 // One write at a time: the row being changed and what is happening to it
 const busyId = ref(null)
 const busyAction = ref('')
 const deleteTarget = ref(null)
 
-// Files arrive as an array (the picker is `multiple`); the batch goes in one multipart request
-const upload = async (files) => {
+const upload = async () => {
+  if (uploading.value || busyId.value !== null || !pendingImages.value.length) return
   uploading.value = true
   try {
-    const data = new FormData()
-    files.forEach((file) => data.append('files', file))
-    await app.$api.contentAdmin.uploadBlogImages(props.postId, { data })
-    toast.success(files.length > 1 ? 'عکس‌ها اضافه شد' : 'عکس اضافه شد')
+    await app.$api.contentAdmin.uploadBlogImages(props.postId, { data: imageFormData() })
+    clearImages()
+    toast.success('عکس‌ها اضافه شدند')
     emit('changed')
   } catch (e) {
     toast.error(apiErrorMessage(e, 'آپلود عکس ناموفق بود'))

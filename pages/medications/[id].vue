@@ -1,6 +1,6 @@
 <template>
   <UContainer>
-    <div class="py-12">
+    <div class="py-6 sm:py-9 lg:py-12">
       <div class="relative">
         <Transition name="sk">
           <div
@@ -19,7 +19,26 @@
             </div>
           </div>
 
-          <div v-else key="content">
+          <div v-else key="content" class="space-y-5 lg:space-y-7">
+            <nav aria-label="مسیر صفحه" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
+              <UTooltip text="بازگشت به صفحه اصلی">
+                <UButton
+                  to="/"
+                  color="primary"
+                  variant="soft"
+                  size="sm"
+                  icon="i-heroicons-home"
+                  aria-label="بازگشت به صفحه اصلی"
+                >
+                  صفحه اصلی
+                </UButton>
+              </UTooltip>
+              <UIcon name="i-heroicons-chevron-left" class="size-3.5" aria-hidden="true" />
+              <NuxtLink to="/medications" class="hover:text-brand-600 dark:hover:text-brand-300">محصولات</NuxtLink>
+              <UIcon v-if="!notFound" name="i-heroicons-chevron-left" class="size-3.5" aria-hidden="true" />
+              <span v-if="!notFound" aria-current="page" class="font-medium text-gray-700 dark:text-gray-200">{{ product.nameFa }}</span>
+            </nav>
+
             <div v-if="notFound" class="text-center py-20">
               <UIcon
                 name="i-heroicons-exclamation-triangle"
@@ -40,201 +59,304 @@
               </UButton>
             </div>
 
-            <div v-else class="space-y-16">
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
-                <!-- Gallery -->
-                <div class="space-y-3">
-                  <div
-                    class="relative aspect-square rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-800 flex items-center justify-center"
-                  >
-                    <div v-if="discountPercent > 0" class="absolute bottom-3 start-3 z-10">
-                      <UBadge color="error" variant="solid" size="lg">
-                        {{ formatCount(Math.round(discountPercent)) }}٪ تخفیف
-                      </UBadge>
+            <div v-else class="space-y-10 sm:space-y-14">
+              <div>
+                <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-10">
+                  <!-- Gallery -->
+                  <div class="mx-auto w-full max-w-[32rem] min-w-0 space-y-3 lg:max-w-none">
+                    <div
+                      class="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800"
+                    >
+                      <div v-if="discountPercent > 0" class="absolute bottom-3 start-3 z-10">
+                        <UBadge color="error" variant="solid" size="lg">
+                          {{ formatCount(Math.round(discountPercent)) }}٪ تخفیف
+                        </UBadge>
+                      </div>
+
+                      <UModal
+                        v-if="activeImage"
+                        :title="product.nameFa"
+                        :ui="{ content: 'sm:max-w-3xl', body: 'p-2 sm:p-4' }"
+                      >
+                        <button
+                          type="button"
+                          class="relative h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500"
+                          aria-label="بزرگ‌نمایی عکس محصول"
+                        >
+                          <img :src="activeImage.url" :alt="product.nameFa" class="h-full w-full object-contain" />
+                          <span class="absolute bottom-3 end-3 grid size-9 place-items-center rounded-full bg-white/90 text-gray-700 shadow-sm dark:bg-gray-950/85 dark:text-gray-200">
+                            <UIcon name="i-heroicons-magnifying-glass-plus" class="size-5" aria-hidden="true" />
+                          </span>
+                        </button>
+                        <template #body>
+                          <img :src="activeImage.url" :alt="product.nameFa" class="mx-auto max-h-[72vh] w-full rounded-lg object-contain" />
+                        </template>
+                      </UModal>
+                      <UIcon
+                        v-else
+                        name="i-heroicons-cube"
+                        class="w-32 h-32 text-gray-300 dark:text-gray-600"
+                      />
                     </div>
 
-                    <img
-                      v-if="activeImage"
-                      :src="activeImage.url"
-                      :alt="product.nameFa"
-                      class="w-full h-full object-cover"
-                    />
-                    <UIcon
-                      v-else
-                      name="i-heroicons-cube"
-                      class="w-32 h-32 text-gray-300 dark:text-gray-600"
-                    />
-                  </div>
-
-                  <div v-if="images.length > 1" class="flex gap-2 overflow-x-auto pb-1">
-                    <button
-                      v-for="(image, index) in images"
-                      :key="image.id ?? index"
-                      type="button"
-                      class="w-16 h-16 shrink-0 rounded-lg overflow-hidden border-2 transition-colors"
-                      :class="index === activeImageIndex ? 'border-brand-500' : 'border-transparent hover:border-brand-300 dark:hover:border-brand-500'"
-                      @click="activeImageIndex = index"
-                    >
-                      <img :src="image.url" :alt="product.nameFa" loading="lazy" class="w-full h-full object-cover" />
-                    </button>
-                  </div>
-                </div>
-
-                <div class="space-y-4">
-                  <UBadge
-                    v-if="product.isPrescriptionRequired"
-                    color="warning"
-                    variant="solid"
-                    size="md"
-                  >
-                    <UIcon
-                      name="i-heroicons-document-text"
-                      class="w-4 h-4 ms-1"
-                    />
-                    نسخه‌دار
-                  </UBadge>
-
-                  <h1
-                    class="text-3xl lg:text-4xl font-black text-gray-900 dark:text-white"
-                  >
-                    {{ product.nameFa }}
-                  </h1>
-                  <p
-                    v-if="product.nameEn"
-                    class="text-base text-gray-500 dark:text-gray-400"
-                  >
-                    {{ product.nameEn }}
-                  </p>
-
-                  <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-                    <NuxtLink
-                      v-if="product.brandTitle && product.brandId"
-                      :to="`/brands/${product.brandId}`"
-                      class="font-bold text-gray-600 dark:text-gray-400 hover:text-brand-500 dark:hover:text-brand-400 transition-colors"
-                    >
-                      برند: {{ product.brandTitle }}
-                    </NuxtLink>
-                    <span v-else-if="product.brandTitle" class="font-bold text-gray-600 dark:text-gray-400">
-                      برند: {{ product.brandTitle }}
-                    </span>
-
-                    <span v-if="product.reviewCount" class="flex items-center gap-1 text-gray-600 dark:text-gray-400">
-                      <UIcon name="i-heroicons-star-solid" class="w-4 h-4 text-yellow-400" />
-                      <span class="font-bold text-gray-900 dark:text-white">
-                        {{ Number(product.rating || 0).toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }}
-                      </span>
-                      ({{ formatCount(product.reviewCount) }} نظر)
-                    </span>
-                  </div>
-
-                  <!-- Variants (colour, size, ...) -->
-                  <div v-if="variants.length > 0" class="space-y-2">
-                    <p class="text-sm font-bold text-gray-900 dark:text-white">انتخاب گزینه</p>
-                    <div class="flex flex-wrap gap-2">
-                      <UButton
-                        v-for="variant in variants"
-                        :key="variant.id"
-                        size="md"
-                        color="neutral"
-                        :variant="variant.id === selectedVariantId ? 'solid' : 'outline'"
-                        :disabled="variant.availableQuantity <= 0"
-                        @click="selectedVariantId = variant.id"
+                    <div v-if="images.length > 1" class="flex gap-2 overflow-x-auto pb-1">
+                      <button
+                        v-for="(image, index) in images"
+                        :key="image.id ?? index"
+                        type="button"
+                        class="size-16 shrink-0 overflow-hidden rounded-xl border-2 bg-gray-100 transition-colors sm:size-[4.5rem] dark:bg-gray-800"
+                        :aria-label="`نمایش تصویر ${index + 1}`"
+                        :aria-pressed="index === activeImageIndex"
+                        :class="index === activeImageIndex ? 'border-brand-500' : 'border-transparent hover:border-brand-300 dark:hover:border-brand-500'"
+                        @click="activeImageIndex = index"
                       >
-                        {{ variantLabel(variant) }}
+                        <img :src="image.url" alt="" loading="lazy" class="h-full w-full object-cover" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="min-w-0 space-y-4 lg:pt-3">
+                    <UBadge
+                      v-if="product.isPrescriptionRequired"
+                      color="warning"
+                      variant="solid"
+                      size="md"
+                    >
+                      <UIcon
+                        name="i-heroicons-document-text"
+                        class="w-4 h-4 ms-1"
+                      />
+                      نسخه‌دار
+                    </UBadge>
+
+                    <h1
+                      class="text-2xl font-black leading-snug text-gray-900 sm:text-3xl lg:text-4xl dark:text-white"
+                    >
+                      {{ product.nameFa }}
+                    </h1>
+                    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                      <NuxtLink
+                        v-if="product.brandTitle && product.brandId"
+                        :to="`/brands/${product.brandId}`"
+                        class="font-bold text-gray-600 dark:text-gray-400 hover:text-brand-500 dark:hover:text-brand-400 transition-colors"
+                      >
+                        برند: {{ product.brandTitle }}
+                      </NuxtLink>
+                      <span v-else-if="product.brandTitle" class="font-bold text-gray-600 dark:text-gray-400">
+                        برند: {{ product.brandTitle }}
+                      </span>
+
+                      <span v-if="product.nameEn" dir="ltr" class="text-gray-500 dark:text-gray-400">{{ product.nameEn }}</span>
+
+                      <span v-if="product.reviewCount" class="flex items-center gap-1 text-gray-600 dark:text-gray-400">
+                        <UIcon name="i-heroicons-star-solid" class="w-4 h-4 text-yellow-400" />
+                        <span class="font-bold text-gray-900 dark:text-white">
+                          {{ Number(product.rating || 0).toLocaleString('fa-IR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }}
+                        </span>
+                        ({{ formatCount(product.reviewCount) }} نظر)
+                      </span>
+                    </div>
+
+                    <!-- Variants (colour, size, ...) -->
+                    <div v-if="variants.length > 0" class="space-y-2">
+                      <p class="text-sm font-bold text-gray-900 dark:text-white">انتخاب گزینه</p>
+                      <div class="flex flex-wrap gap-2">
+                        <UButton
+                          v-for="variant in variants"
+                          :key="variant.id"
+                          size="md"
+                          color="neutral"
+                          :variant="variant.id === selectedVariantId ? 'solid' : 'outline'"
+                          :disabled="variant.availableQuantity <= 0"
+                          @click="selectedVariantId = variant.id"
+                        >
+                          {{ variantLabel(variant) }}
+                        </UButton>
+                      </div>
+                    </div>
+
+                    <p
+                      v-if="product.description"
+                      class="whitespace-pre-line text-sm leading-7 text-gray-700 sm:text-base dark:text-gray-300"
+                    >
+                      {{ product.description }}
+                    </p>
+
+                    <div class="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-800 dark:bg-gray-900">
+                      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4 dark:border-gray-800">
+                        <div class="space-y-1">
+                          <p class="text-2xl font-black text-gray-900 sm:text-3xl dark:text-white">
+                            {{ formatCount(finalPrice) }}
+                            <span class="text-base font-medium">تومان</span>
+                          </p>
+                          <div v-if="discountPercent > 0" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                            <p class="text-gray-500 line-through dark:text-gray-400">{{ formatPrice(basePrice) }}</p>
+                            <p v-if="savings > 0" class="font-medium text-error">{{ formatPrice(savings) }} صرفه‌جویی</p>
+                          </div>
+                        </div>
+                        <UBadge v-if="inStock === true" color="success" variant="subtle" size="md">موجود</UBadge>
+                        <UBadge v-else-if="inStock === false" color="error" variant="subtle" size="md">ناموجود</UBadge>
+                      </div>
+
+                      <div class="flex items-stretch gap-2 sm:gap-3">
+                        <UButton
+                          block
+                          color="primary"
+                          size="xl"
+                          icon="i-heroicons-shopping-cart"
+                          class="min-w-0 flex-1 justify-center"
+                          :disabled="inStock === false || needsVariant"
+                          @click="handleAddToCart"
+                        >
+                          {{ addToCartLabel }}
+                        </UButton>
+                        <UButton
+                          v-if="wishlistEnabled"
+                          square
+                          color="primary"
+                          variant="outline"
+                          size="xl"
+                          class="shrink-0"
+                          :icon="wished ? 'i-heroicons-heart-solid' : 'i-heroicons-heart'"
+                          :aria-label="wished ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'"
+                          :aria-pressed="wished"
+                          :title="wished ? 'حذف از علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها'"
+                          :loading="togglingWish"
+                          @click="toggleWishlist"
+                        />
+                      </div>
+
+                      <UButton
+                        v-if="stockAlertsEnabled && inStock === false"
+                        block
+                        color="primary"
+                        variant="soft"
+                        :icon="alerted ? 'i-heroicons-bell-alert-solid' : 'i-heroicons-bell-alert'"
+                        :loading="togglingAlert"
+                        @click="toggleStockAlert"
+                      >
+                        {{ alerted ? 'لغو خبرم کن' : 'موجود شد خبرم کن' }}
                       </UButton>
                     </div>
-                  </div>
 
-                  <!-- Price -->
-                  <div class="space-y-1">
-                    <p class="text-3xl font-black text-gray-900 dark:text-white">
-                      {{ formatCount(finalPrice) }}
-                      <span class="text-lg font-medium">تومان</span>
-                    </p>
-                    <div v-if="discountPercent > 0" class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <p class="text-lg text-gray-500 dark:text-gray-400 line-through">
-                        {{ formatPrice(basePrice) }}
-                      </p>
-                      <p v-if="savings > 0" class="text-sm font-medium text-error">
-                        {{ formatPrice(savings) }} صرفه‌جویی
-                      </p>
+                    <div v-if="hasAdditionalInfo" class="flex justify-center">
+                      <UButton
+                        id="product-additional-info-toggle"
+                        color="primary"
+                        variant="link"
+                        :trailing-icon="additionalInfoOpen ? 'i-heroicons-chevron-up' : 'i-heroicons-chevron-down'"
+                        aria-controls="product-additional-info"
+                        :aria-expanded="additionalInfoOpen"
+                        @click="toggleAdditionalInfo"
+                      >
+                        {{ additionalInfoOpen ? 'بستن اطلاعات تکمیلی' : 'مشخصات و اطلاعات مصرف' }}
+                      </UButton>
                     </div>
-                  </div>
-
-                  <UBadge v-if="inStock === true" color="success" variant="subtle" size="md">
-                    موجود
-                  </UBadge>
-                  <UBadge v-else-if="inStock === false" color="error" variant="subtle" size="md">
-                    ناموجود
-                  </UBadge>
-
-                  <p
-                    v-if="product.description"
-                    class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line"
-                  >
-                    {{ product.description }}
-                  </p>
-
-                  <UButton
-                    block
-                    color="primary"
-                    size="xl"
-                    icon="i-heroicons-shopping-cart"
-                    class="mt-4"
-                    :disabled="inStock === false || needsVariant"
-                    @click="handleAddToCart"
-                  >
-                    {{ addToCartLabel }}
-                  </UButton>
-
-                  <div v-if="wishlistEnabled || (stockAlertsEnabled && inStock === false)" class="flex gap-2">
-                    <UButton
-                      v-if="wishlistEnabled"
-                      block
-                      color="neutral"
-                      variant="outline"
-                      :icon="wished ? 'i-heroicons-heart-solid' : 'i-heroicons-heart'"
-                      :loading="togglingWish"
-                      @click="toggleWishlist"
-                    >
-                      {{ wished ? 'در علاقه‌مندی‌ها' : 'افزودن به علاقه‌مندی‌ها' }}
-                    </UButton>
-                    <UButton
-                      v-if="stockAlertsEnabled && inStock === false"
-                      block
-                      color="neutral"
-                      variant="outline"
-                      :icon="alerted ? 'i-heroicons-bell-alert-solid' : 'i-heroicons-bell-alert'"
-                      :loading="togglingAlert"
-                      @click="toggleStockAlert"
-                    >
-                      {{ alerted ? 'لغو خبرم کن' : 'موجود شد خبرم کن' }}
-                    </UButton>
                   </div>
                 </div>
               </div>
 
               <!-- Specs + pharmacy info -->
-              <section v-if="specs.length > 0 || infoSections.length > 0" class="space-y-6">
-                <h2 class="text-2xl font-black text-gray-900 dark:text-white">
-                  مشخصات <span class="text-brand-500">محصول</span>
-                </h2>
-
-                <UCard v-if="specs.length > 0" :ui="{ body: 'p-0' }">
-                  <dl class="divide-y divide-gray-100 dark:divide-gray-800">
-                    <div v-for="spec in specs" :key="spec.name" class="flex gap-4 px-4 sm:px-6 py-3 text-sm">
-                      <dt class="w-40 shrink-0 text-gray-500 dark:text-gray-400">{{ spec.name }}</dt>
-                      <dd class="text-gray-900 dark:text-white">{{ spec.value }}</dd>
+              <section
+                v-if="hasAdditionalInfo"
+                v-show="additionalInfoOpen"
+                id="product-additional-info"
+                ref="additionalInfoSection"
+                aria-labelledby="product-additional-info-heading"
+                class="min-w-0 scroll-mt-24"
+              >
+                <div class="overflow-hidden rounded-2xl border border-brand-200/60 bg-white shadow-sm dark:border-brand-900/60 dark:bg-gray-900">
+                  <div class="flex flex-wrap items-center justify-between gap-4 bg-brand-50/80 px-4 py-4 sm:px-6 dark:bg-brand-950/30">
+                    <div class="flex items-center gap-3">
+                      <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-300">
+                        <UIcon name="i-heroicons-clipboard-document-list" class="size-5" aria-hidden="true" />
+                      </span>
+                      <h2 id="product-additional-info-heading" class="text-xl font-black text-gray-900 sm:text-2xl dark:text-white">
+                        اطلاعات تکمیلی <span class="text-brand-600 dark:text-brand-400">محصول</span>
+                      </h2>
                     </div>
-                  </dl>
-                </UCard>
 
-                <UCard v-for="section in infoSections" :key="section.key" :ui="{ body: 'p-4 sm:p-6' }">
-                  <h3 class="font-bold text-gray-900 dark:text-white mb-2">{{ section.title }}</h3>
-                  <p class="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-line">
-                    {{ section.text }}
-                  </p>
-                </UCard>
+                    <dl v-if="healthCode" class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-white px-3 py-2 text-sm ring-1 ring-brand-200/60 dark:bg-gray-900 dark:ring-brand-900/80">
+                      <dt class="font-medium text-gray-600 dark:text-gray-300">کد بهداشتی (IRC)</dt>
+                      <dd dir="ltr" class="break-all font-mono font-semibold text-brand-700 dark:text-brand-300">{{ healthCode }}</dd>
+                    </dl>
+                  </div>
+
+                  <div v-if="specs.length || infoSections.length || ingredientAmounts.length" class="space-y-5 p-4 sm:p-6">
+                    <div v-if="specs.length" class="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+                      <h3 class="font-bold text-gray-900 dark:text-white">مشخصات محصول</h3>
+                      <dl class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                        <div v-for="spec in specs" :key="spec.name" class="min-w-0 rounded-lg bg-gray-50 px-3 py-2.5 text-sm dark:bg-gray-800/60">
+                          <dt class="text-gray-500 dark:text-gray-400">{{ spec.name }}</dt>
+                          <dd class="mt-1 break-words font-medium text-gray-900 dark:text-white">{{ spec.value }}</dd>
+                        </div>
+                      </dl>
+                    </div>
+
+                    <div v-if="infoSections.length" class="grid gap-3 sm:grid-cols-2">
+                      <div
+                        v-for="section in infoSections"
+                        :key="section.key"
+                        class="min-w-0 rounded-xl border p-4"
+                        :class="section.key === 'warnings' || section.key === 'contraindications'
+                          ? 'border-amber-200/80 bg-amber-50/70 dark:border-amber-900/60 dark:bg-amber-950/20'
+                          : 'border-gray-200 bg-gray-50/70 dark:border-gray-800 dark:bg-gray-800/40'"
+                      >
+                        <h3 class="flex items-center gap-2 font-bold text-gray-900 dark:text-white">
+                          <UIcon :name="INFO_ICONS[section.key]" class="size-5 shrink-0 text-brand-600 dark:text-brand-400" aria-hidden="true" />
+                          {{ section.title }}
+                        </h3>
+                        <p class="mt-2 whitespace-pre-line break-words text-sm leading-7 text-gray-700 dark:text-gray-300">
+                          {{ section.text }}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div v-if="ingredientAmounts.length" class="overflow-hidden rounded-xl border border-gray-200 dark:border-gray-800">
+                      <h3 id="product-ingredients-heading" class="flex items-center gap-2 border-b border-gray-200 px-4 py-3.5 font-bold text-gray-900 dark:border-gray-800 dark:text-white">
+                        <UIcon name="i-heroicons-table-cells" class="size-5 text-brand-600 dark:text-brand-400" aria-hidden="true" />
+                        جدول ترکیبات
+                      </h3>
+                      <div class="overflow-x-auto">
+                        <table aria-labelledby="product-ingredients-heading" class="w-full min-w-[28rem] text-sm">
+                          <thead class="bg-brand-50 text-brand-800 dark:bg-brand-950/30 dark:text-brand-200">
+                            <tr>
+                              <th scope="col" class="px-4 py-3 text-start">نام ماده</th>
+                              <th scope="col" class="px-4 py-3 text-start">مقدار در هر وعده</th>
+                              <th scope="col" class="px-4 py-3 text-start">واحد</th>
+                              <th scope="col" class="px-4 py-3 text-start">درصد نیاز روزانه</th>
+                            </tr>
+                          </thead>
+                          <tbody class="divide-y divide-gray-100 text-gray-700 dark:divide-gray-800 dark:text-gray-300">
+                            <tr v-for="(row, index) in ingredientAmounts" :key="index" class="even:bg-gray-50/75 dark:even:bg-gray-800/40">
+                              <th scope="row" class="px-4 py-3 text-start font-semibold text-gray-900 dark:text-white">{{ row.name }}</th>
+                              <td class="whitespace-nowrap px-4 py-3 font-medium tabular-nums">{{ formatIngredientNumber(row.amountPerServing) }}</td>
+                              <td class="px-4 py-3">{{ row.unit }}</td>
+                              <td class="px-4 py-3">
+                                <span v-if="row.dailyValuePercent != null" class="inline-flex rounded-full bg-brand-50 px-2.5 py-0.5 font-semibold tabular-nums text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
+                                  {{ formatIngredientNumber(row.dailyValuePercent) }}٪
+                                </span>
+                                <span v-else class="text-gray-500 dark:text-gray-400">—</span>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-center border-t border-gray-100 px-4 py-3 dark:border-gray-800">
+                    <UButton
+                      color="primary"
+                      variant="soft"
+                      size="lg"
+                      icon="i-heroicons-chevron-up"
+                      @click="closeAdditionalInfo"
+                    >
+                      بستن این بخش
+                    </UButton>
+                  </div>
+                </div>
               </section>
 
               <RelatedGoods :goods-id="product.id" />
@@ -249,6 +371,7 @@
 </template>
 
 <script setup>
+import { MEDICAL_INFO_FIELDS } from '@/utils/medicalInfo'
 import { ref, computed } from 'vue'
 import { useCartStore } from '~/stores/cart'
 
@@ -256,6 +379,7 @@ const route = useRoute()
 const app = useNuxtApp()
 const cartStore = useCartStore()
 const toast = useAppToast()
+const guestWishlist = useGuestWishlist()
 const { formatPrice, formatCount } = useFormat()
 const { profile: storeProfile, wishlistEnabled, stockAlertsEnabled, goodsQuestionsEnabled, variantsEnabled } =
   useStoreProfile()
@@ -333,14 +457,55 @@ const INFO_SECTIONS = [
   { key: 'storageConditions', title: 'شرایط نگهداری' },
   { key: 'ingredients', title: 'ترکیبات' },
 ]
+const INFO_ICONS = {
+  usageInstructions: 'i-heroicons-clock',
+  warnings: 'i-heroicons-exclamation-triangle',
+  sideEffects: 'i-heroicons-heart',
+  storageConditions: 'i-heroicons-archive-box',
+  ingredients: 'i-heroicons-list-bullet',
+  indications: 'i-heroicons-clipboard-document-check',
+  drugInteractions: 'i-heroicons-arrows-right-left',
+  contraindications: 'i-heroicons-no-symbol',
+  pregnancyAndBreastfeeding: 'i-heroicons-user',
+}
+
 const infoSections = computed(() =>
-  INFO_SECTIONS.map((section) => ({ ...section, text: htmlToText(product.value?.info?.[section.key]) })).filter(
-    (section) => section.text
-  )
+  (product.value?.medicalInfoEnabled ? [...INFO_SECTIONS, ...MEDICAL_INFO_FIELDS] : INFO_SECTIONS)
+    .map((section) => ({ ...section, text: htmlToText(product.value?.info?.[section.key]) }))
+    .filter((section) => section.text)
 )
+
+const ingredientAmounts = computed(() =>
+  product.value?.medicalInfoEnabled ? (product.value.info?.ingredientAmounts ?? []) : []
+)
+const healthCode = computed(() =>
+  product.value?.medicalInfoEnabled ? product.value.info?.healthCode : null
+)
+const ingredientNumberFormatter = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 6 })
+const formatIngredientNumber = (value) => ingredientNumberFormatter.format(value)
+const hasAdditionalInfo = computed(() =>
+  specs.value.length > 0 || infoSections.value.length > 0 || ingredientAmounts.value.length > 0 || Boolean(healthCode.value)
+)
+const additionalInfoOpen = ref(false)
+const additionalInfoSection = ref(null)
+
+async function toggleAdditionalInfo() {
+  additionalInfoOpen.value = !additionalInfoOpen.value
+  if (additionalInfoOpen.value) {
+    await nextTick()
+    additionalInfoSection.value?.scrollIntoView({ block: 'start' })
+  }
+}
+
+async function closeAdditionalInfo() {
+  additionalInfoOpen.value = false
+  await nextTick()
+  document.getElementById('product-additional-info-toggle')?.focus()
+}
 
 // ---------- load ----------
 const fetchProduct = async () => {
+  additionalInfoOpen.value = false
   pending.value = true
   notFound.value = false
 
@@ -391,8 +556,14 @@ const handleAddToCart = () => {
   }
 }
 
-// ---------- wishlist / "notify me" (login required; guests are sent to login and brought back) ----------
-const wished = ref(false)
+// ---------- wishlist / stock alerts ----------
+const accountWishedId = ref(null)
+let wishlistLoadVersion = 0
+const wishlistGoodsId = computed(() => product.value.parentId ?? product.value.id)
+const wished = computed(() => guestWishlist.loggedIn.value
+  ? accountWishedId.value === wishlistGoodsId.value && wishlistGoodsId.value != null
+  : guestWishlist.items.value.some((item) => item.goodsId === wishlistGoodsId.value)
+)
 const alerted = ref(false)
 const togglingWish = ref(false)
 const togglingAlert = ref(false)
@@ -406,25 +577,54 @@ const requireLogin = () => {
 const loadUserFlags = async () => {
   if (!app.$auth.loggedIn) return
   const id = Number(route.params.id)
-  try {
-    if (wishlistEnabled.value) {
-      wished.value = ((await app.$api.storefront.listWishlistIds()).data.data ?? []).includes(id)
+  const targetId = wishlistGoodsId.value
+  if (wishlistEnabled.value && targetId) {
+    const version = ++wishlistLoadVersion
+    try {
+      await guestWishlist.merge()
+      const ids = (await app.$api.storefront.listWishlistIds()).data.data ?? []
+      if (version === wishlistLoadVersion && guestWishlist.loggedIn.value && targetId === wishlistGoodsId.value) {
+        accountWishedId.value = ids.includes(targetId) ? targetId : null
+      }
+    } catch {
+      // The product can still be viewed when the wishlist request fails.
     }
-    if (stockAlertsEnabled.value) {
-      alerted.value = ((await app.$api.storefront.listStockAlertIds()).data.data ?? []).includes(id)
+  }
+  if (stockAlertsEnabled.value) {
+    try {
+      const ids = (await app.$api.storefront.listStockAlertIds()).data.data ?? []
+      if (id === Number(route.params.id)) alerted.value = ids.includes(id)
+    } catch {
+      // Stock alert state is optional on the product page.
     }
-  } catch {
-    // hearts just start unfilled
   }
 }
 
 const toggleWishlist = async () => {
-  if (!requireLogin()) return
+  const goodsId = wishlistGoodsId.value
+  if (!goodsId || togglingWish.value) return
+  const wasWished = wished.value
+  if (!guestWishlist.loggedIn.value) {
+    if (wasWished) guestWishlist.remove(goodsId)
+    else guestWishlist.add({
+      goodsId,
+      goodsName: product.value.nameFa,
+      card: { imageUrl: images.value[0]?.url ?? null },
+    })
+    toast.success(wasWished ? 'از علاقه‌مندی‌ها حذف شد' : 'به علاقه‌مندی‌ها اضافه شد')
+    return
+  }
+
   togglingWish.value = true
+  wishlistLoadVersion++
   try {
-    if (wished.value) await app.$api.storefront.removeFromWishlist(product.value.id)
-    else await app.$api.storefront.addToWishlist(product.value.id)
-    wished.value = !wished.value
+    await guestWishlist.merge()
+    if (wasWished) {
+      await app.$api.storefront.removeFromWishlist(goodsId)
+      guestWishlist.remove(goodsId)
+    } else await app.$api.storefront.addToWishlist(goodsId)
+    if (goodsId === wishlistGoodsId.value) accountWishedId.value = wasWished ? null : goodsId
+    toast.success(wasWished ? 'از علاقه‌مندی‌ها حذف شد' : 'به علاقه‌مندی‌ها اضافه شد')
   } catch (error) {
     toast.error('ذخیره علاقه‌مندی ناموفق بود', error?.response?.data?.message)
   } finally {
@@ -447,16 +647,18 @@ const toggleStockAlert = async () => {
 }
 
 // flags arrive async (store profile), so reload the user's state once they are known
-watch([wishlistEnabled, stockAlertsEnabled], loadUserFlags)
+watch([wishlistEnabled, stockAlertsEnabled, wishlistGoodsId, guestWishlist.loggedIn], () => {
+  if (!guestWishlist.loggedIn.value) accountWishedId.value = null
+  void loadUserFlags()
+})
 
 // opening another product from the related rows reuses this component
 watch(
   () => route.params.id,
   () => {
-    wished.value = false
+    accountWishedId.value = null
     alerted.value = false
     fetchProduct()
-    loadUserFlags()
     if (import.meta.client) window.scrollTo({ top: 0 })
   }
 )
@@ -465,7 +667,7 @@ const pageTitle = ref('جزئیات محصول | داروخانه آنلاین')
 useHead({ title: pageTitle })
 
 onMounted(() => {
+  guestWishlist.load()
   fetchProduct()
-  loadUserFlags()
 })
 </script>

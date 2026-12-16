@@ -1,13 +1,22 @@
 <template>
   <header
-    class="sticky top-0 z-50 duration-300 bg-white/50 backdrop-blur-sm dark:bg-gray-900 dark:border-b dark:border-b-brand-700/50"
+    class="sticky top-0 z-50 border-b border-gray-100 duration-300 bg-white/95 backdrop-blur-sm dark:bg-gray-900 dark:border-b dark:border-b-brand-700/50"
   >
     <div class="mx-auto px-4 lg:px-8">
       <div class="flex items-center justify-between h-16 lg:h-20 gap-4">
-        <!-- Logo -->
-        <NuxtLink to="/" class="flex-shrink-0">
-          <BrandLogo text-class="text-xl lg:text-2xl" />
-        </NuxtLink>
+        <div class="flex shrink-0 items-center gap-1">
+          <!-- Mobile Menu Toggle -->
+          <button
+            class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
+            aria-label="منو"
+            @click="toggleMobileMenu"
+          >
+            <UIcon name="i-heroicons-bars-3" class="w-5 h-5" />
+          </button>
+          <NuxtLink to="/" class="flex-shrink-0">
+            <BrandLogo text-class="text-xl lg:text-2xl" />
+          </NuxtLink>
+        </div>
 
         <!-- Desktop Navigation -->
         <nav
@@ -63,6 +72,16 @@
           <!-- Search -->
           <HeaderSearch />
 
+          <NuxtLink
+            v-if="wishlistEnabled"
+            to="/wishlist"
+            class="relative flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition-all hover:bg-teal-50 hover:text-teal-600 dark:text-gray-300 dark:hover:bg-teal-950 dark:hover:text-teal-400"
+            aria-label="علاقه‌مندی‌ها"
+            title="علاقه‌مندی‌ها"
+          >
+            <UIcon name="i-heroicons-heart" class="size-5" aria-hidden="true" />
+          </NuxtLink>
+
           <!-- Cart -->
           <button
             ref="cartButton"
@@ -103,23 +122,15 @@
           </button>
 
           <UButton
-            class="p-4 hidden md:flex"
+            class="hidden md:inline-flex"
             icon="mdi:headset"
             to="/supports"
-            size="xl"
-            dir="ltr"
+            size="sm"
+            variant="ghost"
           >
-            تماس با پشتیبانی
+            پشتیبانی
           </UButton>
 
-          <!-- Mobile Menu Toggle -->
-          <button
-            class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
-            aria-label="منو"
-            @click="toggleMobileMenu"
-          >
-            <UIcon name="i-heroicons-bars-3" class="w-5 h-5" />
-          </button>
         </div>
       </div>
     </div>
@@ -423,7 +434,8 @@ export default {
   name: 'AppHeader',
   setup() {
     const cartStore = useCartStore()
-    return { cartStore }
+    const { wishlistEnabled } = useStoreProfile()
+    return { cartStore, wishlistEnabled }
   },
   data() {
     return {

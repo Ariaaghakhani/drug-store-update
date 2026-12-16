@@ -34,17 +34,24 @@
             />
           </UFormField>
 
+          <USwitch
+            v-if="kind === 'category'"
+            v-model="form.medicalInfoEnabled"
+            label="فعال‌سازی اطلاعات دارویی"
+            description="فیلدهای دارویی برای کالاهای این دسته فعال می‌شوند."
+          />
+
           <UFormField v-if="kind !== 'category'" label="توضیحات">
             <UTextarea v-model="form.description" :rows="3" class="w-full" />
           </UFormField>
 
-          <div v-if="kind === 'brand'" class="space-y-1.5">
-            <p class="text-xs font-medium text-gray-700 dark:text-gray-300">لوگو</p>
+          <div v-if="kind !== 'tag'" class="space-y-1.5">
+            <p class="text-xs font-medium text-gray-700 dark:text-gray-300">{{ kind === 'category' ? 'تصویر دسته‌بندی' : 'لوگو' }}</p>
             <div class="flex items-center gap-3">
               <button
                 type="button"
                 class="w-20 h-20 rounded-xl overflow-hidden border-2 border-dashed border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800 flex items-center justify-center text-gray-400 dark:text-gray-500 hover:border-brand-500 hover:text-brand-500 dark:hover:border-brand-400 dark:hover:text-brand-400 transition-colors"
-                :aria-label="logoUrl ? 'تعویض لوگو' : 'افزودن لوگو'"
+                :aria-label="logoUrl ? 'تعویض تصویر' : 'افزودن تصویر'"
                 @click="fileInput?.click()"
               >
                 <img v-if="logoUrl" :src="logoUrl" alt="" class="w-full h-full object-contain" />
@@ -52,13 +59,13 @@
               </button>
               <div class="flex flex-col gap-1.5">
                 <UButton color="neutral" variant="outline" size="sm" icon="i-heroicons-arrow-up-tray" @click="fileInput?.click()">
-                  {{ logoUrl ? 'تعویض لوگو' : 'انتخاب لوگو' }}
+                  {{ logoUrl ? 'تعویض تصویر' : 'انتخاب تصویر' }}
                 </UButton>
                 <UButton v-if="logoUrl" color="error" variant="soft" size="sm" icon="i-heroicons-trash" @click="removeLogo">
-                  حذف لوگو
+                  حذف تصویر
                 </UButton>
               </div>
-              <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onLogoPicked" />
+              <input ref="fileInput" type="file" :accept="kind === 'category' ? 'image/png,image/jpeg,image/webp' : 'image/*'" class="hidden" @change="onLogoPicked" />
             </div>
           </div>
         </div>
@@ -113,9 +120,10 @@ const BRAND_REFERENCE = 'Brand'
 
 const app = useNuxtApp()
 const toast = useAppToast()
+const { load: refreshStoreCategories } = useStoreCategories()
 
 const meta = computed(() => KIND_META[props.kind])
-const form = reactive({ name: '', description: '', parentId: null })
+const form = reactive({ name: '', description: '', parentId: null, medicalInfoEnabled: false })
 const saving = ref(false)
 
 const fileInput = ref(null)
@@ -134,12 +142,14 @@ const parentItems = computed(() =>
 watch(
   () => props.open,
   (open) => {
+    removeLogo()
     if (!open) return
     form.name = props.item?.name ?? props.item?.title ?? ''
     form.description = props.item?.description ?? ''
     form.parentId = props.item?.parentId ?? null
+    form.medicalInfoEnabled = props.item?.medicalInfoEnabled === true
     existingLogos.value = []
-    logo.value = null
+    if (props.kind === 'category' && props.item?.imageUrl) logo.value = { url: props.item.imageUrl }
     if (props.kind === 'brand' && props.item) loadLogo(props.item.id)
   }
 )
@@ -147,6 +157,7 @@ watch(
 async function loadLogo(brandId) {
   try {
     const response = await app.$api.attachment.byReference({ data: { referenceType: BRAND_REFERENCE, referenceId: brandId } })
+    if (!props.open || props.kind !== 'brand' || props.item?.id !== brandId) return
     existingLogos.value = response.data.data ?? []
     const current = existingLogos.value.find((attachment) => attachment.isPrimary) ?? existingLogos.value[0]
     if (current?.url && !logo.value) logo.value = { url: current.url }
@@ -159,6 +170,10 @@ function onLogoPicked(event) {
   const file = event.target.files?.[0]
   event.target.value = ''
   if (!file) return
+  if (props.kind === 'category' && !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    toast.error('تصویر باید PNG، JPEG یا WebP باشد')
+    return
+  }
   if (logo.value?.file) URL.revokeObjectURL(logo.value.url)
   logo.value = { file, url: URL.createObjectURL(file) }
 }
@@ -174,7 +189,13 @@ function saveItem() {
   const editing = props.item
 
   if (props.kind === 'category') {
-    const body = { name, parentId: form.parentId ?? null, sortOrder: editing?.sortOrder, code: editing?.code }
+    const body = {
+      name,
+      parentId: form.parentId ?? null,
+      sortOrder: editing?.sortOrder,
+      code: editing?.code,
+      medicalInfoEnabled: form.medicalInfoEnabled,
+    }
     // a root category needs its scope; a child takes the parent's
     if (!editing && !body.parentId) body.categoryScopeId = props.productScopeId
     return editing
@@ -212,11 +233,31 @@ async function saveLogo(brandId) {
   await app.$api.attachment.uploadAttachment({ data: formData })
 }
 
+async function saveCategoryImage(categoryId) {
+  if (logo.value?.file) {
+    const data = new FormData()
+    data.append('file', logo.value.file)
+    await app.$api.catalog.uploadCategoryImage(categoryId, { data })
+  } else if (!logo.value && props.item?.imageUrl) {
+    await app.$api.catalog.deleteCategoryImage(categoryId)
+  }
+}
+
+onBeforeUnmount(removeLogo)
+
 async function save() {
   saving.value = true
   try {
     const response = await saveItem()
     const saved = response.data.data
+    if (props.kind === 'category') {
+      try {
+        await saveCategoryImage(saved?.id ?? props.item?.id)
+      } catch (error) {
+        toast.error('دسته‌بندی ذخیره شد اما تغییر تصویر انجام نشد', error?.response?.data?.message)
+      }
+      void refreshStoreCategories(true)
+    }
     if (props.kind === 'brand') {
       try {
         await saveLogo(saved?.id ?? props.item.id)
