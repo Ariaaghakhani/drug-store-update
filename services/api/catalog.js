@@ -47,6 +47,14 @@ export default (apiCaller) => ({
     return apiCaller.post('api/categories/update', config)
   },
 
+  uploadCategoryImage(id, config) {
+    return apiCaller.post(`api/categories/${id}/image`, config)
+  },
+
+  deleteCategoryImage(id) {
+    return apiCaller.delete(`api/categories/${id}/image`)
+  },
+
   deleteCategory(config) {
     return apiCaller.post('api/categories/delete', config)
   },

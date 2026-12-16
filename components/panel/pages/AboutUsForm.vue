@@ -89,24 +89,48 @@
           <UFormField label="نشانی" :error="errors.address" class="sm:col-span-2">
             <UInput v-model="form.address" :maxlength="255" class="w-full" />
           </UFormField>
-          <UFormField label="آدرس تصویر لوگو" :error="errors.logoUrl" class="sm:col-span-2">
-            <UInput v-model="form.logoUrl" :maxlength="255" dir="ltr" class="w-full" />
+          <UFormField label="لوگوی فروشگاه" :error="logoError || errors.logoUrl" class="sm:col-span-2">
+            <div class="space-y-3 rounded-xl border border-gray-200 p-3 dark:border-gray-800">
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="grid size-16 place-items-center overflow-hidden rounded-lg bg-gray-100 dark:bg-gray-800">
+                  <img v-if="logoPreview || logoUrlPreview" :src="logoPreview || logoUrlPreview" alt="پیش‌نمایش لوگو" class="size-full object-contain p-1" />
+                  <UIcon v-else name="i-heroicons-photo" class="size-6 text-gray-500" aria-hidden="true" />
+                </div>
+                <UButton type="button" color="primary" variant="soft" icon="i-heroicons-arrow-up-tray" :disabled="saving" @click="logoInput?.click()">
+                  انتخاب تصویر
+                </UButton>
+                <UButton v-if="logoFile || form.logoUrl" type="button" color="error" variant="ghost" icon="i-heroicons-trash" :disabled="saving" @click="removeLogo">
+                  حذف لوگو
+                </UButton>
+                <input ref="logoInput" type="file" accept="image/png,image/jpeg" class="hidden" @change="pickLogo" />
+              </div>
+              <p class="text-xs text-gray-500 dark:text-gray-400">PNG یا JPEG تا ۱ مگابایت. تغییر لوگو با ذخیرهٔ فرم اعمال می‌شود.</p>
+              <UInput v-model="form.logoUrl" aria-label="آدرس تصویر لوگو" placeholder="یا آدرس تصویر لوگو را وارد کنید" :maxlength="255" :disabled="!!logoFile || saving" dir="ltr" class="w-full" />
+            </div>
           </UFormField>
           <UFormField label="ساعات کاری" :error="errors.workingHours" class="sm:col-span-2">
             <UTextarea v-model="form.workingHours" :rows="2" :maxlength="500" class="w-full" />
           </UFormField>
         </section>
 
-        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <UFormField label="اینستاگرام" :error="errors.instagram">
-            <UInput v-model="form.instagram" :maxlength="255" dir="ltr" class="w-full" />
-          </UFormField>
-          <UFormField label="تلگرام" :error="errors.telegram">
-            <UInput v-model="form.telegram" :maxlength="255" dir="ltr" class="w-full" />
-          </UFormField>
-          <UFormField label="واتس‌اپ" :error="errors.whatsapp">
-            <UInput v-model="form.whatsapp" :maxlength="255" dir="ltr" class="w-full" />
-          </UFormField>
+        <section class="space-y-4 rounded-xl border border-gray-200 p-4 dark:border-gray-800" aria-labelledby="about-social-heading">
+          <div class="space-y-1">
+            <h3 id="about-social-heading" class="text-sm font-semibold text-gray-900 dark:text-white">شبکه‌های اجتماعی</h3>
+            <p class="text-xs text-gray-500 dark:text-gray-400">
+              با ثبت لینک هر شبکه، دکمهٔ آن در فوتر فعال می‌شود.
+            </p>
+          </div>
+          <div class="grid grid-cols-1 items-start gap-4 sm:grid-cols-3">
+            <UFormField label="اینستاگرام" :error="errors.instagram" class="min-w-0">
+              <UInput v-model="form.instagram" :maxlength="255" dir="ltr" class="w-full" />
+            </UFormField>
+            <UFormField label="تلگرام" :error="errors.telegram" class="min-w-0">
+              <UInput v-model="form.telegram" :maxlength="255" dir="ltr" class="w-full" />
+            </UFormField>
+            <UFormField label="واتس‌اپ" :error="errors.whatsapp" class="min-w-0">
+              <UInput v-model="form.whatsapp" :maxlength="255" dir="ltr" class="w-full" />
+            </UFormField>
+          </div>
         </section>
 
         <section class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -276,33 +300,79 @@ const validate = () => {
 }
 
 const saving = ref(false)
+const logoInput = ref(null)
+const logoFile = ref(null)
+const logoPreview = ref('')
+const logoError = ref('')
+const logoUrlPreview = computed(() => {
+  const url = form.logoUrl.trim()
+  return /^(https?:\/\/|\/(?![\\/]))/i.test(url) ? url : ''
+})
+
+function clearLogoPick() {
+  if (logoPreview.value) URL.revokeObjectURL(logoPreview.value)
+  logoPreview.value = ''
+  logoFile.value = null
+}
+
+function pickLogo(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file) return
+  logoError.value = ''
+  if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 1024 * 1024 || !file.size) {
+    logoError.value = 'یک فایل PNG یا JPEG تا ۱ مگابایت انتخاب کنید.'
+    return
+  }
+  clearLogoPick()
+  logoFile.value = file
+  logoPreview.value = URL.createObjectURL(file)
+}
+
+function removeLogo() {
+  clearLogoPick()
+  form.logoUrl = ''
+  logoError.value = ''
+}
+
+onBeforeUnmount(clearLogoPick)
 
 const save = async () => {
   if (saving.value || !validate()) return
   saving.value = true
   try {
-    const res = await app.$api.contentAdmin.saveAboutUs({
-      data: {
-        title: form.title.trim(),
-        content: form.content.trim(),
-        mission: orNull(form.mission),
-        vision: orNull(form.vision),
-        contactEmail: orNull(form.contactEmail),
-        contactPhone: orNull(toLatinDigits(form.contactPhone)),
-        address: orNull(form.address),
-        logoUrl: orNull(form.logoUrl),
-        workingHours: orNull(form.workingHours),
-        instagram: orNull(form.instagram),
-        telegram: orNull(form.telegram),
-        whatsapp: orNull(form.whatsapp),
-        latitude: parseCoordinate(form.latitude),
-        longitude: parseCoordinate(form.longitude),
-        active: form.active,
-      },
-    })
+    const data = {
+      title: form.title.trim(),
+      content: form.content.trim(),
+      mission: orNull(form.mission),
+      vision: orNull(form.vision),
+      contactEmail: orNull(form.contactEmail),
+      contactPhone: orNull(toLatinDigits(form.contactPhone)),
+      address: orNull(form.address),
+      logoUrl: orNull(form.logoUrl),
+      workingHours: orNull(form.workingHours),
+      instagram: orNull(form.instagram),
+      telegram: orNull(form.telegram),
+      whatsapp: orNull(form.whatsapp),
+      latitude: parseCoordinate(form.latitude),
+      longitude: parseCoordinate(form.longitude),
+      active: form.active,
+    }
+    let res
+    if (logoFile.value) {
+      const multipart = new FormData()
+      multipart.append('page', new Blob([JSON.stringify(data)], { type: 'application/json' }))
+      multipart.append('logo', logoFile.value)
+      res = await app.$api.contentAdmin.saveAboutUsWithLogo({ data: multipart })
+    } else {
+      res = await app.$api.contentAdmin.saveAboutUs({ data })
+    }
     if (isPending(res)) return load()
+    clearLogoPick()
+    logoError.value = ''
     dto.value = res.data.data
     hydrate(dto.value)
+    await refreshNuxtData('footer-store-contact')
     toast.success('صفحه‌ی درباره ما ذخیره شد')
   } catch (e) {
     toast.error(apiErrorMessage(e, 'ذخیره‌ی صفحه ناموفق بود'))

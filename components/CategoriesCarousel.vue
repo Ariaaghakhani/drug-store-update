@@ -1,5 +1,8 @@
 <template>
-  <section v-if="status !== 'unavailable'" class="py-12">
+  <section v-if="status !== 'unavailable'" aria-labelledby="product-categories-heading" class="py-8 sm:py-12">
+    <h2 id="product-categories-heading" class="mb-5 text-xl font-black text-gray-900 sm:text-2xl dark:text-white">
+      دسته‌بندی <span class="text-brand-600 dark:text-brand-400">محصولات</span>
+    </h2>
     <!-- Loading -->
     <div v-if="status === 'loading' || status === 'idle'" class="flex gap-4 overflow-hidden">
       <USkeleton v-for="i in 8" :key="i" class="h-32 w-28 shrink-0 rounded-xl" />
@@ -49,9 +52,25 @@
           >
             <span class="flex flex-col items-center gap-3">
               <span
-                class="w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center bg-brand-100 dark:bg-brand-900 group-hover:bg-brand-200 transition-colors"
+                class="flex size-16 items-center justify-center overflow-hidden rounded-full bg-brand-100 transition-colors md:size-24 dark:bg-brand-900 group-hover:bg-brand-200"
               >
-                <UIcon :name="categoryIcon(category.name)" class="w-7 h-7 text-brand-600 dark:text-brand-400" />
+                <img
+                  v-if="category.imageUrl && !failedImages[category.id]"
+                  :src="category.imageUrl"
+                  alt=""
+                  loading="lazy"
+                  class="size-full object-cover"
+                  @error="failedImages[category.id] = true"
+                />
+                <span
+                  v-else-if="category.artwork"
+                  class="capsule-category-artwork size-full"
+                  :style="category.artwork"
+                  aria-hidden="true"
+                />
+                <svg v-else viewBox="0 0 24 24" class="size-7 fill-current text-brand-600 dark:text-brand-400" aria-hidden="true">
+                  <path :d="categoryIcon(category.name)" />
+                </svg>
               </span>
               <span class="text-sm font-medium text-center line-clamp-2 text-gray-700 dark:text-gray-300">
                 {{ category.name }}
@@ -65,12 +84,20 @@
 </template>
 
 <script setup>
+import { categoryIcon } from '@/utils/categoryIcons'
+import { categoryArtwork } from '@/utils/categoryArtwork'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 // Home category row from the store's category tree (top level only). Hidden unless BACK returns categories to guests.
 const { tree, status, load } = useStoreCategories()
 
-const categories = computed(() => tree.value)
+const capsuleArtwork = useRuntimeConfig().public.TENANT_ID === 'capsule-pharmacy'
+const categories = computed(() => tree.value.map((category) => ({
+  ...category,
+  artwork: capsuleArtwork ? categoryArtwork(category.name) : null,
+})))
+const failedImages = ref({})
+watch(categories, () => { failedImages.value = {} })
 
 const carouselContainer = ref(null)
 const canScrollPrev = ref(false)
@@ -106,6 +133,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.capsule-category-artwork {
+  background-repeat: no-repeat;
+}
+
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }

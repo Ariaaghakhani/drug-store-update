@@ -16,8 +16,11 @@
               <h1 class="text-4xl font-black text-gray-900 dark:text-white">{{ about.title }}</h1>
             </div>
 
-            <!-- Store-authored text is rendered as plain text on purpose (no v-html) -->
-            <p class="text-gray-700 dark:text-gray-300 leading-loose whitespace-pre-line">{{ about.content }}</p>
+            <!-- The public About Us API returns sanitized HTML. -->
+            <div
+              class="about-copy text-gray-700 leading-loose dark:text-gray-300"
+              v-html="about.content"
+            />
 
             <div v-if="about.mission || about.vision" class="grid sm:grid-cols-2 gap-4">
               <UCard v-if="about.mission">
@@ -88,6 +91,24 @@ useHead({ title: 'درباره ما | داروخانه آنلاین' })
 </script>
 
 <style scoped>
+.about-copy {
+  overflow-x: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.about-copy :deep(p + p) { margin-block-start: 0.75rem; }
+.about-copy :deep(h1, h2, h3, h4, h5, h6) {
+  font-weight: 700;
+  margin-block: 0.8rem 0.35rem;
+}
+.about-copy :deep(ul, ol) { padding-inline-start: 1.5rem; }
+.about-copy :deep(ul) { list-style-type: disc; }
+.about-copy :deep(ol) { list-style-type: decimal; }
+.about-copy :deep(a) { text-decoration: underline; }
+.about-copy :deep(img) { max-width: 100%; height: auto; }
+.about-copy :deep(th, td) { padding: 0.25rem 0.5rem; }
+
 .sk-enter-active { transition: opacity 0.25s ease; }
 .sk-leave-active { transition: opacity 0.25s ease; position: absolute; inset: 0; }
 .sk-enter-from, .sk-leave-to { opacity: 0; }
