@@ -34,8 +34,9 @@
 
       <template v-else>
         <UFormField :error="error || undefined" :help="help || undefined">
+          <HomeLayoutEditor v-if="setting.key === HOME_LAYOUT_KEY" v-model="draft" :disabled="busy" />
           <UTextarea
-            v-if="setting.type === 'TEXT'"
+            v-else-if="setting.type === 'TEXT'"
             v-model="draft"
             :rows="2"
             :maxlength="setting.max || undefined"
@@ -91,6 +92,8 @@
 <script setup>
 // One editable setting: label, key, source badge and the control for its TYPE. Saves through
 // `$api.storeSettings`; the parent gets the saved row (`saved`) and replaces it in its list.
+import HomeLayoutEditor from '@/components/panel/settings/HomeLayoutEditor.vue'
+import { HOME_LAYOUT_KEY } from '@/utils/homeLayout'
 import StatusBadge from '@/components/panel/StatusBadge.vue'
 import { apiErrorMessage } from '~/utils/apiError.js'
 import { SOURCE_META, settingHelp, validateSettingValue } from '~/utils/settingsMeta.js'

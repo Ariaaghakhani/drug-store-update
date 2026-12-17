@@ -1,5 +1,8 @@
 <template>
-  <section v-if="status !== 'unavailable'" class="py-12">
+  <section v-if="status !== 'unavailable' && (status !== 'ready' || categories.length > 0) && categoryIds?.length !== 0" aria-labelledby="product-categories-heading" class="rounded-2xl bg-[#F1F8F4] px-4 py-4 sm:px-6 sm:py-5 dark:bg-[#1A2823]">
+    <h2 id="product-categories-heading" class="mb-5 text-xl font-black text-[#172334] sm:text-2xl dark:text-[#F1F5F9]">
+      دسته‌بندی محصولات
+    </h2>
     <!-- Loading -->
     <div v-if="status === 'loading' || status === 'idle'" class="flex gap-4 overflow-hidden">
       <USkeleton v-for="i in 8" :key="i" class="h-32 w-28 shrink-0 rounded-xl" />
@@ -37,23 +40,39 @@
       <!-- Carousel Container -->
       <div
         ref="carouselContainer"
-        class="overflow-x-auto scrollbar-hide scroll-smooth mx-6 md:mx-12"
+        class="category-viewport overflow-x-auto scrollbar-hide snap-x snap-mandatory scroll-smooth mx-6 md:mx-10"
         @scroll="handleScroll"
       >
-        <div class="flex gap-4 pb-2">
+        <div class="category-track pb-2">
           <NuxtLink
             v-for="category in categories"
             :key="category.id"
             :to="`/medications?categoryId=${category.id}`"
-            class="shrink-0 w-20 sm:w-40 p-4 rounded-xl bg-white dark:bg-transparent hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-all group"
+            class="min-w-0 snap-start px-2 py-3 rounded-xl bg-white dark:bg-transparent hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-all group"
           >
-            <span class="flex flex-col items-center gap-3">
+            <span class="flex flex-col items-center gap-2">
               <span
-                class="w-16 h-16 md:w-20 md:h-20 rounded-full flex items-center justify-center bg-brand-100 dark:bg-brand-900 group-hover:bg-brand-200 transition-colors"
+                class="flex aspect-square w-full max-w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 transition-colors md:max-w-20 dark:bg-brand-900 group-hover:bg-brand-200"
               >
-                <UIcon :name="categoryIcon(category.name)" class="w-7 h-7 text-brand-600 dark:text-brand-400" />
+                <img
+                  v-if="category.imageUrl && !failedImages[category.id]"
+                  :src="category.imageUrl"
+                  alt=""
+                  loading="lazy"
+                  class="size-full object-contain"
+                  @error="failedImages[category.id] = true"
+                />
+                <span
+                  v-else-if="category.artwork"
+                  class="capsule-category-artwork size-full"
+                  :style="category.artwork"
+                  aria-hidden="true"
+                />
+                <svg v-else viewBox="0 0 24 24" class="size-7 fill-current text-brand-600 dark:text-brand-400" aria-hidden="true">
+                  <path :d="categoryIcon(category.name)" />
+                </svg>
               </span>
-              <span class="text-sm font-medium text-center line-clamp-2 text-gray-700 dark:text-gray-300">
+              <span class="text-sm font-semibold text-center text-balance line-clamp-2 text-gray-700 dark:text-gray-300">
                 {{ category.name }}
               </span>
             </span>
@@ -65,12 +84,26 @@
 </template>
 
 <script setup>
+import { categoryIcon } from '@/utils/categoryIcons'
+import { categoryArtwork } from '@/utils/categoryArtwork'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 // Home category row from the store's category tree (top level only). Hidden unless BACK returns categories to guests.
 const { tree, status, load } = useStoreCategories()
 
-const categories = computed(() => tree.value)
+const capsuleArtwork = useRuntimeConfig().public.TENANT_ID === 'capsule-pharmacy'
+const props = defineProps({ categoryIds: { type: Array, default: null } })
+const orderedCategories = computed(() => {
+  if (props.categoryIds === null) return tree.value
+  const byId = new Map(tree.value.map((category) => [String(category.id), category]))
+  return props.categoryIds.map((id) => byId.get(id)).filter(Boolean)
+})
+const categories = computed(() => orderedCategories.value.map((category) => ({
+  ...category,
+  artwork: capsuleArtwork ? categoryArtwork(category.name) : null,
+})))
+const failedImages = ref({})
+watch(categories, () => { failedImages.value = {} })
 
 const carouselContainer = ref(null)
 const canScrollPrev = ref(false)
@@ -106,6 +139,46 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.category-viewport {
+  container-type: inline-size;
+}
+
+.category-track {
+  --visible-categories: 2;
+  --category-gap: 12px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--visible-categories) - 1) * var(--category-gap)) / var(--visible-categories));
+  gap: var(--category-gap);
+}
+
+@container (min-width: 290px) {
+  .category-track { --visible-categories: 3; }
+}
+
+@container (min-width: 420px) {
+  .category-track { --visible-categories: 4; }
+}
+
+@container (min-width: 570px) {
+  .category-track { --visible-categories: 5; }
+}
+
+@container (min-width: 730px) {
+  .category-track { --visible-categories: 6; }
+}
+
+@container (min-width: 920px) {
+  .category-track { --visible-categories: 8; }
+}
+
+@container (min-width: 1230px) {
+  .category-track { --visible-categories: 10; }
+}
+.capsule-category-artwork {
+  background-repeat: no-repeat;
+}
+
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }

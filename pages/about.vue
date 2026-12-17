@@ -1,6 +1,6 @@
 <template>
-  <UContainer>
-    <div class="py-12 max-w-3xl mx-auto">
+  <InfoPage title="درباره ما" icon="i-heroicons-building-storefront">
+    <div class="mx-auto max-w-4xl">
       <div class="relative">
         <Transition name="sk">
           <div v-if="loading" key="skeleton" class="space-y-3">
@@ -11,22 +11,20 @@
           </div>
 
           <div v-else-if="about" key="content" class="space-y-8">
-            <div class="text-center">
-              <img v-if="about.logoUrl" :src="about.logoUrl" :alt="about.title" class="h-20 mx-auto mb-4" />
-              <h1 class="text-4xl font-black text-gray-900 dark:text-white">{{ about.title }}</h1>
-            </div>
-
-            <!-- Store-authored text is rendered as plain text on purpose (no v-html) -->
-            <p class="text-gray-700 dark:text-gray-300 leading-loose whitespace-pre-line">{{ about.content }}</p>
+            <section v-if="about.title || about.logoUrl || about.content" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8 dark:border-gray-800 dark:bg-gray-900">
+              <img v-if="about.logoUrl" :src="about.logoUrl" :alt="about.title" class="mb-4 h-16 max-w-full object-contain" />
+              <h2 v-if="about.title && about.title !== 'درباره ما'" class="mb-4 text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">{{ about.title }}</h2>
+              <InfoText :text="about.content" />
+            </section>
 
             <div v-if="about.mission || about.vision" class="grid sm:grid-cols-2 gap-4">
               <UCard v-if="about.mission">
-                <h2 class="font-bold text-gray-900 dark:text-white mb-2">ماموریت ما</h2>
-                <p class="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-line">{{ about.mission }}</p>
+                <h2 class="font-bold text-gray-900 dark:text-white mb-2">مأموریت ما</h2>
+                <InfoText :text="about.mission" />
               </UCard>
               <UCard v-if="about.vision">
                 <h2 class="font-bold text-gray-900 dark:text-white mb-2">چشم‌انداز</h2>
-                <p class="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-line">{{ about.vision }}</p>
+                <InfoText :text="about.vision" />
               </UCard>
             </div>
 
@@ -51,7 +49,7 @@
         </Transition>
       </div>
     </div>
-  </UContainer>
+  </InfoPage>
 </template>
 
 <script setup>

@@ -1,174 +1,77 @@
 <template>
-  <section class="py-12">
-    <div class="flex gap-12 lg:gap-16 content-start flex-wrap md:flex-nowrap">
-      <!-- Image/Illustration -->
-      <div
-        class="flex w-full md:w-2/5 rounded-3xl bg-gradient-to-b from-brand-100 to-brand-300 dark:from-brand-900 dark:to-brand-800 justify-center relative shadow-2xl items-start overflow-hidden"
-      >
-        <HeroCarousel />
+  <section :aria-labelledby="titleId" class="relative pt-4 pb-2 focus-within:z-10 sm:pt-5">
+    <div class="relative isolate rounded-3xl bg-[#e1f4f4] dark:bg-gray-900" dir="rtl">
+      <div v-if="activeSlide" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl" aria-hidden="true">
+        <img
+          :key="activeSlide.imageUrl"
+          :src="activeSlide.imageUrl"
+          alt=""
+          class="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-[clamp(8.5rem,47vw,12rem)] w-full object-contain object-bottom md:h-full md:object-[left_bottom] dark:md:right-auto dark:md:w-auto dark:md:max-w-full dark:md:[mask-image:linear-gradient(to_right,black_45%,transparent_100%)]"
+          :fetchpriority="activeIndex === 0 ? 'high' : 'auto'"
+        />
+        <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-[#e1f4f4] from-40% via-[#e1f4f4]/95 via-57% to-transparent md:bg-gradient-to-l md:from-15% md:via-44% dark:from-gray-900 dark:via-gray-900/95" aria-hidden="true" />
       </div>
 
-      <!-- Text Content -->
-      <div class="space-y-8 w-full md:w-3/5 flex flex-wrap *:w-full">
-        <div class="space-y-8 order-2 md:order-1">
-          <!-- AI Badge -->
-          <div
-            class="flex max-w-fit items-center gap-2 px-4 py-2 rounded-full bg-brand-100 dark:bg-brand-900/50 text-sm"
-          >
-            <UIcon
-              class="text-brand-800 dark:text-white w-5 h-5"
-              name="i-heroicons-sparkles"
-            />
-            <span class="text-brand-800 dark:text-white font-medium w-fit"
-              >دستیار هوشمند آنلاین</span
-            >
-          </div>
+      <div :inert="previewSlides ? true : undefined" class="flex flex-col justify-center gap-4 px-5 py-7 sm:px-8 md:gap-3 lg:px-10 lg:pt-7 lg:pb-3" :class="{ 'md:min-h-[clamp(15.5rem,21vw,20.5rem)] md:w-[54%]': activeSlide }">
+        <component :is="previewSlides ? 'h3' : 'h1'" :id="titleId" class="text-3xl leading-tight font-black text-[#172334] dark:text-[#F1F5F9] md:text-[clamp(1.75rem,3.2vw,2.875rem)] md:leading-tight">
+          داروخانه کپسول،
+          تا درِ خانهٔ شما
+        </component>
+        <p class="max-w-xl text-sm leading-7 text-gray-700 sm:text-base dark:text-gray-200">
+          دارو و محصولات بهداشتی‌تان را در منزل تحویل بگیرید و از پشتیبانی ۲۴ ساعتهٔ داروسازان مجرب بهره‌مند شوید.
+        </p>
 
-          <!-- Main Heading -->
-          <div>
-            <h1
-              class="text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black text-gray-900 dark:text-white leading-tight"
-            >
-              سلامتی شما،
-              <span class="text-brand-500 dark:text-brand-400 block mt-2"
-                >در درب منزل</span
-              >
-            </h1>
-          </div>
+        <HeaderSearch banner />
 
-          <!-- Description -->
-          <p
-            class="text-lg md:text-xl text-gray-600 dark:text-gray-300 leading-relaxed max-w-2xl"
-          >
-            دارو و محصولات بهداشتی خود را با تحویل ایمن در منزل دریافت کنید.
-            داروسازان مجرب ۲۴/۷ با پشتیبانی هوش مصنوعی در خدمت شما هستند.
-          </p>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span class="text-gray-600 dark:text-gray-300">دستیار هوشمند آنلاین</span>
+          <UButton type="button" variant="soft" icon="i-heroicons-chat-bubble-left-right" @click="chatStore.toggleChat()">
+            گفتگو با دستیار هوشمند
+          </UButton>
         </div>
+      </div>
 
-        <!-- Large ChatGPT-style Search Input -->
-        <div class="relative order-1 md:order-2">
-          <UTextarea
-            v-model="searchQuery"
-            :rows="1"
-            :padded="true"
-            autoresize
-            size="xl"
-            class="w-full [&_textarea]:min-h-24 [&_textarea]:max-h-24 [&_textarea]:py-3 [&_textarea]:pe-20 [&_textarea]:rounded-2xl [&_textarea]:dark:bg-gray-900/50"
-            placeholder="نام دارو یا محصول مورد نظر خود را جستجو کنید..."
-            @keydown.enter.prevent="handleSearch"
-          />
-          <UButton
-            icon="i-heroicons-magnifying-glass"
-            size="lg"
-            :disabled="!searchQuery"
-            class="absolute left-5 top-1/2 -translate-y-1/2"
-            @click="handleSearch"
-          />
-        </div>
-
-        <!-- Features List -->
-        <div class="space-y-8 order-3">
-          <div class="flex flex-wrap gap-6 text-base">
-            <div class="flex items-center gap-2">
-              <UIcon
-                class="text-brand-500 w-6 h-6"
-                name="i-heroicons-check-circle"
-              />
-              <span class="font-medium">تایید سازمان غذا و دارو</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <UIcon
-                class="text-brand-500 w-6 h-6"
-                name="i-heroicons-check-circle"
-              />
-              <span class="font-medium">پشتیبانی ۲۴ ساعته</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <UIcon
-                class="text-brand-500 w-6 h-6"
-                name="i-heroicons-check-circle"
-              />
-              <span class="font-medium">ارسال رایگان</span>
-            </div>
-          </div>
-
-          <!-- CTA Buttons -->
-          <div class="flex flex-col sm:flex-row gap-4 pt-4">
-            <UButton
-              class="justify-center"
-              color="primary"
-              icon="i-heroicons-shopping-bag"
-              size="xl"
-              to="/medications"
-            >
-              مشاهده داروها
-            </UButton>
-            <UButton
-              class="justify-center"
-              color="white"
-              icon="i-heroicons-chat-bubble-left-right"
-              size="xl"
-              variant="outline"
-              @click="openChat"
-            >
-              گفتگو با دستیار هوشمند
-            </UButton>
-          </div>
+      <div v-if="activeSlide" class="flex min-h-[clamp(8rem,44vw,11rem)] flex-wrap items-end justify-between gap-2 px-5 pb-5 sm:px-8 md:min-h-0 md:pb-3 lg:px-10" aria-label="کنترل‌های بنر">
+        <component
+          :is="previewSlides ? 'span' : NuxtLink"
+          v-if="activeSlide.linkUrl"
+          :to="previewSlides ? undefined : activeSlide.linkUrl"
+          class="inline-flex min-h-10 min-w-0 items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-bold text-brand-800 shadow-sm transition hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-700"
+        >
+          <span class="break-words">{{ activeSlide.linkLabel || 'مشاهدهٔ پیشنهاد' }}</span>
+          <UIcon name="i-heroicons-arrow-left" class="size-4 shrink-0" aria-hidden="true" />
+        </component>
+        <div v-if="slides.length > 1" class="ms-auto flex shrink-0 items-center gap-1 rounded-full bg-white/95 p-1 text-brand-800">
+          <button type="button" class="grid size-9 place-items-center rounded-full hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-700" aria-label="تصویر قبلی" @click="activeIndex = (activeIndex - 1 + slides.length) % slides.length">
+            <UIcon name="i-heroicons-chevron-right" class="size-4" aria-hidden="true" />
+          </button>
+          <span class="px-1 text-xs tabular-nums" aria-live="polite">
+            {{ (activeIndex + 1).toLocaleString('fa-IR') }} از {{ slides.length.toLocaleString('fa-IR') }}
+          </span>
+          <button type="button" class="grid size-9 place-items-center rounded-full hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-700" aria-label="تصویر بعدی" @click="activeIndex = (activeIndex + 1) % slides.length">
+            <UIcon name="i-heroicons-chevron-left" class="size-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </div>
   </section>
 </template>
 
-<script>
+<script setup>
 import { useChatStore } from '~/stores/chat'
+import { DEFAULT_HOME_HERO_SLIDES } from '~/utils/homeHeroSlides'
 
-export default {
-  name: 'HeroSection',
+import { NuxtLink } from '#components'
 
-  data() {
-    return {
-      searchQuery: '',
-    }
-  },
+const props = defineProps({ previewSlides: Array })
+const titleId = useId()
+const chatStore = useChatStore()
+const { profile } = useStoreProfile()
+const activeIndex = ref(0)
+const slides = computed(() => props.previewSlides ?? profile.value?.homeHeroSlides ?? DEFAULT_HOME_HERO_SLIDES)
+const activeSlide = computed(() => slides.value[activeIndex.value] ?? slides.value[0])
 
-  methods: {
-    openChat() {
-      const chatStore = useChatStore()
-      chatStore.toggleChat()
-    },
-
-    handleSearch() {
-      if (this.searchQuery.trim()) {
-        this.$router.push(
-          `/medications?search=${encodeURIComponent(this.searchQuery)}`
-        )
-      }
-    },
-
-    autoResize(event) {
-      const textarea = event.target
-
-      // Always maintain centered padding regardless of content
-      textarea.style.paddingTop = 'calc((96px - 1.5em) / 2)'
-      textarea.style.paddingBottom = 'calc((96px - 1.5em) / 2)'
-
-      textarea.style.height = 'auto'
-      const newHeight = Math.min(textarea.scrollHeight, 200)
-      textarea.style.height = newHeight + 'px'
-
-      // Recalculate padding if height changes
-      if (newHeight > 96) {
-        textarea.style.paddingTop = '1.25rem'
-        textarea.style.paddingBottom = '1.25rem'
-      }
-    },
-  },
-}
+watch(slides, (items) => {
+  if (!props.previewSlides || activeIndex.value >= items.length) activeIndex.value = 0
+})
 </script>
-
-<style scoped>
-textarea::placeholder {
-  line-height: 1.5;
-}
-</style>

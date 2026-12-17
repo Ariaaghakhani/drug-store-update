@@ -78,6 +78,8 @@
           </div>
         </div>
 
+        <MedicalInfoFields v-if="showMedicalInfo" v-model="form.medicalInfo" />
+
         <ProductImagesField v-model="form.images" class="border-t border-gray-100 dark:border-gray-800 pt-4" />
 
         <div class="flex items-center justify-between py-1 border-t border-gray-100 dark:border-gray-800 pt-4">
@@ -121,6 +123,9 @@
 
 <script setup>
 import ProductImagesField from '@/components/panel/products/ProductImagesField.vue'
+import { saveProductImages } from '@/utils/productImages'
+import MedicalInfoFields from '@/components/panel/products/MedicalInfoFields.vue'
+import { medicalInfoForm, medicalInfoPayload } from '@/utils/medicalInfo'
 import VariantsCard from '@/components/panel/products/VariantsCard.vue'
 
 definePageMeta({ layout: 'panel' })
@@ -145,6 +150,10 @@ const product = ref(null)
 const loading = ref(true)
 const saving = ref(false)
 const categoryMenuItems = ref([])
+const showMedicalInfo = computed(() =>
+  categoryMenuItems.value.some(({ value, medicalInfoEnabled }) => medicalInfoEnabled && form.categoryIds.includes(value))
+)
+const originalMedicalInfo = ref(medicalInfoForm())
 const tagMenuItems = ref([])
 const brandMenuItems = ref([])
 const originalAttachmentIds = ref([])
@@ -155,6 +164,7 @@ const form = reactive({
   nameEn: '',
   brandId: null,
   categoryIds: [],
+  medicalInfo: medicalInfoForm(),
   tagIds: [],
   priceRaw: '',
   expiryDate: '',
@@ -167,7 +177,11 @@ const toastErrorMessage = (err, fallback) => err?.response?.data?.message ?? fal
 const loadCategories = async () => {
   try {
     const response = await app.$api.catalog.listCategories({ params: { scope: 'PRODUCT' } })
-    categoryMenuItems.value = (response.data.data ?? []).map((c) => ({ label: c.name, value: String(c.id) }))
+    categoryMenuItems.value = (response.data.data ?? []).map((c) => ({
+      label: c.fullPath || c.name,
+      value: String(c.id),
+      medicalInfoEnabled: c.medicalInfoEnabled === true,
+    }))
   } catch {
     categoryMenuItems.value = []
   }
@@ -202,12 +216,14 @@ const loadProduct = async () => {
     form.nameEn = g.nameEn ?? ''
     form.brandId = g.brandId ? String(g.brandId) : null
     form.categoryIds = g.categoryIds ? Array.from(g.categoryIds).map(String) : []
+    originalMedicalInfo.value = medicalInfoForm(g.info)
+    form.medicalInfo = medicalInfoForm(g.info)
     form.tagIds = g.tagIds ? Array.from(g.tagIds).map(String) : []
     form.priceRaw = String(g.price ?? '')
     form.expiryDate = g.expiryDate ?? ''
     form.isPrescriptionRequired = g.isPrescriptionRequired ?? false
     const attachments = g.attachments ?? []
-    form.images = attachments.map((a) => ({ id: a.id, url: a.url }))
+    form.images = attachments.map(({ id, url, isPrimary }) => ({ id, url, isPrimary }))
     originalAttachmentIds.value = attachments.map((a) => a.id)
   } catch {
     product.value = null
@@ -224,16 +240,6 @@ onMounted(() => {
 })
 
 const goBack = () => navigateTo('/panel/products')
-
-const uploadPendingImages = async (goodsId) => {
-  const pending = form.images.filter((item) => item.file)
-  if (!pending.length) return
-  const formData = new FormData()
-  pending.forEach((item) => formData.append('files', item.file))
-  formData.append('referenceType', 'Goods')
-  formData.append('referenceId', goodsId)
-  await app.$api.attachment.uploadMultiple({ data: formData })
-}
 
 const deleteRemovedImages = async () => {
   const remainingIds = new Set(form.images.filter((item) => item.id).map((item) => item.id))
@@ -254,12 +260,15 @@ const handleSave = async () => {
       isPrescriptionRequired: form.isPrescriptionRequired,
       expiryDate: form.expiryDate || undefined,
       categoryIds: form.categoryIds.map(Number),
+      ...(showMedicalInfo.value && { info: medicalInfoPayload(form.medicalInfo, originalMedicalInfo.value) }),
       tagIds: form.tagIds.map(Number),
       brandId: form.brandId ? Number(form.brandId) : undefined,
     }
     await app.$api.goods.updateGoods({ data: payload })
     try {
-      await Promise.all([uploadPendingImages(payload.id), deleteRemovedImages()])
+      const currentPrimaryId = product.value.attachments?.find((image) => image.isPrimary)?.id
+      await saveProductImages(app.$api.attachment, payload.id, form.images, currentPrimaryId)
+      await deleteRemovedImages()
     } catch (uploadErr) {
       toast.add({ title: toastErrorMessage(uploadErr, 'تغییرات ذخیره شد اما به‌روزرسانی تصاویر ناموفق بود'), color: 'warning' })
     }

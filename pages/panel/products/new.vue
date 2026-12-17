@@ -78,6 +78,8 @@
           </div>
         </div>
 
+        <MedicalInfoFields v-if="showMedicalInfo" v-model="form.medicalInfo" />
+
         <ProductImagesField v-model="form.images" class="border-t border-gray-100 dark:border-gray-800 pt-4" />
 
         <div class="flex items-center justify-between py-1 border-t border-gray-100 dark:border-gray-800 pt-4">
@@ -125,6 +127,9 @@
 
 <script setup>
 import ProductImagesField from '@/components/panel/products/ProductImagesField.vue'
+import { saveProductImages } from '@/utils/productImages'
+import MedicalInfoFields from '@/components/panel/products/MedicalInfoFields.vue'
+import { medicalInfoForm, medicalInfoPayload } from '@/utils/medicalInfo'
 
 definePageMeta({ layout: 'panel' })
 useHead({ title: 'افزودن محصول | پنل مدیریت' })
@@ -145,13 +150,20 @@ if (!canCreate.value) {
 }
 
 const categoryMenuItems = ref([])
+const showMedicalInfo = computed(() =>
+  categoryMenuItems.value.some(({ value, medicalInfoEnabled }) => medicalInfoEnabled && form.categoryIds.includes(value))
+)
 const tagMenuItems = ref([])
 const brandMenuItems = ref([])
 
 const loadCategories = async () => {
   try {
     const response = await app.$api.catalog.listCategories({ params: { scope: 'PRODUCT' } })
-    categoryMenuItems.value = (response.data.data ?? []).map((c) => ({ label: c.name, value: String(c.id) }))
+    categoryMenuItems.value = (response.data.data ?? []).map((c) => ({
+      label: c.fullPath || c.name,
+      value: String(c.id),
+      medicalInfoEnabled: c.medicalInfoEnabled === true,
+    }))
   } catch {
     categoryMenuItems.value = []
   }
@@ -187,6 +199,7 @@ const form = reactive({
   nameEn: '',
   brandId: null,
   categoryIds: [],
+  medicalInfo: medicalInfoForm(),
   tagIds: [],
   priceRaw: '',
   expiryDate: '',
@@ -199,16 +212,6 @@ const saving = ref(false)
 const toastErrorMessage = (err, fallback) => err?.response?.data?.message ?? fallback
 
 const goBack = () => navigateTo('/panel/products')
-
-const uploadPendingImages = async (goodsId) => {
-  const pending = form.images.filter((item) => item.file)
-  if (!pending.length) return
-  const formData = new FormData()
-  pending.forEach((item) => formData.append('files', item.file))
-  formData.append('referenceType', 'Goods')
-  formData.append('referenceId', goodsId)
-  await app.$api.attachment.uploadMultiple({ data: formData })
-}
 
 const handleCreate = async () => {
   saving.value = true
@@ -223,15 +226,16 @@ const handleCreate = async () => {
       isModel: variantsEnabled.value && form.isModel,
       expiryDate: form.expiryDate || undefined,
       categoryIds: form.categoryIds.map(Number),
+      ...(showMedicalInfo.value && { info: medicalInfoPayload(form.medicalInfo) }),
       tagIds: form.tagIds.map(Number),
       brandId: form.brandId ? Number(form.brandId) : undefined,
     }
     const response = await app.$api.goods.createGoods({ data: payload })
     const created = response.data.data
     try {
-      await uploadPendingImages(created.id)
+      await saveProductImages(app.$api.attachment, created.id, form.images)
     } catch (uploadErr) {
-      toast.add({ title: toastErrorMessage(uploadErr, 'محصول ثبت شد اما آپلود تصاویر ناموفق بود'), color: 'warning' })
+      toast.add({ title: toastErrorMessage(uploadErr, 'محصول ثبت شد اما ذخیرهٔ تصاویر یا عکس اصلی ناموفق بود'), color: 'warning' })
     }
     toast.add({ title: 'محصول جدید اضافه شد', color: 'success' })
     navigateTo(`/panel/products/${created.id}`)

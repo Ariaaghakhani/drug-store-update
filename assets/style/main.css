@@ -4,6 +4,10 @@
 
 /* Utility font */
 @layer utilities {
+    .font-storefront {
+        font-family: 'Vazirmatn FD', 'Dana', sans-serif;
+    }
+
     .font-dana {
         font-family: 'Dana', sans-serif;
     }

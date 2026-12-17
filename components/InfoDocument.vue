@@ -1,6 +1,6 @@
 <template>
-  <UContainer>
-    <div class="py-12 max-w-3xl mx-auto">
+  <component :is="pageTitle ? InfoPage : UContainer" v-bind="pageTitle ? { title: pageTitle, icon } : {}">
+    <div :class="pageTitle ? 'mx-auto max-w-4xl' : 'mx-auto max-w-3xl py-12'">
       <div class="relative">
         <Transition name="sk">
           <div v-if="loading" key="skeleton" class="space-y-3">
@@ -11,11 +11,12 @@
           </div>
 
           <div v-else-if="documents.length" key="content" class="space-y-10">
-            <article v-for="doc in documents" :key="doc.key">
-              <h1 class="text-3xl font-black text-gray-900 dark:text-white mb-2">{{ doc.title }}</h1>
+            <article v-for="doc in documents" :key="doc.key" :class="pageTitle && 'rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8 dark:border-gray-800 dark:bg-gray-900'">
+              <component :is="pageTitle ? 'h2' : 'h1'" v-if="doc.title !== pageTitle" class="mb-3 text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">{{ doc.title }}</component>
               <p v-if="doc.meta" class="text-xs text-gray-500 dark:text-gray-400 mb-6">{{ doc.meta }}</p>
               <!-- Store-authored text is rendered as plain text on purpose (no v-html) -->
-              <div class="text-gray-700 dark:text-gray-300 leading-loose whitespace-pre-line">{{ doc.content }}</div>
+              <InfoText v-if="pageTitle" :text="doc.content" />
+              <div v-else class="text-gray-700 dark:text-gray-300 leading-loose whitespace-pre-line">{{ doc.content }}</div>
             </article>
           </div>
 
@@ -28,12 +29,15 @@
         </Transition>
       </div>
     </div>
-  </UContainer>
+  </component>
 </template>
 
 <script setup>
+import { InfoPage, UContainer } from '#components'
 // Generic public text page: pass `documents` = [{ key, title, content, meta? }]
 defineProps({
+  pageTitle: { type: String, default: '' },
+  icon: { type: String, default: 'i-heroicons-document-text' },
   documents: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },
   emptyTitle: { type: String, default: 'محتوایی یافت نشد' },

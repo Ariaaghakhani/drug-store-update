@@ -5,7 +5,21 @@
       icon="i-heroicons-chart-bar"
       title="گزارش‌های"
       accent="فروشگاه"
-      subtitle="گزارشی را انتخاب کنید و پارامترهایش را وارد کنید"
+      subtitle="گزارش‌های قابل اجرا و گزارش‌های ذخیره‌شده فروشگاه"
+    >
+      <template v-if="canCreate && sourceReports.length" #actions>
+        <UButton icon="i-heroicons-plus" color="primary" @click="openBuilder">
+          ساخت گزارش
+        </UButton>
+      </template>
+    </PanelPageHeader>
+
+    <UAlert
+      v-if="savedLoadError"
+      title="دریافت گزارش‌های ذخیره‌شده ناموفق بود"
+      color="warning"
+      variant="subtle"
+      :actions="[{ label: 'تلاش دوباره', onClick: loadSaved }]"
     />
 
     <div class="relative">
@@ -42,10 +56,10 @@
           </template>
         </PanelEmptyState>
 
-        <div v-else-if="reports.length" key="content" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-else-if="visibleReports.length" key="content" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <button
-            v-for="report in reports"
-            :key="report.code"
+            v-for="report in visibleReports"
+            :key="report.savedId ? `saved-${report.savedId}` : report.code"
             type="button"
             class="flex items-start gap-3 rounded-xl border border-gray-100 bg-white p-4 text-start transition-colors hover:border-brand-300 hover:bg-brand-50/50 dark:border-gray-800 dark:bg-gray-800 dark:hover:border-brand-700 dark:hover:bg-brand-900/10"
             @click="openReport(report)"
@@ -57,6 +71,7 @@
               <p class="text-sm font-bold text-gray-900 dark:text-white">{{ report.title || report.code }}</p>
               <p dir="ltr" class="truncate text-start font-mono text-xs text-gray-500 dark:text-gray-400">{{ report.code }}</p>
               <div class="flex flex-wrap items-center gap-1.5">
+                <UBadge v-if="report.savedId" color="primary" variant="subtle" size="xs">ذخیره‌شده</UBadge>
                 <UBadge v-if="report.reportType === 'DASHBOARD'" color="info" variant="subtle" size="xs">داشبورد</UBadge>
                 <UBadge color="neutral" variant="subtle" size="xs">{{ paramCountText(report) }}</UBadge>
                 <UBadge v-if="report.hasTemplate" color="neutral" variant="subtle" size="xs">PDF</UBadge>
@@ -75,7 +90,13 @@
       </Transition>
     </div>
 
-    <ReportRunModal v-model:open="modalOpen" :report="selected" />
+    <ReportRunModal
+      v-model:open="modalOpen"
+      :report="selected"
+      :sources="sourceReports"
+      :creating="creating"
+      @saved="onSaved"
+    />
   </div>
 </template>
 
@@ -87,6 +108,11 @@ import ReportRunModal from '@/components/panel/reports/ReportRunModal.vue'
 // «گزارش‌ها» (module REPORT): the reports the user's roles may run, from POST api/report/all (a plain list, not paged).
 // A card opens ReportRunModal, which asks for the parameters and shows the table or downloads the file.
 const app = useNuxtApp()
+const userStore = useUserStore()
+const hasSavedReportGrant = (action) =>
+  userStore.permissions?.some((grant) => grant.module === 'SAVED_STORE_REPORT' && grant.action === action) ?? false
+const canReadSaved = computed(() => hasSavedReportGrant('READ'))
+const canCreate = computed(() => canReadSaved.value && hasSavedReportGrant('CREATE'))
 
 const CHART_ICONS = {
   BAR: 'i-heroicons-chart-bar',
@@ -103,6 +129,36 @@ const paramCountText = (report) => {
 }
 
 const reports = ref([])
+const sourceCodes = ref([])
+const savedReports = ref([])
+const savedLoadError = ref(false)
+
+const sourceReports = computed(() => reports.value.filter((report) => sourceCodes.value.includes(report.code)))
+const visibleReports = computed(() => {
+  const sources = new Map(reports.value.map((report) => [report.code, report]))
+  const saved = savedReports.value.flatMap((entry) => {
+    const source = sources.get(entry.sourceCode)
+    if (!source) return []
+    const parameters = Object.fromEntries(Object.entries(source.parameters ?? {}).map(([name, parameter]) => [
+      name, { ...parameter, defaultValue: entry.inputParams?.[name] ?? parameter.defaultValue },
+    ]))
+    return [{ ...source, savedId: entry.id, title: entry.title, parameters }]
+  })
+  return [...saved, ...reports.value]
+})
+
+async function loadSaved() {
+  savedLoadError.value = false
+  try {
+    const res = await app.$api.reports.listSavedStoreReports()
+    if (!canReadSaved.value) return
+    const catalog = res.data.data
+    sourceCodes.value = catalog.sourceCodes
+    savedReports.value = catalog.savedReports
+  } catch (error) {
+    savedLoadError.value = canReadSaved.value && error?.response?.status !== 403
+  }
+}
 const loading = ref(true)
 const error = ref(null)
 const forbidden = ref(false)
@@ -124,13 +180,35 @@ async function load() {
 }
 
 // Client-side only: onMounted never runs during SSR
-onMounted(load)
+onMounted(() => {
+  load()
+  watch(canReadSaved, (canRead) => {
+    if (canRead) loadSaved()
+    else {
+      sourceCodes.value = []
+      savedReports.value = []
+      savedLoadError.value = false
+    }
+  }, { immediate: true })
+})
 
 const selected = ref(null)
 const modalOpen = ref(false)
+const creating = ref(false)
+const openBuilder = () => {
+  creating.value = true
+  selected.value = null
+  modalOpen.value = true
+}
 const openReport = (report) => {
+  creating.value = false
   selected.value = report
   modalOpen.value = true
+}
+
+const onSaved = (report) => {
+  savedReports.value = [report, ...savedReports.value.filter((entry) => entry.id !== report.id)]
+  modalOpen.value = false
 }
 
 useHead({ title: 'گزارش‌ها | پنل مدیریت' })

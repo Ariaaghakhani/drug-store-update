@@ -2,20 +2,29 @@
 <template>
   <PanelFormModal
     :open="open"
-    :title="report?.title || report?.code || 'گزارش'"
+    :title="creating ? 'ساخت گزارش فروشگاه' : report?.title || report?.code || 'گزارش'"
     icon="i-heroicons-chart-bar"
-    submit-label="نمایش"
+    :submit-label="creating ? 'ذخیره گزارش' : 'نمایش'"
     width="2xl"
-    :loading="loadingData"
-    :submit-disabled="busy"
+    :loading="loadingData || saving"
+    :submit-disabled="busy || (creating && (!activeReport || !title.trim()))"
     @update:open="emit('update:open', $event)"
-    @submit="showData"
+    @submit="creating ? saveReport() : showData()"
   >
-    <p v-if="!paramEntries.length" class="text-sm text-gray-500 dark:text-gray-400">
+    <div v-if="creating" class="grid gap-4 sm:grid-cols-2">
+      <UFormField label="عنوان گزارش" required>
+        <UInput v-model="title" maxlength="120" class="w-full" :disabled="saving" />
+      </UFormField>
+      <UFormField label="گزارش پایه" required>
+        <USelect v-model="sourceCode" :items="sourceOptions" placeholder="انتخاب گزارش" class="w-full" :disabled="saving" />
+      </UFormField>
+    </div>
+
+    <p v-if="activeReport && !paramEntries.length" class="text-sm text-gray-500 dark:text-gray-400">
       این گزارش پارامتری ندارد.
     </p>
 
-    <div v-else class="grid gap-4 sm:grid-cols-2">
+    <div v-else-if="paramEntries.length" class="grid gap-4 sm:grid-cols-2">
       <template v-for="[name, param] in paramEntries" :key="name">
         <div v-if="param.type === 'date' || param.type === 'jalali-date'">
           <JalaliDateInput v-model="values[name]" :label="paramLabel(name, param)" clearable />
@@ -86,7 +95,7 @@
       </p>
     </div>
 
-    <template #footer-start>
+    <template v-if="!creating" #footer-start>
       <UButton
         color="neutral"
         variant="outline"
@@ -131,24 +140,33 @@ const props = defineProps({
   open: { type: Boolean, required: true },
   // ReportSummaryDTO from api/report/all
   report: { type: Object, default: null },
+  creating: { type: Boolean, default: false },
+  sources: { type: Array, default: () => [] },
 })
-const emit = defineEmits(['update:open'])
+const emit = defineEmits(['update:open', 'saved'])
 
 const app = useNuxtApp()
 const toast = useAppToast()
 const { download, previewUrl } = useFileDownload()
 
-const paramEntries = computed(() => Object.entries(props.report?.parameters ?? {}))
+const title = ref('')
+const sourceCode = ref('')
+const sourceOptions = computed(() => props.sources.map((report) => ({ label: report.title || report.code, value: report.code })))
+const activeReport = computed(() => props.creating
+  ? props.sources.find((report) => report.code === sourceCode.value)
+  : props.report)
+const paramEntries = computed(() => Object.entries(activeReport.value?.parameters ?? {}).filter(([name]) => name !== 'tenantId'))
 
 const values = reactive({})
 const attempted = ref(false)
 const loadingData = ref(false)
+const saving = ref(false)
 const exporting = ref(false)
 const openingPdf = ref(false)
 const dataError = ref('')
 const result = ref(null)
 
-const busy = computed(() => loadingData.value || exporting.value || openingPdf.value)
+const busy = computed(() => loadingData.value || exporting.value || openingPdf.value || saving.value)
 
 const paramLabel = (name, param) => param.label || name
 
@@ -213,6 +231,25 @@ const validatedParams = () => {
   attempted.value = true
   const invalid = paramEntries.value.some(([name, param]) => fieldError(name, param))
   return invalid ? null : buildInputParams()
+}
+
+async function saveReport() {
+  if (busy.value || !activeReport.value || !title.value.trim()) return
+  const inputParams = validatedParams()
+  if (!inputParams) return
+  saving.value = true
+  dataError.value = ''
+  try {
+    const res = await app.$api.reports.createSavedStoreReport({
+      data: { title: title.value.trim(), sourceCode: activeReport.value.code, inputParams },
+    })
+    toast.success('گزارش فروشگاه ذخیره شد')
+    emit('saved', res.data.data)
+  } catch (error) {
+    dataError.value = apiErrorMessage(error, 'ذخیره گزارش ناموفق بود')
+  } finally {
+    saving.value = false
+  }
 }
 
 // ---- Table ----
@@ -294,8 +331,15 @@ async function openPdf() {
   }
 }
 
+watch(() => props.open, (open) => {
+  if (open && props.creating) {
+    title.value = ''
+    sourceCode.value = props.sources.length === 1 ? props.sources[0].code : ''
+  }
+})
+
 watch(
-  () => [props.open, props.report?.code],
+  () => [props.open, activeReport.value],
   ([open]) => {
     if (open) resetForm()
     else revokeAllPdfUrls()

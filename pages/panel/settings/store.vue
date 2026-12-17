@@ -1,7 +1,7 @@
 <!-- pages/panel/settings/store.vue -->
 <template>
   <div class="space-y-5">
-    <PanelPageHeader icon="i-heroicons-building-storefront" title="نوع" accent="فروشگاه" subtitle="الگوی فروشگاه و قابلیت‌های کالا" />
+    <PanelPageHeader icon="i-heroicons-building-storefront" title="نوع" accent="فروشگاه" subtitle="نوع فعلی فروشگاه و قابلیت‌های کالا" />
 
     <SettingsTabs />
 
@@ -38,39 +38,9 @@
           <UIcon name="i-heroicons-building-storefront" class="w-4 h-4 text-brand-500 dark:text-brand-400" />
           <h2 class="text-sm font-medium text-gray-900 dark:text-white">الگوی فروشگاه</h2>
         </div>
-        <div class="p-4 sm:p-6 space-y-4">
-          <p class="text-sm text-gray-600 dark:text-gray-300 leading-6">
-            نوع فروشگاه، پیش‌فرض قابلیت‌های کالا را تعیین می‌کند. با انتخاب نوع، کلیدهای زیر به پیش‌فرض آن نوع برمی‌گردند.
-          </p>
-
-          <div role="radiogroup" aria-label="نوع فروشگاه" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <button
-              v-for="type in storeTypes"
-              :key="type.value"
-              type="button"
-              role="radio"
-              :aria-checked="draft.storeType === type.value"
-              :disabled="saving"
-              class="relative text-start rounded-xl border p-4 transition-colors disabled:opacity-60"
-              :class="
-                draft.storeType === type.value
-                  ? 'border-brand-500 bg-brand-50 dark:border-brand-400 dark:bg-brand-900/20'
-                  : 'border-gray-200 bg-white hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-gray-800/60'
-              "
-              @click="selectType(type.value)"
-            >
-              <div class="flex items-start justify-between gap-2">
-                <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ type.label }}</p>
-                <UIcon
-                  v-if="draft.storeType === type.value"
-                  name="i-heroicons-check-circle-solid"
-                  class="w-5 h-5 flex-shrink-0 text-brand-500 dark:text-brand-400"
-                />
-              </div>
-              <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ type.summary }}</p>
-            </button>
-          </div>
-        </div>
+        <p class="p-4 text-sm text-gray-700 sm:p-6 dark:text-gray-300">
+          {{ STORE_TYPE_META[saved.storeType]?.label ?? saved.storeType }}
+        </p>
       </UCard>
 
       <UCard :ui="{ body: 'p-0' }">
@@ -97,32 +67,25 @@
           <p class="text-xs text-gray-500 dark:text-gray-400">
             سایر امکانات سایت (سبد خرید، کیف پول و غیره) در «تنظیمات عمومی» است.
           </p>
-          <UButton color="primary" :loading="saving" :disabled="saving || !dirty" @click="onSaveClick">
-            ذخیره نوع فروشگاه
+          <UButton color="primary" :loading="saving" :disabled="saving || !dirty" @click="save">
+            ذخیره قابلیت‌ها
           </UButton>
         </div>
       </UCard>
+      <HomeHeroSlidesForm :slides="heroSlides" @saved="heroSlides = $event" />
     </template>
 
-    <PanelConfirmDialog
-      v-model:open="confirmOpen"
-      title="تغییر نوع فروشگاه"
-      message="این تغییر کل فروشگاه را تغییر می‌دهد"
-      confirm-label="تغییر نوع فروشگاه"
-      :loading="saving"
-      @confirm="save"
-    />
   </div>
 </template>
 
 <script setup>
-// Store type of this tenant. A type change asks first; a save reloads the shared store profile.
+// The store type comes from the platform. This page edits the product flags.
 import PanelPageHeader from '@/components/panel/PanelPageHeader.vue'
 import PanelEmptyState from '@/components/panel/PanelEmptyState.vue'
-import PanelConfirmDialog from '@/components/panel/PanelConfirmDialog.vue'
+import HomeHeroSlidesForm from '@/components/panel/settings/HomeHeroSlidesForm.vue'
 import SettingsTabs from '@/components/panel/settings/SettingsTabs.vue'
 import { apiErrorMessage, errorStatus } from '~/utils/apiError.js'
-import { STORE_FLAG_ROWS, STORE_TYPE_META, STORE_TYPE_ORDER } from '~/utils/settingsMeta.js'
+import { STORE_FLAG_ROWS, STORE_TYPE_META } from '~/utils/settingsMeta.js'
 import { useStoreProfile } from '@/composables/useStoreProfile.js'
 
 useHead({ title: 'نوع فروشگاه | تنظیمات فروشگاه' })
@@ -138,14 +101,6 @@ const SWITCH_UI = {
 
 const FLAG_KEYS = STORE_FLAG_ROWS.map((flag) => flag.key)
 
-// Card summary: the flags the type's template turns on
-const FLAG_NAMES = { batchRequired: 'بچ', expiryRequired: 'انقضا', prescriptionEnabled: 'نسخه', variantsEnabled: 'تنوع کالا' }
-const storeTypes = STORE_TYPE_ORDER.map((value) => {
-  const meta = STORE_TYPE_META[value]
-  const on = FLAG_KEYS.filter((key) => meta[key]).map((key) => FLAG_NAMES[key])
-  return { value, label: meta.label, summary: on.length ? on.join('، ') : 'بدون قابلیت ویژه' }
-})
-
 const emptyDraft = () => ({
   storeType: 'GENERAL',
   batchRequired: false,
@@ -154,16 +109,16 @@ const emptyDraft = () => ({
   variantsEnabled: false,
 })
 
+const heroSlides = ref()
 const saved = ref(emptyDraft())
 const draft = reactive(emptyDraft())
 const loading = ref(true)
 const error = ref(false)
 const forbidden = ref(false)
 const saving = ref(false)
-const confirmOpen = ref(false)
 
 const dirty = computed(
-  () => draft.storeType !== saved.value.storeType || FLAG_KEYS.some((key) => draft[key] !== saved.value[key])
+  () => FLAG_KEYS.some((key) => draft[key] !== saved.value[key])
 )
 
 const applyProfile = (profile) => {
@@ -178,13 +133,6 @@ const applyProfile = (profile) => {
   Object.assign(draft, next)
 }
 
-// Picking a type prefills the four switches with its template defaults; each switch can still be changed after.
-const selectType = (value) => {
-  draft.storeType = value
-  const meta = STORE_TYPE_META[value]
-  for (const key of FLAG_KEYS) draft[key] = Boolean(meta[key])
-}
-
 const load = async () => {
   loading.value = true
   error.value = false
@@ -192,6 +140,7 @@ const load = async () => {
   try {
     const res = await app.$api.storefront.getStoreProfile()
     applyProfile(res.data.data)
+    heroSlides.value = res.data.data?.homeHeroSlides
   } catch (e) {
     if (errorStatus(e) === 403) forbidden.value = true
     else error.value = true
@@ -200,19 +149,11 @@ const load = async () => {
   }
 }
 
-// A type change asks first (it changes the whole store); a flag-only change saves straight away.
-const onSaveClick = () => {
-  if (draft.storeType !== saved.value.storeType) confirmOpen.value = true
-  else save()
-}
-
-// All five fields go out together, as the endpoint expects
 const save = async () => {
   saving.value = true
   try {
     const res = await app.$api.storeSettings.saveStoreProfile({
       data: {
-        storeType: draft.storeType,
         batchRequired: draft.batchRequired,
         expiryRequired: draft.expiryRequired,
         prescriptionEnabled: draft.prescriptionEnabled,
@@ -220,11 +161,10 @@ const save = async () => {
       },
     })
     applyProfile(res.data.data)
-    confirmOpen.value = false
-    toast.success('نوع فروشگاه ذخیره شد')
+    toast.success('قابلیت‌ها ذخیره شدند')
     await refreshStoreProfile()
   } catch (e) {
-    toast.error(apiErrorMessage(e, 'ذخیره نوع فروشگاه ناموفق بود'))
+    toast.error(apiErrorMessage(e, 'ذخیره قابلیت‌ها ناموفق بود'))
   } finally {
     saving.value = false
   }
