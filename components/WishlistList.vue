@@ -41,9 +41,14 @@
                 <p class="text-sm font-semibold text-gray-900 dark:text-white truncate">
                   {{ item.card?.nameFa || item.goodsName }}
                 </p>
-                <p v-if="item.available && item.card" class="text-sm font-bold text-brand-500 dark:text-brand-400 mt-0.5">
-                  {{ formatPrice(item.card.finalPrice ?? item.card.price ?? 0) }}
-                </p>
+                <div v-if="item.available && item.card" class="mt-0.5 space-y-0.5">
+                  <del v-if="item.card.finalPrice != null && Number(item.card.finalPrice) < Number(item.card.price)" class="block text-xs text-gray-500 dark:text-gray-400">
+                    {{ formatPrice(item.card.price) }}
+                  </del>
+                  <p class="text-sm font-bold text-brand-500 dark:text-brand-400">
+                    {{ formatPrice(item.card.finalPrice ?? item.card.price ?? 0) }}
+                  </p>
+                </div>
                 <UBadge v-else-if="loggedIn" color="error" variant="subtle" size="xs" class="mt-1">ناموجود</UBadge>
               </div>
             </NuxtLink>

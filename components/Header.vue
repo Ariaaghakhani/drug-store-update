@@ -1,10 +1,10 @@
 <template>
   <header
-    class="sticky top-0 z-50 border-b border-gray-100 duration-300 bg-white/95 backdrop-blur-sm dark:bg-gray-900 dark:border-b dark:border-b-brand-700/50"
+    class="sticky top-0 z-50 border-b border-gray-100 duration-300 bg-white/95 backdrop-blur-sm dark:bg-gray-900 dark:border-b-brand-700/50 md:border-b-0 md:dark:border-b-0 md:bg-transparent md:backdrop-blur-none md:dark:bg-transparent"
   >
-    <div class="mx-auto px-4 lg:px-8">
-      <div class="flex items-center justify-between h-16 lg:h-20 gap-4">
-        <div class="flex shrink-0 items-center gap-1">
+    <div class="mx-auto px-4 md:max-w-[100rem] md:px-6 md:pt-3 lg:px-8">
+      <div class="flex h-16 items-center justify-between gap-4 md:gap-6 md:rounded-full md:bg-white md:px-4 md:shadow-sm md:dark:bg-gray-800 md:dark:ring-1 md:dark:ring-inset md:dark:ring-brand-700/70 lg:px-6">
+        <div class="flex shrink-0 items-center gap-1 md:hidden">
           <!-- Mobile Menu Toggle -->
           <button
             class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg text-teal-700 dark:text-teal-300 hover:text-teal-500 dark:hover:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
@@ -18,59 +18,69 @@
           </NuxtLink>
         </div>
 
-        <!-- Desktop Navigation -->
-        <nav
-          class="hidden md:flex items-center gap-6 lg:gap-8 flex-1 justify-start"
-        >
-          <template v-for="item in navItems" :key="item.route || item.title">
-            <!-- Regular Nav Item -->
-            <NuxtLink
-              v-if="!item.menu"
-              :to="item.route"
-              class="text-sm lg:text-base font-semibold text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 transition-colors"
-            >
-              {{ item.title }}
-            </NuxtLink>
+        <div class="hidden flex-1 items-center gap-2 md:flex lg:gap-6">
+          <NuxtLink
+            to="/"
+            aria-label="صفحه اصلی کپسول"
+            class="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-500"
+          >
+            <BrandLogo :size="42" text-class="text-xl xl:text-2xl" />
+          </NuxtLink>
 
-            <!-- Nav Item with Dropdown Menu -->
-            <UDropdownMenu
-              v-else
-              dir="rtl"
-              :items="[item.menu]"
-              :popper="{ placement: 'bottom' }"
-              :ui="{
-                content: 'font-storefront w-56',
-                item: 'before:!bg-transparent hover:before:!bg-transparent',
-              }"
-            >
-              <button
-                class="flex items-center gap-1 text-sm lg:text-base font-semibold text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400"
-              >
-                {{ item.title }}
-                <UIcon name="mdi:menu-down" class="w-4 h-4" />
-              </button>
+          <span aria-hidden="true" class="h-8 w-px shrink-0 bg-teal-200 dark:bg-[#2b494f]" />
 
-              <template #item="{ item: menuItem }">
-                <div
-                  class="flex items-center gap-3 w-full px-4 py-3 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all rounded-lg cursor-pointer"
-                  dir="rtl"
+          <nav aria-label="منوی اصلی" class="flex min-w-0 items-center gap-0.5 whitespace-nowrap lg:gap-2">
+            <template v-for="item in desktopNavItems" :key="item.title">
+              <NuxtLink v-if="!item.menu" v-slot="{ href, navigate, isExactActive }" :to="item.route" custom>
+                <a
+                  :href="href"
+                  :aria-current="isExactActive && (!item.route.query || $route.query.search === item.route.query.search) ? 'page' : undefined"
+                  class="relative flex h-11 items-center rounded-t-lg px-1.5 text-xs font-semibold text-slate-700 transition-colors hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-500 aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-teal-500 lg:px-3 lg:text-sm dark:text-[#dce9e9] dark:hover:text-[#60cec9]"
+                  @click="navigate"
                 >
-                  <UIcon
-                    v-if="menuItem.icon"
-                    :name="menuItem.icon"
-                    class="w-5 h-5"
-                  />
-                  <span class="font-storefront">{{ menuItem.label }}</span>
-                </div>
-              </template>
-            </UDropdownMenu>
-          </template>
-        </nav>
+                  {{ item.title }}
+                </a>
+              </NuxtLink>
+
+              <UDropdownMenu
+                v-else
+                dir="rtl"
+                :items="item.menu"
+                :content="{ side: 'bottom', align: 'start', sideOffset: 14 }"
+                :ui="item.menu.length > 1 ? productMenuUi : desktopMenuUi"
+              >
+                <template #default="{ open }">
+                  <button
+                    type="button"
+                    class="flex h-11 items-center gap-1 rounded-full px-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-500 data-[state=open]:bg-teal-50 data-[state=open]:text-teal-700 lg:gap-2 lg:px-3 lg:text-sm dark:text-[#dce9e9] dark:hover:bg-[#19383f] dark:data-[state=open]:bg-[#19383f] dark:data-[state=open]:text-white"
+                  >
+                    {{ item.title }}
+                    <UIcon
+                      name="i-heroicons-chevron-down"
+                      aria-hidden="true"
+                      class="size-4 shrink-0 transition-transform"
+                      :class="{ 'rotate-180': open }"
+                    />
+                  </button>
+                </template>
+
+                <template #item="{ item: menuItem }">
+                  <span class="relative flex min-w-0 flex-col gap-0.5 text-start">
+                    <span>{{ menuItem.label }}</span>
+                    <span v-if="menuItem.description" class="text-xs font-normal text-slate-600 dark:text-slate-300">
+                      {{ menuItem.description }}
+                    </span>
+                  </span>
+                </template>
+              </UDropdownMenu>
+            </template>
+          </nav>
+        </div>
 
         <!-- Actions -->
-        <div class="flex items-center gap-1 lg:gap-2 text-[#008e88] dark:text-[#a3f7f5]">
+        <div class="flex items-center gap-1 lg:gap-2 text-[#008e88] dark:text-[#a3f7f5] md:max-lg:min-w-0 md:max-lg:[&>:not(:first-child)]:shrink-0">
           <!-- Search -->
-          <HeaderSearch />
+          <HeaderSearch class="md:max-lg:min-w-10 md:max-lg:[&>button]:max-w-full" />
 
           <!-- Cart -->
           <UTooltip text="سبد خرید" arrow :ui="actionTooltipUi">
@@ -475,11 +485,22 @@ export default {
       }, { immediate: true })
     })
 
+    const desktopMenuUi = {
+      content: 'w-56 rounded-2xl bg-white p-2 font-storefront shadow-xl ring-1 ring-teal-100 dark:bg-[#102629] dark:ring-0',
+      item: 'min-h-11 rounded-lg px-3 text-sm font-semibold text-slate-700 before:rounded-lg data-highlighted:before:bg-teal-50 dark:text-[#dce9e9] dark:data-highlighted:before:bg-[#19383f]',
+    }
+    const productMenuUi = {
+      ...desktopMenuUi,
+      content: 'w-[26rem] max-w-[calc(100vw-2rem)] rounded-3xl bg-white font-storefront shadow-xl ring-1 ring-gray-100 dark:bg-gray-900 dark:ring-gray-800',
+      viewport: 'p-2',
+      group: 'grid grid-cols-2 gap-1 p-0',
+      item: 'min-h-14 rounded-2xl px-3 py-2 text-sm font-bold text-slate-900 before:rounded-2xl data-highlighted:before:bg-teal-50 dark:text-slate-100 dark:data-highlighted:before:bg-teal-950',
+    }
     const actionTooltipUi = {
       content: 'z-[70] h-auto rounded-lg bg-teal-950 px-3 py-1.5 text-xs font-medium text-white shadow-lg ring-0',
       arrow: 'fill-teal-950',
     }
-    return { cartStore, wishlistEnabled, wishlistCount, formatCount, actionTooltipUi }
+    return { cartStore, wishlistEnabled, wishlistCount, formatCount, actionTooltipUi, desktopMenuUi, productMenuUi }
   },
   data() {
     return {
@@ -548,6 +569,36 @@ export default {
   },
 
   computed: {
+    desktopNavItems() {
+      const [products, wellness, , about] = this.navItems
+      return [
+        {
+          title: products.title,
+          menu: [
+            { label: 'دارو', description: 'بدون نسخه و نسخه‌ای', to: '/medications' },
+            ...[
+              { label: 'مکمل و ویتامین', description: 'تقویتی و ورزشی' },
+              { label: 'مادر و کودک', description: 'تغذیه و بهداشت' },
+              { label: 'مراقبت پوست و مو', description: 'ضدآفتاب و آبرسان' },
+            ].map(({ label, description }) => ({
+              label,
+              description,
+              to: { path: '/medications', query: { search: label } },
+            })),
+          ],
+        },
+        {
+          title: wellness.title,
+          menu: [{ label: 'مقالات سلامت', to: '/blog' }],
+        },
+        {
+          title: 'مکمل و مراقبت',
+          route: { path: '/medications', query: { search: 'مکمل' } },
+        },
+        about,
+      ]
+    },
+
     colorMode() {
       return useColorMode().value
     },

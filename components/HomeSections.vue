@@ -14,6 +14,11 @@
           </h2>
           <UButton
             v-if="section.link"
+            :class="horizontalSections.has(section.key) && {
+              'max-md:hidden': section.cards.length >= 2,
+              'md:max-lg:hidden': section.cards.length >= 5,
+              'lg:hidden': section.cards.length >= 8,
+            }"
             color="neutral"
             variant="soft"
             trailing-icon="i-heroicons-arrow-left"
@@ -23,7 +28,69 @@
           </UButton>
         </div>
 
-        <ProductGrid :products="section.cards" @add-to-cart="addToCart" />
+        <div v-if="horizontalSections.has(section.key)" class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <article
+            v-for="(product, index) in section.cards.slice(0, 8)"
+            :key="product.id"
+            :class="{ 'max-md:hidden': index >= 2, 'md:max-lg:hidden': index >= 5 }"
+            class="flex min-h-32 items-center gap-3 rounded-2xl border border-[#DEE7E8] bg-white p-3 sm:p-4 dark:border-[#2A3B37] dark:bg-[#171F1E]"
+          >
+            <NuxtLink
+              :to="productLink(product)"
+              class="flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            >
+              <div class="grid size-18 shrink-0 place-items-center overflow-hidden rounded-xl sm:size-22 xl:size-26" :class="product.image ? 'bg-white' : 'bg-[#F0F4F3] dark:bg-gray-800'">
+                <img v-if="product.image" :src="product.image" alt="" loading="lazy" class="size-full object-contain" />
+                <UIcon v-else name="i-heroicons-cube" class="size-8 text-brand-700/60 dark:text-brand-300/70" aria-hidden="true" />
+              </div>
+              <div dir="rtl" class="min-w-0 flex-1 space-y-1 text-right">
+                <h3 class="line-clamp-2 break-words text-sm leading-6 font-bold text-[#172334] hover:text-brand-700 dark:text-[#F1F5F9] dark:hover:text-brand-300">
+                  {{ product.nameFa || 'نام محصول' }}
+                </h3>
+                <p v-if="!product.inStock" class="text-xs text-error">ناموجود</p>
+                <p v-else-if="product.expiryLabel" class="text-xs text-amber-800 dark:text-amber-300">
+                  {{ product.expiryLabel }}
+                </p>
+                <template v-if="hasPrice(product)">
+                  <del v-if="product.originalPrice > product.price" class="block text-xs text-gray-500 dark:text-gray-400">
+                    {{ formatPrice(product.originalPrice) }}
+                  </del>
+                  <p class="flex flex-wrap items-baseline gap-x-1 text-xs font-bold text-brand-900 dark:text-brand-200">
+                    <span v-if="product.hasVariants" class="font-medium">از</span>
+                    <span class="whitespace-nowrap">{{ formatCount(product.price) }} تومان</span>
+                  </p>
+                </template>
+                <p v-else class="text-xs text-gray-600 dark:text-gray-400">به‌زودی قیمت‌گذاری</p>
+              </div>
+            </NuxtLink>
+
+            <div class="grid w-13 shrink-0 place-items-center">
+              <button
+                v-if="product.inStock && hasPrice(product)"
+                type="button"
+                :aria-label="(product.hasVariants ? 'انتخاب گزینه‌ها برای ' : 'افزودن به سبد خرید: ') + (product.nameFa || 'محصول')"
+                class="flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-xl bg-[#DBEFED] text-[#237476] transition-colors hover:bg-brand-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:bg-brand-900 dark:text-brand-200 dark:hover:bg-brand-800"
+                @click="addToCart(product)"
+              >
+                <UIcon name="i-heroicons-plus" class="size-5" aria-hidden="true" />
+                <span class="text-[0.6875rem] font-bold leading-none">{{ product.hasVariants ? 'انتخاب' : 'افزودن' }}</span>
+              </button>
+            </div>
+          </article>
+          <NuxtLink
+            v-if="section.link && section.cards.length >= 2"
+            :to="section.link"
+            :class="{
+              'max-md:flex': section.cards.length >= 2,
+              'md:max-lg:flex': section.cards.length >= 5,
+              'lg:flex': section.cards.length >= 8,
+            }"
+            class="hidden min-h-32 items-center justify-center rounded-2xl border border-dashed border-[#237476] bg-[#F0F8F8] px-4 py-6 text-center font-bold text-[#237476] transition-colors hover:bg-[#DBEFED] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-brand-400 dark:bg-brand-950/40 dark:text-brand-200 dark:hover:bg-brand-900"
+          >
+            {{ section.key === 'NEAR_EXPIRY' ? 'همهٔ زودمصرف‌ها' : 'همهٔ محصولات' }}
+          </NuxtLink>
+        </div>
+        <ProductGrid v-else :products="section.cards" @add-to-cart="addToCart" />
       </section>
     </template>
 
@@ -76,6 +143,7 @@
 <script setup>
 import { readHomeLayout } from '@/utils/homeLayout'
 
+const horizontalSections = new Set(['NEWEST', 'NEAR_EXPIRY'])
 const greenSections = new Set(['TIMED_OFFER', 'MOST_DISCOUNTED', 'POPULAR', 'NEAR_EXPIRY'])
 const greenBackground = 'bg-[#F1F8F4] dark:bg-[#1A2823]'
 const neutralBackground = 'border border-[#E6ECEA] bg-white dark:border-[#2A3B37] dark:bg-[#171F1E]'
@@ -85,6 +153,10 @@ const neutralBackground = 'border border-[#E6ECEA] bg-white dark:border-[#2A3B37
 const { $api } = useNuxtApp()
 const { expiryRequired, profile } = useStoreProfile()
 const { addToCart } = useAddToCart()
+const { formatCount, formatPrice } = useFormat()
+
+const productLink = (product) => `/medications/${product.linkId ?? product.id}`
+const hasPrice = (product) => Number.isFinite(product.price) && product.price > 0
 
 const { data, status, error, refresh } = useAsyncData(
   'storefront-home',

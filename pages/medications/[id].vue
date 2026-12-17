@@ -61,122 +61,124 @@
 
             <div v-else class="space-y-10 sm:space-y-14">
               <div>
-                <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-10">
+                <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-8 xl:gap-12">
                   <!-- Gallery -->
-                  <div class="mx-auto w-full max-w-[32rem] min-w-0 space-y-3 lg:max-w-none">
+                  <div class="mx-auto flex w-[94%] max-w-[30rem] min-w-0 flex-col gap-3 lg:ms-0 lg:me-auto lg:w-[92%] lg:max-w-none lg:flex-row-reverse lg:items-start">
                     <div
-                      class="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800"
+                      class="flex w-full min-w-0 justify-center lg:flex-1"
                     >
-                      <div v-if="discountPercent > 0" class="absolute bottom-3 start-3 z-10">
-                        <UBadge color="error" variant="solid" size="lg">
-                          {{ formatCount(Math.round(discountPercent)) }}٪ تخفیف
-                        </UBadge>
-                      </div>
+                      <div class="relative w-fit max-w-full overflow-hidden rounded-3xl" :class="{ 'grid aspect-square w-full place-items-center bg-[#E4F0EC] dark:bg-gray-800': !activeImage }">
+                        <div v-if="discountPercent > 0" class="absolute bottom-3 start-3 z-10">
+                          <UBadge color="error" variant="solid" size="lg">
+                            {{ formatCount(Math.round(discountPercent)) }}٪ تخفیف
+                          </UBadge>
+                        </div>
 
-                      <UModal
-                        v-if="activeImage"
-                        :title="productHeading.title"
-                        :description="product.brandTitle || undefined"
-                        :ui="{
-                          overlay: 'bg-[#102923]/90',
-                          content: 'w-[calc(100%-1rem)] max-w-[49rem] overflow-auto rounded-2xl bg-default sm:w-[calc(100%-3rem)]',
-                        }"
-                      >
-                        <button
-                          type="button"
-                          class="relative h-full w-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500"
-                          aria-label="بزرگ‌نمایی عکس محصول"
+                        <UModal
+                          v-if="activeImage"
+                          :title="productHeading.title"
+                          :description="product.brandTitle || undefined"
+                          :ui="{
+                            overlay: 'bg-[#102923]/90',
+                            content: 'w-[calc(100%-1rem)] max-w-[49rem] overflow-auto rounded-2xl bg-default sm:w-[calc(100%-3rem)]',
+                          }"
                         >
-                          <img :src="activeImage.url" :alt="product.nameFa" class="h-full w-full object-contain" />
-                          <span class="absolute bottom-3 end-3 grid size-9 place-items-center rounded-full bg-white/90 text-gray-700 shadow-sm dark:bg-gray-950/85 dark:text-gray-200">
-                            <UIcon name="i-heroicons-magnifying-glass-plus" class="size-5" aria-hidden="true" />
-                          </span>
-                        </button>
-                        <template #content="{ close }">
-                          <div dir="rtl" class="space-y-4 p-3 sm:p-5" @keydown="handleGalleryKeydown">
-                            <header class="flex items-center justify-between gap-4">
-                              <div class="min-w-0">
-                                <p class="break-words text-base font-black text-highlighted sm:text-xl">
-                                  {{ productHeading.title }}
-                                </p>
-                                <p v-if="product.brandTitle" class="mt-1 text-xs text-muted sm:text-sm">
-                                  {{ product.brandTitle }}
-                                </p>
+                          <button
+                            type="button"
+                            class="relative block max-w-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500"
+                            aria-label="بزرگ‌نمایی عکس محصول"
+                          >
+                            <img :src="activeImage.url" :alt="product.nameFa" class="block h-auto max-h-[28rem] w-auto max-w-full object-contain" />
+                            <span class="absolute bottom-3 end-3 grid size-9 place-items-center rounded-full bg-white/90 text-gray-700 shadow-sm dark:bg-gray-950/85 dark:text-gray-200">
+                              <UIcon name="i-heroicons-magnifying-glass-plus" class="size-5" aria-hidden="true" />
+                            </span>
+                          </button>
+                          <template #content="{ close }">
+                            <div dir="rtl" class="space-y-4 p-3 sm:p-5" @keydown="handleGalleryKeydown">
+                              <header class="flex items-center justify-between gap-4">
+                                <div class="min-w-0">
+                                  <p class="break-words text-base font-black text-highlighted sm:text-xl">
+                                    {{ productHeading.title }}
+                                  </p>
+                                  <p v-if="product.brandTitle" class="mt-1 text-xs text-muted sm:text-sm">
+                                    {{ product.brandTitle }}
+                                  </p>
+                                </div>
+                                <UButton
+                                  square
+                                  type="button"
+                                  color="neutral"
+                                  variant="soft"
+                                  icon="i-heroicons-x-mark"
+                                  aria-label="بستن گالری تصاویر"
+                                  class="size-10 shrink-0 justify-center rounded-full sm:size-11"
+                                  @click="close()"
+                                />
+                              </header>
+
+                              <div class="relative isolate h-[min(54dvh,27rem)] overflow-hidden rounded-xl bg-[#eef2f1] dark:bg-gray-800">
+                                <img
+                                  :src="activeImage.url"
+                                  :alt="productHeading.title"
+                                  class="size-full object-contain"
+                                />
+
+                                <template v-if="images.length > 1">
+                                  <button
+                                    type="button"
+                                    aria-label="تصویر قبلی"
+                                    class="absolute start-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white text-brand-700 shadow-md hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:start-4 sm:size-12"
+                                    @click="moveGalleryImage(-1)"
+                                  >
+                                    <UIcon name="i-heroicons-chevron-right" class="size-5" aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    aria-label="تصویر بعدی"
+                                    class="absolute end-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white text-brand-700 shadow-md hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:end-4 sm:size-12"
+                                    @click="moveGalleryImage(1)"
+                                  >
+                                    <UIcon name="i-heroicons-chevron-left" class="size-5" aria-hidden="true" />
+                                  </button>
+                                  <p role="status" class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-[#18362f]/85 px-3 py-1 text-xs text-white">
+                                    {{ formatCount(activeImageIndex + 1) }} از {{ formatCount(images.length) }}
+                                  </p>
+                                </template>
                               </div>
-                              <UButton
-                                square
-                                type="button"
-                                color="neutral"
-                                variant="soft"
-                                icon="i-heroicons-x-mark"
-                                aria-label="بستن گالری تصاویر"
-                                class="size-10 shrink-0 justify-center rounded-full sm:size-11"
-                                @click="close()"
-                              />
-                            </header>
 
-                            <div class="relative isolate h-[min(54dvh,27rem)] overflow-hidden rounded-xl bg-[#eef2f1] dark:bg-gray-800">
-                              <img
-                                :src="activeImage.url"
-                                :alt="productHeading.title"
-                                class="size-full object-contain"
-                              />
-
-                              <template v-if="images.length > 1">
-                                <button
-                                  type="button"
-                                  aria-label="تصویر قبلی"
-                                  class="absolute start-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white text-brand-700 shadow-md hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:start-4 sm:size-12"
-                                  @click="moveGalleryImage(-1)"
-                                >
-                                  <UIcon name="i-heroicons-chevron-right" class="size-5" aria-hidden="true" />
-                                </button>
-                                <button
-                                  type="button"
-                                  aria-label="تصویر بعدی"
-                                  class="absolute end-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white text-brand-700 shadow-md hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:end-4 sm:size-12"
-                                  @click="moveGalleryImage(1)"
-                                >
-                                  <UIcon name="i-heroicons-chevron-left" class="size-5" aria-hidden="true" />
-                                </button>
-                                <p role="status" class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-[#18362f]/85 px-3 py-1 text-xs text-white">
-                                  {{ formatCount(activeImageIndex + 1) }} از {{ formatCount(images.length) }}
-                                </p>
-                              </template>
-                            </div>
-
-                            <div v-if="images.length > 1" class="overflow-x-auto overscroll-x-contain">
-                              <div class="mx-auto flex w-max gap-2 p-1 sm:gap-3">
-                                <button
-                                  v-for="(image, index) in images"
-                                  :key="image.id ?? index"
-                                  type="button"
-                                  class="size-14 shrink-0 overflow-hidden rounded-lg border-2 bg-[#eef2f1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:size-[4.5rem] dark:bg-gray-800"
-                                  :class="index === activeImageIndex ? 'border-brand-600' : 'border-transparent opacity-75 hover:opacity-100'"
-                                  :aria-label="`نمایش تصویر ${formatCount(index + 1)}`"
-                                  :aria-pressed="index === activeImageIndex"
-                                  @click="activeImageIndex = index"
-                                >
-                                  <img :src="image.url" alt="" loading="lazy" class="size-full object-cover" />
-                                </button>
+                              <div v-if="images.length > 1" class="overflow-x-auto overscroll-x-contain">
+                                <div class="mx-auto flex w-max gap-2 p-1 sm:gap-3">
+                                  <button
+                                    v-for="(image, index) in images"
+                                    :key="image.id ?? index"
+                                    type="button"
+                                    class="size-14 shrink-0 overflow-hidden rounded-lg border-2 bg-[#eef2f1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:size-[4.5rem] dark:bg-gray-800"
+                                    :class="index === activeImageIndex ? 'border-brand-600' : 'border-transparent opacity-75 hover:opacity-100'"
+                                    :aria-label="`نمایش تصویر ${formatCount(index + 1)}`"
+                                    :aria-pressed="index === activeImageIndex"
+                                    @click="activeImageIndex = index"
+                                  >
+                                    <img :src="image.url" alt="" loading="lazy" class="size-full object-cover" />
+                                  </button>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        </template>
-                      </UModal>
-                      <UIcon
-                        v-else
-                        name="i-heroicons-cube"
-                        class="w-32 h-32 text-gray-300 dark:text-gray-600"
-                      />
+                          </template>
+                        </UModal>
+                        <UIcon
+                          v-else
+                          name="i-heroicons-cube"
+                          class="w-32 h-32 text-gray-300 dark:text-gray-600"
+                        />
+                      </div>
                     </div>
 
-                    <div v-if="images.length > 1" class="flex gap-2 overflow-x-auto pb-1">
+                    <div v-if="images.length > 1" class="flex shrink-0 gap-2 overflow-x-auto p-0.5 lg:max-h-[32rem] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto">
                       <button
                         v-for="(image, index) in images"
                         :key="image.id ?? index"
                         type="button"
-                        class="size-16 shrink-0 overflow-hidden rounded-xl border-2 bg-gray-100 transition-colors sm:size-[4.5rem] dark:bg-gray-800"
+                        class="size-16 shrink-0 overflow-hidden rounded-xl border-2 bg-[#E4F0EC] transition-colors focus-visible:outline-2 focus-visible:outline-brand-600 sm:size-[4.5rem] xl:size-20 dark:bg-gray-800"
                         :aria-label="`نمایش تصویر ${index + 1}`"
                         :aria-pressed="index === activeImageIndex"
                         :class="index === activeImageIndex ? 'border-brand-500' : 'border-transparent hover:border-brand-300 dark:hover:border-brand-500'"
@@ -209,16 +211,16 @@
                       نسخه‌دار
                     </UBadge>
 
-                    <h1
-                      class="text-2xl font-black leading-snug text-gray-900 sm:text-3xl lg:text-4xl dark:text-white"
-                    >
-                      {{ productHeading.title }}
-                    </h1>
                     <div v-if="productHeading.labels.length" class="flex flex-wrap gap-2">
-                      <UBadge v-for="label in productHeading.labels" :key="label" color="primary" variant="subtle">
+                      <UBadge v-for="label in productHeading.labels" :key="label" :color="label === 'زودمصرف' ? 'warning' : 'primary'" variant="subtle" class="rounded-full px-3">
                         {{ label }}
                       </UBadge>
                     </div>
+                    <h1
+                      class="text-3xl font-black leading-snug text-[#172334] sm:text-4xl xl:text-5xl dark:text-white"
+                    >
+                      {{ productHeading.title }}
+                    </h1>
                     <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                       <NuxtLink
                         v-if="product.brandTitle && product.brandId"
@@ -267,9 +269,13 @@
                       {{ product.description }}
                     </p>
 
-                    <div class="space-y-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5 dark:border-gray-800 dark:bg-gray-900">
+                    <div class="space-y-5 border-t border-gray-200 pt-5 dark:border-gray-800">
                       <div class="space-y-2">
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                        <div v-if="savings > 0 && !needsVariant" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                          <del class="text-gray-500 dark:text-gray-400">{{ formatPrice(basePrice) }}</del>
+                          <span class="font-medium text-error">{{ formatPrice(savings) }} صرفه‌جویی</span>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                           <p class="text-2xl font-black text-gray-900 sm:text-3xl dark:text-white">
                             {{ formatCount(finalPrice) }}
                             <span class="text-base font-medium">تومان</span>
@@ -277,20 +283,25 @@
                           <UBadge v-if="inStock === true" color="success" variant="subtle" size="md">موجود</UBadge>
                           <UBadge v-else-if="inStock === false" color="error" variant="subtle" size="md">ناموجود</UBadge>
                         </div>
-                        <div v-if="discountPercent > 0" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                          <p class="text-gray-500 line-through dark:text-gray-400">{{ formatPrice(basePrice) }}</p>
-                          <p v-if="savings > 0" class="font-medium text-error">{{ formatPrice(savings) }} صرفه‌جویی</p>
-                        </div>
                       </div>
 
-                      <div class="flex items-stretch gap-2 sm:gap-3">
+                      <div class="flex flex-wrap items-stretch gap-2 sm:gap-3">
+                        <div v-if="canAddToCart" role="group" aria-label="تعداد برای افزودن به سبد" class="flex items-center rounded-xl border border-gray-200 dark:border-gray-700">
+                          <button type="button" aria-label="افزایش تعداد" :disabled="purchaseQuantity >= maximumQuantity" class="grid size-10 place-items-center rounded-xl text-brand-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600 disabled:opacity-40 dark:text-brand-300 dark:hover:bg-brand-950" @click="requestedQuantity = purchaseQuantity + 1">
+                            <UIcon name="i-heroicons-plus" class="size-5" aria-hidden="true" />
+                          </button>
+                          <output aria-live="polite" class="min-w-7 text-center font-semibold tabular-nums text-gray-900 dark:text-white">{{ formatCount(purchaseQuantity) }}</output>
+                          <button type="button" aria-label="کاهش تعداد" :disabled="purchaseQuantity <= minimumQuantity" class="grid size-10 place-items-center rounded-xl text-brand-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600 disabled:opacity-40 dark:text-brand-300 dark:hover:bg-brand-950" @click="requestedQuantity = purchaseQuantity - 1">
+                            <UIcon name="i-heroicons-minus" class="size-5" aria-hidden="true" />
+                          </button>
+                        </div>
                         <UButton
                           block
                           color="primary"
                           size="xl"
                           icon="i-heroicons-shopping-cart"
-                          class="min-w-0 flex-1 justify-center"
-                          :disabled="inStock === false || needsVariant"
+                          class="min-w-max flex-1 justify-center rounded-xl"
+                          :disabled="!canAddToCart"
                           @click="handleAddToCart"
                         >
                           {{ addToCartLabel }}
@@ -355,10 +366,10 @@
                 id="product-additional-info"
                 ref="additionalInfoSection"
                 aria-labelledby="product-additional-info-heading"
-                class="min-w-0 scroll-mt-24"
+                class="min-w-0 scroll-mt-24 border-t border-gray-200 pt-6 sm:pt-8 dark:border-gray-800"
               >
-                <div class="overflow-hidden rounded-2xl border border-brand-200/60 bg-white shadow-sm dark:border-brand-900/60 dark:bg-gray-900">
-                  <div class="flex flex-wrap items-center justify-between gap-4 bg-brand-50/80 px-4 py-4 sm:px-6 dark:bg-brand-950/30">
+                <div class="space-y-5">
+                  <div class="flex flex-wrap items-center justify-between gap-4">
                     <div class="flex items-center gap-3">
                       <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-100 text-brand-700 dark:bg-brand-900/60 dark:text-brand-300">
                         <UIcon name="i-heroicons-clipboard-document-list" class="size-5" aria-hidden="true" />
@@ -374,7 +385,7 @@
                     </dl>
                   </div>
 
-                  <div v-if="specs.length || infoSections.length || ingredientAmounts.length" class="space-y-5 p-4 sm:p-6">
+                  <div v-if="specs.length || infoSections.length || ingredientAmounts.length" class="space-y-5">
                     <div v-if="specs.length" class="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
                       <h3 class="font-bold text-gray-900 dark:text-white">مشخصات محصول</h3>
                       <dl class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -385,22 +396,23 @@
                       </dl>
                     </div>
 
-                    <div v-if="infoSections.length" class="grid gap-3 sm:grid-cols-2">
-                      <div
-                        v-for="section in infoSections"
-                        :key="section.key"
-                        class="min-w-0 rounded-xl border p-4"
-                        :class="section.key === 'warnings' || section.key === 'contraindications'
-                          ? 'border-amber-200/80 bg-amber-50/70 dark:border-amber-900/60 dark:bg-amber-950/20'
-                          : 'border-gray-200 bg-gray-50/70 dark:border-gray-800 dark:bg-gray-800/40'"
-                      >
-                        <h3 class="flex items-center gap-2 font-bold text-gray-900 dark:text-white">
-                          <UIcon :name="INFO_ICONS[section.key]" class="size-5 shrink-0 text-brand-600 dark:text-brand-400" aria-hidden="true" />
-                          {{ section.title }}
-                        </h3>
-                        <p class="mt-2 whitespace-pre-line break-words text-sm leading-7 text-gray-700 dark:text-gray-300">
-                          {{ section.text }}
-                        </p>
+                    <div v-if="infoSections.length" class="grid items-start gap-4" :class="{ 'sm:grid-cols-2': infoGroups.length > 1 }">
+                      <div v-for="group in infoGroups" :key="group.key" class="space-y-2">
+                        <details
+                          v-for="section in group.sections"
+                          :key="section.key"
+                          class="group min-w-0 rounded-xl border"
+                          :class="group.key === 'safety'
+                            ? 'border-amber-200/80 bg-amber-50/80 dark:border-amber-900/60 dark:bg-amber-950/25'
+                            : 'border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900'"
+                        >
+                          <summary class="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3.5 font-bold focus-visible:outline-2 focus-visible:outline-brand-600 [&::-webkit-details-marker]:hidden" :class="group.key === 'safety' ? 'text-amber-900 dark:text-amber-200' : 'text-gray-900 dark:text-white'">
+                            <UIcon :name="INFO_ICONS[section.key]" class="size-5 shrink-0" aria-hidden="true" />
+                            {{ section.title }}
+                            <UIcon name="i-heroicons-chevron-down" class="ms-auto size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+                          </summary>
+                          <p class="whitespace-pre-line break-words px-4 pb-4 text-sm leading-7 text-gray-700 dark:text-gray-300">{{ section.text }}</p>
+                        </details>
                       </div>
                     </div>
 
@@ -549,8 +561,24 @@ const inStock = computed(() => {
   return product.value?.inStock ?? null
 })
 
+const requestedQuantity = ref(1)
+const quantityInCart = computed(() => {
+  const id = selectedVariant.value?.id ?? product.value.id
+  return cartStore.items.find((item) => item.id === id)?.quantity ?? 0
+})
+const minimumQuantity = computed(() => quantityInCart.value ? 1 : Math.max(1, Number(product.value.minOrderQuantity) || 1))
+const maximumQuantity = computed(() => {
+  const available = unit.value?.availableQuantity
+  return available == null ? Infinity : Math.max(0, available - quantityInCart.value)
+})
+const purchaseQuantity = computed(() => Math.min(maximumQuantity.value, Math.max(minimumQuantity.value, requestedQuantity.value)))
+const canAddToCart = computed(() => !needsVariant.value && inStock.value !== false && maximumQuantity.value >= minimumQuantity.value)
+
+watch(selectedVariantId, () => { requestedQuantity.value = 1 })
+
 const addToCartLabel = computed(() => {
   if (inStock.value === false) return 'ناموجود'
+  if (!needsVariant.value && !canAddToCart.value) return 'موجودی کافی نیست'
   return needsVariant.value ? 'ابتدا گزینه را انتخاب کنید' : 'افزودن به سبد خرید'
 })
 
@@ -586,6 +614,12 @@ const infoSections = computed(() =>
     .filter((section) => section.text)
 )
 
+const safetyFields = new Set(['contraindications', 'warnings', 'drugInteractions', 'pregnancyAndBreastfeeding'])
+const infoGroups = computed(() => [
+  { key: 'safety', sections: infoSections.value.filter(({ key }) => safetyFields.has(key)) },
+  { key: 'general', sections: infoSections.value.filter(({ key }) => !safetyFields.has(key)) },
+].filter(({ sections }) => sections.length))
+
 const ingredientAmounts = computed(() =>
   product.value?.medicalInfoEnabled ? (product.value.info?.ingredientAmounts ?? []) : []
 )
@@ -597,6 +631,7 @@ const formatIngredientNumber = (value) => ingredientNumberFormatter.format(value
 const hasAdditionalInfo = computed(() =>
   specs.value.length > 0 || infoSections.value.length > 0 || ingredientAmounts.value.length > 0 || Boolean(healthCode.value)
 )
+
 const additionalInfoOpen = ref(false)
 const additionalInfoSection = ref(null)
 
@@ -617,6 +652,7 @@ async function closeAdditionalInfo() {
 // ---------- load ----------
 const fetchProduct = async () => {
   additionalInfoOpen.value = false
+  requestedQuantity.value = 1
   pending.value = true
   notFound.value = false
 
@@ -643,7 +679,7 @@ const fetchProduct = async () => {
 }
 
 const handleAddToCart = () => {
-  if (needsVariant.value) return
+  if (!canAddToCart.value) return
 
   const variant = selectedVariant.value
   const cartProduct = {
@@ -655,12 +691,13 @@ const handleAddToCart = () => {
     minOrderQuantity: product.value.minOrderQuantity || 1,
   }
 
-  const quantityAdded = cartStore.addItem(cartProduct)
+  const quantityAdded = cartStore.addItem(cartProduct, purchaseQuantity.value)
+  requestedQuantity.value = 1
 
   if (quantityAdded > 1) {
     toast.success(
       'به سبد خرید اضافه شد',
-      `${cartProduct.nameFa} - ${quantityAdded} عدد (حداقل سفارش)`
+      `${cartProduct.nameFa} - ${quantityAdded} عدد`
     )
   } else {
     toast.success('به سبد خرید اضافه شد', cartProduct.nameFa || 'محصول')
