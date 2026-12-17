@@ -1,5 +1,5 @@
 <template>
-  <div dir="rtl" class="font-dana">
+  <div dir="rtl" class="font-storefront">
     <Header />
     <div
       v-if="!orderingEnabled"
