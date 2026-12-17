@@ -4,12 +4,12 @@
     <UContainer class="lg:py-8 py-4 pb-28 lg:pb-8">
       <ClientOnly>
         <div v-if="userStore.currentUser || isDev">
-          <div class="grid lg:grid-cols-4 gap-6">
+          <div class="grid lg:grid-cols-4 gap-6 lg:h-[calc(100dvh-4rem)]">
             <!-- Desktop Sidebar -->
             <aside
-              class="hidden max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain lg:sticky lg:top-8 lg:col-span-1 lg:block lg:self-start"
+              dir="ltr" class="hidden lg:block lg:col-span-1 min-h-0 overflow-y-auto overscroll-y-contain"
             >
-              <UCard :ui="{ body: 'p-3 sm:p-4' }">
+              <UCard dir="rtl" :ui="{ body: 'p-3 sm:p-4' }">
                 <!-- Logo & Brand -->
                 <div
                   class="mb-3 border-b border-gray-200 px-2 pb-3 dark:border-gray-700"
@@ -77,81 +77,83 @@
             </aside>
 
             <!-- Main Content -->
-            <main class="lg:col-span-3 space-y-6">
-              <!-- Profile Banner -->
-              <UCard class="hidden md:block">
-                <div class="flex items-center gap-4 flex-wrap sm:flex-nowrap">
-                  <!-- Photo + name open the account menu -->
-                  <div class="flex-1 min-w-0">
-                    <UDropdownMenu
-                      dir="rtl"
-                      :items="accountMenuItems"
-                      :content="{ align: 'start' }"
-                      :ui="{ content: 'font-dana w-64' }"
-                    >
-                      <button
-                        type="button"
-                        aria-label="منوی حساب کاربری"
-                        class="group flex items-center gap-4 max-w-full rounded-xl p-1 -m-1 text-start hover:bg-gray-50 dark:hover:bg-gray-800/60 transition-colors"
+            <div ref="panelContent" class="min-w-0 lg:[direction:ltr] lg:col-span-3 lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain">
+              <main dir="rtl" class="space-y-6">
+                <!-- Profile Banner -->
+                <UCard class="hidden md:block">
+                  <div class="flex items-center gap-4 flex-wrap sm:flex-nowrap">
+                    <!-- Photo + name open the account menu -->
+                    <div class="flex-1 min-w-0">
+                      <UDropdownMenu
+                        dir="rtl"
+                        :items="accountMenuItems"
+                        :content="{ align: 'start' }"
+                        :ui="{ content: 'font-dana w-64' }"
                       >
-                        <span
-                          class="w-14 h-14 bg-gradient-to-br from-teal-400 to-teal-600 rounded-full overflow-hidden flex items-center justify-center shadow-md flex-shrink-0"
+                        <button
+                          type="button"
+                          aria-label="منوی حساب کاربری"
+                          class="group flex items-center gap-4 max-w-full rounded-xl p-1 -m-1 text-start hover:bg-gray-50 dark:hover:bg-gray-800/60 transition-colors"
                         >
-                          <img v-if="avatar.url.value" :src="avatar.url.value" alt="" class="w-full h-full object-cover" />
-                          <span v-else class="text-xl font-bold text-white">{{ userInitials }}</span>
-                        </span>
-                        <span class="min-w-0">
-                          <span class="block text-base font-black text-gray-900 dark:text-white">
-                            سلام،
-                            <span class="text-brand-500 dark:text-brand-400">{{ userFullName }}</span>
-                          </span>
-                          <span class="block text-sm text-gray-500 dark:text-gray-400 mt-0.5 truncate">
-                            {{ roleLabel }}
-                          </span>
-                        </span>
-                        <UIcon
-                          name="i-heroicons-chevron-down"
-                          class="w-4 h-4 text-gray-400 flex-shrink-0 transition-transform group-data-[state=open]:rotate-180"
-                        />
-                      </button>
-
-                      <template #account>
-                        <div class="flex items-center gap-3 w-full py-1">
                           <span
-                            class="w-10 h-10 bg-gradient-to-br from-teal-400 to-teal-600 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+                            class="w-14 h-14 bg-gradient-to-br from-teal-400 to-teal-600 rounded-full overflow-hidden flex items-center justify-center shadow-md flex-shrink-0"
                           >
                             <img v-if="avatar.url.value" :src="avatar.url.value" alt="" class="w-full h-full object-cover" />
-                            <span v-else class="text-sm font-bold text-white">{{ userInitials }}</span>
+                            <span v-else class="text-xl font-bold text-white">{{ userInitials }}</span>
                           </span>
-                          <span class="min-w-0 text-start">
-                            <span class="block text-sm font-bold text-gray-900 dark:text-white truncate">{{ userFullName }}</span>
-                            <span class="block text-xs font-normal text-gray-500 dark:text-gray-400">{{ roleLabel }}</span>
+                          <span class="min-w-0">
+                            <span class="block text-base font-black text-gray-900 dark:text-white">
+                              سلام،
+                              <span class="text-brand-500 dark:text-brand-400">{{ userFullName }}</span>
+                            </span>
+                            <span class="block text-sm text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                              {{ roleLabel }}
+                            </span>
                           </span>
-                        </div>
-                      </template>
-                    </UDropdownMenu>
-                    <input
-                      ref="avatarInput"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      class="hidden"
-                      @change="onAvatarPicked"
-                    />
-                  </div>
-                  <div class="flex-shrink-0 text-end">
-                    <p class="text-xl font-black text-gray-900 dark:text-white leading-tight">
-                      {{ todayWeekday }}
-                    </p>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                      {{ todayDate }}
-                    </p>
-                  </div>
-                  <NotificationBell class="flex-shrink-0" />
-                </div>
-              </UCard>
+                          <UIcon
+                            name="i-heroicons-chevron-down"
+                            class="w-4 h-4 text-gray-400 flex-shrink-0 transition-transform group-data-[state=open]:rotate-180"
+                          />
+                        </button>
 
-              <NuxtPage class="h-full" />
-            </main>
+                        <template #account>
+                          <div class="flex items-center gap-3 w-full py-1">
+                            <span
+                              class="w-10 h-10 bg-gradient-to-br from-teal-400 to-teal-600 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0"
+                            >
+                              <img v-if="avatar.url.value" :src="avatar.url.value" alt="" class="w-full h-full object-cover" />
+                              <span v-else class="text-sm font-bold text-white">{{ userInitials }}</span>
+                            </span>
+                            <span class="min-w-0 text-start">
+                              <span class="block text-sm font-bold text-gray-900 dark:text-white truncate">{{ userFullName }}</span>
+                              <span class="block text-xs font-normal text-gray-500 dark:text-gray-400">{{ roleLabel }}</span>
+                            </span>
+                          </div>
+                        </template>
+                      </UDropdownMenu>
+                      <input
+                        ref="avatarInput"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="hidden"
+                        @change="onAvatarPicked"
+                      />
+                    </div>
+                    <div class="flex-shrink-0 text-end">
+                      <p class="text-xl font-black text-gray-900 dark:text-white leading-tight">
+                        {{ todayWeekday }}
+                      </p>
+                      <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                        {{ todayDate }}
+                      </p>
+                    </div>
+                    <NotificationBell class="flex-shrink-0" />
+                  </div>
+                </UCard>
+
+                <NuxtPage />
+              </main>
+            </div>
           </div>
         </div>
       </ClientOnly>
@@ -443,12 +445,14 @@ const toggleColorMode = () => {
 }
 
 const isProfileMenuOpen = ref(false)
+const panelContent = ref(null)
 
-// Close profile menu on route change
+// Close the profile menu and start the new panel page at the top.
 watch(
   () => route.path,
   () => {
     isProfileMenuOpen.value = false
+    if (panelContent.value) panelContent.value.scrollTop = 0
   }
 )
 
