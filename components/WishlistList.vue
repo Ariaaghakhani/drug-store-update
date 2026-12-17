@@ -136,6 +136,7 @@ async function remove(item) {
   removingId.value = item.goodsId
   try {
     await app.$api.storefront.removeFromWishlist(item.goodsId)
+    guest.notifyAccountChange()
     guest.remove(item.goodsId)
     accountItems.value = accountItems.value.filter((entry) => entry.goodsId !== item.goodsId)
     if (!accountItems.value.length && pageNumber.value > 1) pageNumber.value--

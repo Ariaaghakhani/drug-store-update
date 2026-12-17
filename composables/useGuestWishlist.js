@@ -6,6 +6,7 @@ export function useGuestWishlist() {
   const storageKey = `wishlist:guest:${tenant}`
   const items = useState(storageKey, () => [])
   const loaded = useState(`${storageKey}:loaded`, () => false)
+  const accountRevision = useState(`${storageKey}:account-revision`, () => 0)
   const loggedIn = computed(() => Boolean(app.$auth.loggedIn))
 
   function read() {
@@ -45,6 +46,10 @@ export function useGuestWishlist() {
     persist(items.value.filter((item) => item.goodsId !== goodsId))
   }
 
+  function notifyAccountChange() {
+    accountRevision.value++
+  }
+
   async function merge() {
     if (!import.meta.client || !loggedIn.value) return
     load()
@@ -56,6 +61,7 @@ export function useGuestWishlist() {
         try {
           await app.$api.storefront.addToWishlist(goodsId)
           remove(goodsId)
+          notifyAccountChange()
         } catch {
           // Keep failed items for a later retry.
         }
@@ -69,5 +75,5 @@ export function useGuestWishlist() {
     }
   }
 
-  return { items, loggedIn, load, add, remove, merge }
+  return { items, loggedIn, load, add, remove, merge, accountRevision, notifyAccountChange }
 }

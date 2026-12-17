@@ -7,7 +7,7 @@
         <div class="flex shrink-0 items-center gap-1">
           <!-- Mobile Menu Toggle -->
           <button
-            class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
+            class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg text-teal-700 dark:text-teal-300 hover:text-teal-500 dark:hover:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
             aria-label="منو"
             @click="toggleMobileMenu"
           >
@@ -39,7 +39,7 @@
               :items="[item.menu]"
               :popper="{ placement: 'bottom' }"
               :ui="{
-                content: 'font-dana w-56',
+                content: 'font-storefront w-56',
                 item: 'before:!bg-transparent hover:before:!bg-transparent',
               }"
             >
@@ -60,7 +60,7 @@
                     :name="menuItem.icon"
                     class="w-5 h-5"
                   />
-                  <span class="font-dana">{{ menuItem.label }}</span>
+                  <span class="font-storefront">{{ menuItem.label }}</span>
                 </div>
               </template>
             </UDropdownMenu>
@@ -68,69 +68,79 @@
         </nav>
 
         <!-- Actions -->
-        <div class="flex items-center gap-1 lg:gap-2">
+        <div class="flex items-center gap-1 lg:gap-2 text-[#008e88] dark:text-[#a3f7f5]">
           <!-- Search -->
           <HeaderSearch />
 
-          <NuxtLink
-            v-if="wishlistEnabled"
-            to="/wishlist"
-            class="relative flex h-10 w-10 items-center justify-center rounded-lg text-gray-600 transition-all hover:bg-teal-50 hover:text-teal-600 dark:text-gray-300 dark:hover:bg-teal-950 dark:hover:text-teal-400"
-            aria-label="علاقه‌مندی‌ها"
-            title="علاقه‌مندی‌ها"
-          >
-            <UIcon name="i-heroicons-heart" class="size-5" aria-hidden="true" />
-          </NuxtLink>
-
           <!-- Cart -->
-          <button
-            ref="cartButton"
-            class="relative w-10 h-10 flex items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
-            aria-label="سبد خرید"
-            @click="toggleCartDropdown"
-          >
-            <UIcon name="i-heroicons-shopping-cart" class="w-5 h-5" />
-            <span
-              v-if="cartItemsCount > 0"
-              class="absolute top-1 left-1 bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none"
+          <UTooltip text="سبد خرید" arrow :ui="actionTooltipUi">
+            <button
+              ref="cartButton"
+              class="relative flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-teal-50 dark:hover:bg-teal-950 bg-[#e9f9f7] hover:bg-teal-100 dark:bg-[#105d60] dark:text-white dark:hover:bg-teal-700"
+              aria-label="سبد خرید"
+              @click="toggleCartDropdown"
             >
-              {{ cartItemsCount }}
-            </span>
-          </button>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 2h3l3.2 12h12a1.5 1.5 0 0 0 1.4-1L23 6 5 4.5M7.2 14Q4 15 4 17h17M7 21a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 1 1 2.4 0M20.5 21a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 1 1 2.4 0" /></svg>
+              <span
+                v-if="cartItemsCount > 0"
+                class="absolute top-1 left-1 bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center leading-none"
+              >
+                {{ cartItemsCount }}
+              </span>
+            </button>
+          </UTooltip>
 
-          <!-- Dark Mode Toggle - Desktop only -->
-          <button
-            class="hidden md:flex w-10 h-10 items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
-            aria-label="تغییر تم"
-            @click="toggleDarkMode"
-          >
-            <UIcon
-              :name="
-                colorMode === 'dark' ? 'i-heroicons-sun' : 'i-heroicons-moon'
-              "
-              class="w-5 h-5"
-            />
-          </button>
+          <UTooltip v-if="wishlistEnabled" text="علاقه‌مندی‌ها" arrow :ui="actionTooltipUi">
+            <NuxtLink
+              to="/wishlist"
+              class="relative flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-teal-50 dark:hover:bg-teal-950 dark:text-[#63eee6]"
+              :aria-label="wishlistCount ? `علاقه‌مندی‌ها، ${formatCount(wishlistCount)} مورد` : 'علاقه‌مندی‌ها'"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C9 18 1.5 13.5 1.5 8A5.7 5.7 0 0 1 12 5a5.7 5.7 0 0 1 10.5 3c0 5.5-7.5 10-10.5 13Z" /></svg>
+              <span
+                v-if="wishlistCount > 0"
+                aria-hidden="true"
+                class="absolute top-1 left-1 min-w-[18px] rounded-full bg-red-500 px-1.5 py-0.5 text-center text-xs font-bold leading-none text-white"
+              >
+                {{ formatCount(wishlistCount) }}
+              </span>
+            </NuxtLink>
+          </UTooltip>
 
           <!-- User Profile -->
-          <button
-            class="hidden sm:flex w-10 h-10 items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
-            aria-label="پروفایل کاربری"
-            @click="goToPanel"
-          >
-            <UIcon name="i-heroicons-user" class="w-5 h-5" />
-          </button>
+          <UTooltip text="حساب کاربری" arrow :ui="actionTooltipUi">
+            <button
+              class="hidden sm:flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-teal-50 dark:hover:bg-teal-950"
+              aria-label="پروفایل کاربری"
+              @click="goToPanel"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 6a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0ZM2.5 21c0-11 19-11 19 0Q12 24 2.5 21Z" /></svg>
+            </button>
+          </UTooltip>
 
-          <UButton
-            class="hidden md:inline-flex"
-            icon="mdi:headset"
-            to="/supports"
-            size="sm"
-            variant="ghost"
-          >
-            پشتیبانی
-          </UButton>
+          <UTooltip text="پشتیبانی" arrow :ui="actionTooltipUi">
+            <NuxtLink to="/supports" class="hidden md:flex items-center gap-2 rounded-lg px-2 h-10 font-semibold hover:bg-teal-50 dark:text-[#56e4dc] dark:hover:bg-teal-950">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V10a9 9 0 0 1 18 0v8q0 4-6 4h-2M3 13h4v6H4q-1 0-1-2ZM21 13h-4v6h4" /></svg>
+              پشتیبانی
+            </NuxtLink>
+          </UTooltip>
+          <span aria-hidden="true" class="hidden md:block h-9 w-px bg-teal-200 dark:bg-teal-400" />
 
+          <!-- Dark Mode Toggle - Desktop only -->
+          <UTooltip :text="colorMode === 'dark' ? 'فعال کردن حالت روشن' : 'فعال کردن حالت تیره'" arrow :ui="actionTooltipUi">
+            <button
+              class="hidden md:flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-teal-50 dark:hover:bg-teal-950 dark:text-[#c2ffff]"
+              aria-label="تغییر تم"
+              @click="toggleDarkMode"
+            >
+              <UIcon
+                :name="
+                  colorMode === 'dark' ? 'i-heroicons-sun' : 'i-heroicons-moon'
+                "
+                :class="colorMode === 'dark' ? 'size-8' : 'size-7'"
+              />
+            </button>
+          </UTooltip>
         </div>
       </div>
     </div>
@@ -149,7 +159,7 @@
           v-if="cartStore.isOpen"
           ref="cartDropdown"
           dir="rtl"
-          class="fixed font-dana w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-gray-900 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-800 z-[60]"
+          class="fixed font-storefront w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-gray-900 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-800 z-[60]"
           :style="cartDropdownStyle"
           @click.stop
         >
@@ -435,7 +445,41 @@ export default {
   setup() {
     const cartStore = useCartStore()
     const { wishlistEnabled } = useStoreProfile()
-    return { cartStore, wishlistEnabled }
+    const app = useNuxtApp()
+    const { formatCount } = useFormat()
+    const guest = useGuestWishlist()
+    const accountIds = ref([])
+    const wishlistCount = computed(() => {
+      const guestIds = guest.items.value.map(({ goodsId }) => goodsId)
+      return new Set(guest.loggedIn.value ? [...accountIds.value, ...guestIds] : guestIds).size
+    })
+
+    onMounted(() => {
+      guest.load()
+      watch([guest.loggedIn, wishlistEnabled, guest.accountRevision], async ([loggedIn, enabled], _, onCleanup) => {
+        if (!loggedIn || !enabled) {
+          accountIds.value = []
+          return
+        }
+
+        let stale = false
+        onCleanup(() => { stale = true })
+        try {
+          await guest.merge()
+          if (stale) return
+          const response = await app.$api.storefront.listWishlistIds()
+          if (!stale) accountIds.value = response.data.data ?? []
+        } catch {
+          // Keep the last known count if the request fails.
+        }
+      }, { immediate: true })
+    })
+
+    const actionTooltipUi = {
+      content: 'z-[70] h-auto rounded-lg bg-teal-950 px-3 py-1.5 text-xs font-medium text-white shadow-lg ring-0',
+      arrow: 'fill-teal-950',
+    }
+    return { cartStore, wishlistEnabled, wishlistCount, formatCount, actionTooltipUi }
   },
   data() {
     return {
@@ -445,18 +489,18 @@ export default {
       cartDropdownStyle: {},
       navItems: [
         {
-          title: 'داروها',
+          title: 'محصولات',
           route: '/medications',
           icon: 'i-heroicons-beaker',
           menu: [
             {
-              label: 'داروهای بدون نسخه',
-              to: '/medications/otc',
+              label: 'داروها',
+              to: '/medications',
               icon: 'i-heroicons-shopping-bag',
             },
             {
-              label: 'داروهای تجویزی',
-              to: '/medications/prescription',
+              label: 'محصولات سلامت',
+              to: '/products',
               icon: 'i-heroicons-document-text',
             },
             {
