@@ -9,32 +9,28 @@
     </template>
 
     <p v-if="slides === undefined" class="text-sm text-gray-500">تنظیم بنر در نسخهٔ فعلی سرور در دسترس نیست.</p>
-    <form v-else class="space-y-4" @submit.prevent="save">
+    <div v-if="slides !== undefined && previewSlides.length" class="min-w-0" aria-label="پیش‌نمایش بنر">
+        <h3 class="text-sm font-semibold">پیش‌نمایش بنر</h3>
+        <HeroSection :preview-slides="previewSlides" />
+      </div>
+    <form v-if="slides !== undefined" class="space-y-4" @submit.prevent="save">
       <fieldset
         v-for="(slide, index) in draft"
         :key="slide.id"
         :disabled="saving"
-        class="grid gap-3 rounded-xl border border-gray-200 p-3 sm:grid-cols-2 dark:border-gray-700"
+        class="grid min-w-0 gap-3 rounded-xl border border-gray-200 p-3 sm:grid-cols-2 dark:border-gray-700"
       >
         <legend class="px-2 text-sm font-semibold">اسلاید {{ (index + 1).toLocaleString('fa-IR') }}</legend>
         <UFormField label="تصویر بنر" required class="sm:col-span-2">
-          <div class="flex items-start gap-3 sm:gap-4">
-            <img
-              v-if="slide.preview || slide.imageUrl"
-              :src="slide.preview || slide.imageUrl"
-              alt="پیش‌نمایش اسلاید"
-              class="aspect-[2/1] w-1/2 min-w-0 max-w-60 rounded-lg bg-gray-100 object-contain dark:bg-gray-800"
-            />
-            <div class="flex shrink-0 flex-col gap-2">
-              <label class="inline-flex cursor-pointer items-center justify-start gap-2 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-700 focus-within:ring-2 focus-within:ring-brand-500 dark:bg-brand-900 dark:text-brand-200">
-                <UIcon name="i-heroicons-arrow-up-tray" />
-                {{ slide.preview || slide.imageUrl ? 'تعویض تصویر' : 'انتخاب تصویر' }}
-                <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" :disabled="saving" @change="pickImage(slide, $event)" />
-              </label>
-              <UButton v-if="slide.preview || slide.imageUrl" type="button" size="sm" color="error" variant="ghost" icon="i-heroicons-trash" class="justify-start px-3" @click="removeImage(slide)">
-                حذف تصویر
-              </UButton>
-            </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-brand-50 px-3 text-sm font-medium text-brand-700 focus-within:ring-2 focus-within:ring-brand-500 dark:bg-brand-900 dark:text-brand-200">
+              <UIcon name="i-heroicons-arrow-up-tray" />
+              {{ slide.preview || slide.imageUrl ? 'تعویض تصویر' : 'انتخاب تصویر' }}
+              <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" :disabled="saving" @change="pickImage(slide, $event)" />
+            </label>
+            <UButton v-if="slide.preview || slide.imageUrl" type="button" color="error" variant="ghost" icon="i-heroicons-trash" class="min-h-10 rounded-xl" @click="removeImage(slide)">
+              حذف تصویر
+            </UButton>
           </div>
         </UFormField>
         <UFormField label="لینک مقصد">
@@ -73,6 +69,15 @@ const toast = useAppToast()
 const { refresh } = useStoreProfile()
 const draft = ref([])
 const saving = ref(false)
+const previewSlides = computed(() =>
+  draft.value
+    .map(({ preview, imageUrl, linkUrl, linkLabel }) => ({
+      imageUrl: preview || imageUrl,
+      linkUrl,
+      linkLabel,
+    }))
+    .filter((slide) => slide.imageUrl)
+)
 let nextId = 0
 
 function draftSlide(slide) {

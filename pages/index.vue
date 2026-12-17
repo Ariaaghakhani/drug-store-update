@@ -4,16 +4,7 @@
       <HeroSection />
     </div>
 
-    <!-- Hides itself while BACK keeps categories behind login -->
-    <UContainer>
-      <CategoriesCarousel />
-    </UContainer>
 
-    <UContainer>
-      <BrandsStrip />
-    </UContainer>
-
-    <!-- Product sections from GET api/storefront/home -->
     <UContainer>
       <HomeSections />
     </UContainer>

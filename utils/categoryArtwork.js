@@ -1,11 +1,11 @@
 // Horizontal crop positions in the two Capsule category illustration sheets.
-const capsuleArtworkPositions = new Map([
-  ['آرایشی', '98.1%'],
-  ['بهداشتی', '80.2%'],
-  ['تجهیزات پزشکی', '62.6%'],
-  ['دارو', '44.9%'],
-  ['داروهای نسخه ای', '27.2%'],
-  ['مادر و کودک', '7.7%'],
+const capsuleArtworkCenters = new Map([
+  ['آرایشی', 1974],
+  ['بهداشتی', 1638],
+  ['تجهیزات پزشکی', 1303],
+  ['دارو', 968],
+  ['داروهای نسخه ای', 637],
+  ['مادر و کودک', 305],
 ])
 
 const moreArtworkPositions = new Map([
@@ -18,12 +18,16 @@ const moreArtworkPositions = new Map([
 
 export function categoryArtwork(name) {
   const title = String(name ?? '').replaceAll('‌', ' ').replaceAll('ي', 'ی').replaceAll('ك', 'ک').trim()
-  const firstPosition = capsuleArtworkPositions.get(title)
-  if (firstPosition) {
+  const center = capsuleArtworkCenters.get(title)
+  if (center !== undefined) {
+    // Crop inside each illustrated circle so its white surround cannot bleed through.
+    const diameter = 306
+    const x = (center - diameter / 2) / (2172 - diameter) * 100
+    const y = (375 - diameter / 2) / (724 - diameter) * 100
     return {
       backgroundImage: "url('/images/capsule-category-artwork.png')",
-      backgroundSize: '666.3% 222.1%',
-      backgroundPosition: firstPosition + ' 53%',
+      backgroundSize: `${2172 / diameter * 100}% ${724 / diameter * 100}%`,
+      backgroundPosition: `${x}% ${y}%`,
     }
   }
 
