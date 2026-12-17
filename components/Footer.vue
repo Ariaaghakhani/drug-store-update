@@ -34,14 +34,7 @@
             فناوری پیشرفته و مراقبت شخصی‌سازی شده ارائه می‌دهد.
           </p>
           <nav aria-label="شبکه‌های اجتماعی" class="flex flex-wrap gap-2">
-            <UTooltip
-              v-for="social in socialLinks"
-              :key="social.key"
-              :text="social.accessibleLabel"
-              :content="{ side: 'top' }"
-              :ui="{ content: 'z-[70] h-auto rounded-lg bg-teal-950 px-3 py-1.5 text-xs font-medium text-white shadow-lg ring-0', arrow: 'fill-teal-950' }"
-              arrow
-            >
+            <div v-for="social in socialLinks" :key="social.key" class="relative">
               <component
                 :is="social.url ? 'a' : 'button'"
                 :href="social.url || undefined"
@@ -50,7 +43,7 @@
                 :aria-label="social.accessibleLabel"
                 :target="social.url ? '_blank' : undefined"
                 :rel="social.url ? 'noopener noreferrer' : undefined"
-                class="grid size-10 place-items-center rounded-xl border transition-colors focus-visible:outline-2 focus-visible:outline-teal-300"
+                class="peer grid size-10 place-items-center rounded-xl border transition-colors focus-visible:outline-2 focus-visible:outline-teal-300"
                 :class="social.url
                   ? 'border-brand-200 bg-brand-100/60 text-brand-800 hover:border-brand-500 hover:bg-brand-200 dark:border-brand-800 dark:bg-brand-900/40 dark:text-brand-300 dark:hover:bg-brand-800'
                   : 'cursor-default border-brand-200/70 bg-brand-100/40 text-brand-700/80 dark:border-brand-900 dark:bg-brand-900/25 dark:text-brand-300/70'"
@@ -59,7 +52,13 @@
                   <path :d="social.icon" />
                 </svg>
               </component>
-            </UTooltip>
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-max max-w-36 -translate-x-1/2 rounded-lg bg-teal-950 px-3 py-1.5 text-center text-xs font-medium text-white shadow-lg after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-x-4 after:border-t-4 after:border-x-transparent after:border-t-teal-950 peer-hover:block peer-focus-visible:block"
+              >
+                {{ social.accessibleLabel }}
+              </span>
+            </div>
           </nav>
         </div>
 
