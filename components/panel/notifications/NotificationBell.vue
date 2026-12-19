@@ -1,15 +1,17 @@
 <template>
   <UPopover v-model:open="open" :content="{ align: 'end', sideOffset: 8 }">
     <UChip :show="unread > 0" color="error" size="md" inset>
+      <UTooltip text="اعلان‌ها" arrow>
       <UButton
         color="neutral"
-        variant="ghost"
+        variant="outline"
         square
         size="lg"
         icon="i-heroicons-bell"
         aria-label="اعلان‌ها"
-        class="w-10 h-10 justify-center"
+        class="size-10 justify-center rounded-lg"
       />
+      </UTooltip>
     </UChip>
 
     <template #content>

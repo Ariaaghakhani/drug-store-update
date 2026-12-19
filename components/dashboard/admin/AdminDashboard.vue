@@ -151,7 +151,7 @@
                       {{ row.nameFa }}
                     </p>
                     <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                      {{ toPersianDigits(row.expiryDate) }} · {{ formatCount(row.quantity) }} عدد
+                      {{ formatJalali(row.expiryDate) || '—' }} · {{ formatCount(row.quantity) }} عدد
                     </p>
                   </div>
                   <UBadge :color="row.expired ? 'error' : 'warning'" variant="soft" size="xs" class="flex-shrink-0">
@@ -196,17 +196,12 @@
 <script setup>
 import { useAdminDashboard } from '@/composables/useAdminDashboard'
 import { useFormat } from '@/composables/useFormat'
+import { formatJalali } from '@/utils/jalali.js'
 
 const { summary, summaryPending, lowStock, lowStockPending, expiringGoods, expiringGoodsPending } =
   useAdminDashboard()
 
 const { formatCount, formatPrice } = useFormat()
-
-const toPersianDigits = (value) => {
-  if (value === null || value === undefined) return ''
-  const map = { 0: '۰', 1: '۱', 2: '۲', 3: '۳', 4: '۴', 5: '۵', 6: '۶', 7: '۷', 8: '۸', 9: '۹' }
-  return String(value).replace(/[0-9]/g, (d) => map[d])
-}
 
 const summaryStats = computed(() => [
   {

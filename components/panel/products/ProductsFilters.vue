@@ -8,6 +8,13 @@
       @update:model-value="(v) => emit('update:searchQuery', v)"
     />
     <USelect
+      :model-value="featuredFilter"
+      :items="featuredItems"
+      aria-label="جایگاه در صفحهٔ اول"
+      class="w-48"
+      @update:model-value="(v) => emit('update:featuredFilter', v)"
+    />
+    <USelect
       :model-value="categoryFilter"
       :items="categoryItems"
       class="w-48"
@@ -20,8 +27,10 @@
 defineProps({
   searchQuery: { type: String, required: true },
   categoryFilter: { type: String, required: true },
+  featuredFilter: { type: String, required: true },
+  featuredItems: { type: Array, required: true },
   categoryItems: { type: Array, required: true },
 })
 
-const emit = defineEmits(['update:searchQuery', 'update:categoryFilter'])
+const emit = defineEmits(['update:searchQuery', 'update:categoryFilter', 'update:featuredFilter'])
 </script>

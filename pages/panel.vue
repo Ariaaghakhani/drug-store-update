@@ -80,10 +80,10 @@
             <div ref="panelContent" class="min-w-0 lg:[direction:ltr] lg:col-span-3 lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain">
               <main dir="rtl" class="space-y-6">
                 <!-- Profile Banner -->
-                <UCard class="hidden md:block">
+                <UCard class="relative z-30 hidden overflow-visible md:block">
                   <div class="flex items-center gap-4 flex-wrap sm:flex-nowrap">
                     <!-- Photo + name open the account menu -->
-                    <div class="flex-1 min-w-0">
+                    <div class="min-w-0 shrink-0">
                       <UDropdownMenu
                         dir="rtl"
                         :items="accountMenuItems"
@@ -139,18 +139,23 @@
                         @change="onAvatarPicked"
                       />
                     </div>
-                    <div class="flex-shrink-0 text-end">
-                      <p class="text-xl font-black text-gray-900 dark:text-white leading-tight">
-                        {{ todayWeekday }}
-                      </p>
-                      <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                        {{ todayDate }}
-                      </p>
+                    <PanelMenuSearch :items="searchItems" desktop class="min-w-0 flex-1" />
+                    <div class="flex shrink-0 items-center gap-2">
+                      <UTooltip :text="colorMode === 'dark' ? 'حالت روز' : 'حالت شب'" arrow>
+                        <button type="button" class="grid size-10 place-items-center rounded-lg border border-gray-200 text-gray-700 transition-colors hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800" :aria-label="colorMode === 'dark' ? 'تغییر به حالت روز' : 'تغییر به حالت شب'" @click="toggleColorMode">
+                        <UIcon :name="colorMode === 'dark' ? 'i-heroicons-moon' : 'i-heroicons-sun'" class="size-5" aria-hidden="true" />
+                        </button>
+                      </UTooltip>
+                      <NotificationBell class="shrink-0" />
+                      <div class="min-w-20 shrink-0 text-center">
+                        <p class="text-sm font-bold leading-tight text-gray-900 dark:text-white">{{ todayWeekday }}</p>
+                        <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ todayDate }}</p>
+                      </div>
                     </div>
-                    <NotificationBell class="flex-shrink-0" />
                   </div>
                 </UCard>
 
+                <PanelMenuSearch :items="searchItems" class="relative z-30 md:hidden" />
                 <NuxtPage />
               </main>
             </div>
@@ -306,6 +311,7 @@
 <script setup>
 import NotificationBell from '@/components/panel/notifications/NotificationBell.vue'
 import PanelNavigation from '@/components/panel/PanelNavigation.vue'
+import PanelMenuSearch from '@/components/panel/PanelMenuSearch.vue'
 
 const route = useRoute()
 const userStore = useUserStore()
@@ -436,6 +442,16 @@ const menuItems = computed(() => {
   return getMenuItems().map((item) =>
     item.key === 'tasks' && openTasks > 0 ? { ...item, badge: openTasks.toLocaleString('fa-IR') } : item
   )
+})
+
+// Search only routes backed by the current READ grants. A failed grants request may
+// show role fallback links in the sidebar, but must not expand search results.
+const searchItems = computed(() => {
+  if (userRole.value === 'customer') return menuItems.value
+  const permissions = userStore.permissions
+  if (!Array.isArray(permissions)) return menuItems.value.filter((item) => item.always)
+  const readable = new Set(permissions.filter((row) => row.action === 'READ').map((row) => row.module))
+  return menuItems.value.filter((item) => item.always || item.modules?.some((module) => readable.has(module)))
 })
 
 const _colorMode = useColorMode()

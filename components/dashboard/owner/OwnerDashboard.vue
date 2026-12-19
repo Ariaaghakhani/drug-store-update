@@ -1,195 +1,61 @@
 <template>
   <div class="space-y-4">
-    <UCard :ui="{ body: 'p-5' }">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-brand-100 dark:bg-brand-900/20">
-          <UIcon
-            name="i-heroicons-chart-pie"
-            class="w-5 h-5 text-brand-500 dark:text-brand-400"
-          />
-        </div>
-        <div>
-          <h1 class="text-lg font-black text-gray-900 dark:text-white">
-            داشبورد <span class="text-brand-500">مالک</span>
-          </h1>
-          <p class="text-sm text-gray-500 dark:text-gray-400">
-            وضعیت کاربران و دسته‌بندی کالاها
-          </p>
-        </div>
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-black text-gray-950 dark:text-white">داشبورد مالک</h1>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">وضعیت فروش، کاربران و دسته‌بندی کالاها</p>
       </div>
-    </UCard>
+      <div class="flex rounded-xl bg-gray-100 p-1 dark:bg-gray-800" role="group" aria-label="بازهٔ آمار داشبورد">
+        <button v-for="option in periods" :key="option.value" type="button" class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors" :class="period === option.value ? 'bg-white text-gray-900 shadow-sm dark:bg-gray-700 dark:text-white' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white'" :aria-pressed="period === option.value" @click="period = option.value">{{ option.label }}</button>
+      </div>
+    </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <UCard :ui="{ body: 'p-0' }">
-        <div class="flex items-center gap-2 px-5 py-4 border-b border-gray-100 dark:border-gray-800">
-          <UIcon name="i-heroicons-chart-bar" class="w-4 h-4 text-brand-500 dark:text-brand-400" />
-          <span class="text-sm font-medium text-gray-900 dark:text-white">
-            وضعیت کاربران (فعال / غیرفعال)
-          </span>
-        </div>
-        <div class="px-5 py-5">
-          <div class="relative">
-            <Transition name="sk">
-              <div v-if="userActivityChartPending" key="loading" class="space-y-3">
-                <USkeleton v-for="i in 3" :key="i" class="h-8 w-full rounded-lg" />
-              </div>
-
-              <div
-                v-else-if="userActivityBars.length === 0"
-                key="empty"
-                class="flex flex-col items-center py-10 gap-3"
-              >
-                <UIcon
-                  name="i-heroicons-chart-bar"
-                  class="w-12 h-12 text-gray-300 dark:text-gray-600"
-                />
-                <p class="text-sm text-gray-500 dark:text-gray-400 text-center">
-                  داده‌ای برای نمایش وجود ندارد
-                </p>
-              </div>
-
-              <div v-else key="content" class="space-y-4">
-                <div v-for="bar in userActivityBars" :key="bar.label" class="space-y-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm text-gray-700 dark:text-gray-300">{{ bar.label }}</span>
-                    <span class="text-sm font-bold text-gray-900 dark:text-white">
-                      {{ formatCount(bar.value) }}
-                    </span>
-                  </div>
-                  <div class="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
-                    <div
-                      class="h-full rounded-full bg-brand-500"
-                      :style="{ width: barWidth(bar.value) }"
-                    />
-                  </div>
-                </div>
-              </div>
-            </Transition>
-          </div>
-        </div>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <UCard :ui="{ body: 'p-4 sm:p-5' }" class="min-w-0">
+        <div class="flex items-center justify-between gap-2"><span class="text-xs text-gray-500 dark:text-gray-400">درآمد این ماه</span><span class="grid size-9 place-items-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300"><UIcon name="i-heroicons-banknotes" class="size-5" /></span></div>
+        <USkeleton v-if="revenueSummaryPending" class="mt-4 h-7 w-32" />
+        <template v-else><p class="mt-4 truncate text-xl font-black text-gray-950 dark:text-white">{{ formatPrice(revenueSummary?.periodRevenue ?? 0) }}</p><p v-if="revenueSummary?.revenueGrowthPercent != null" class="mt-1 text-xs" :class="revenueSummary.revenueGrowthPercent >= 0 ? 'text-success' : 'text-error'">{{ revenueSummary.revenueGrowthPercent >= 0 ? '+' : '' }}{{ formatCount(revenueSummary.revenueGrowthPercent) }}٪ نسبت به ماه قبل</p><p v-else class="mt-1 text-xs text-gray-500 dark:text-gray-400">مقایسه با ماه قبل ندارد</p></template>
       </UCard>
-
-      <UCard :ui="{ body: 'p-0' }">
-        <div class="flex items-center gap-2 px-5 py-4 border-b border-gray-100 dark:border-gray-800">
-          <UIcon name="i-heroicons-squares-2x2" class="w-4 h-4 text-brand-500 dark:text-brand-400" />
-          <span class="text-sm font-medium text-gray-900 dark:text-white">
-            تعداد کالاها بر اساس دسته‌بندی
-          </span>
-        </div>
-        <div class="px-5 py-5">
-          <div class="relative">
-            <Transition name="sk">
-              <div v-if="categoryChartPending" key="loading" class="space-y-3">
-                <USkeleton v-for="i in 4" :key="i" class="h-8 w-full rounded-lg" />
-              </div>
-
-              <div
-                v-else-if="categoryBars.length === 0"
-                key="empty"
-                class="flex flex-col items-center py-10 gap-3"
-              >
-                <UIcon
-                  name="i-heroicons-squares-2x2"
-                  class="w-12 h-12 text-gray-300 dark:text-gray-600"
-                />
-                <p class="text-sm text-gray-500 dark:text-gray-400 text-center">
-                  داده‌ای برای نمایش وجود ندارد
-                </p>
-              </div>
-
-              <div v-else key="content" class="space-y-4">
-                <div v-for="bar in categoryBars.slice(0, 6)" :key="bar.id" class="space-y-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-sm text-gray-700 dark:text-gray-300 truncate">{{ bar.label }}</span>
-                    <span class="text-sm font-bold text-gray-900 dark:text-white flex-shrink-0">
-                      {{ formatCount(bar.value) }}
-                    </span>
-                  </div>
-                  <div class="h-2 w-full rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
-                    <div
-                      class="h-full rounded-full bg-brand-500"
-                      :style="{ width: categoryBarWidth(bar.value) }"
-                    />
-                  </div>
-                </div>
-              </div>
-            </Transition>
-          </div>
-        </div>
+      <UCard :ui="{ body: 'p-4 sm:p-5' }" class="min-w-0">
+        <div class="flex items-center justify-between gap-2"><span class="text-xs text-gray-500 dark:text-gray-400">{{ salesLabel }}</span><span class="grid size-9 place-items-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300"><UIcon name="i-heroicons-chart-bar" class="size-5" /></span></div>
+        <USkeleton v-if="salesPending" class="mt-4 h-7 w-32" />
+        <template v-else><p class="mt-4 truncate text-xl font-black text-gray-950 dark:text-white">{{ formatPrice(salesTotal) }}</p><p v-if="period !== 'all'" class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ formatCount(salesOrderCount) }} سفارش پرداخت‌شده</p></template>
+      </UCard>
+      <UCard :ui="{ body: 'p-4 sm:p-5' }" class="min-w-0">
+        <div class="flex items-center justify-between gap-2"><span class="text-xs text-gray-500 dark:text-gray-400">پرفروش‌ترین کالا</span><span class="grid size-9 place-items-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300"><UIcon name="i-heroicons-cube" class="size-5" /></span></div>
+        <USkeleton v-if="topProductsPending" class="mt-4 h-7 w-32" />
+        <template v-else-if="topProduct"><p class="mt-4 truncate text-base font-black text-gray-950 dark:text-white">{{ topProduct.nameFa }}</p><p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ formatCount(topProduct.unitsSold) }} عدد فروخته‌شده</p></template>
+        <p v-else class="mt-4 text-sm text-gray-500 dark:text-gray-400">داده‌ای وجود ندارد</p>
+      </UCard>
+      <UCard :ui="{ body: 'p-4 sm:p-5' }" class="min-w-0">
+        <div class="flex items-center justify-between gap-2"><span class="text-xs text-gray-500 dark:text-gray-400">فعال‌ترین کارمند</span><span class="grid size-9 place-items-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300"><UIcon name="i-heroicons-users" class="size-5" /></span></div>
+        <USkeleton v-if="staffActivityPending" class="mt-4 h-7 w-32" />
+        <template v-else-if="topStaff"><p class="mt-4 truncate text-base font-black text-gray-950 dark:text-white">{{ topStaff.fullName }}</p><p class="mt-1 text-xs text-gray-500 dark:text-gray-400">{{ formatCount(topStaff.actionCount) }} فعالیت</p></template>
+        <p v-else class="mt-4 text-sm text-gray-500 dark:text-gray-400">داده‌ای وجود ندارد</p>
       </UCard>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <UCard :ui="{ body: 'p-5' }">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-success/10">
-            <UIcon name="i-heroicons-banknotes" class="w-5 h-5 text-success" />
-          </div>
-          <div class="min-w-0">
-            <p class="text-xs text-gray-500 dark:text-gray-400">درآمد این ماه</p>
-            <USkeleton v-if="revenueSummaryPending" class="h-5 w-20 mt-1" />
-            <template v-else>
-              <p class="text-sm font-bold text-gray-900 dark:text-white">
-                {{ formatPrice(revenueSummary?.periodRevenue ?? 0) }}
-              </p>
-              <p
-                v-if="revenueSummary?.revenueGrowthPercent !== null && revenueSummary?.revenueGrowthPercent !== undefined"
-                class="text-xs mt-0.5"
-                :class="revenueSummary.revenueGrowthPercent >= 0 ? 'text-success' : 'text-error'"
-              >
-                {{ revenueSummary.revenueGrowthPercent >= 0 ? '+' : '' }}{{ revenueSummary.revenueGrowthPercent.toLocaleString('fa-IR') }}٪ نسبت به ماه قبل
-              </p>
-            </template>
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
+      <UCard :ui="{ body: 'p-5' }" class="lg:col-span-3">
+        <div class="mb-5 flex items-center justify-between gap-2"><h2 class="text-sm font-bold text-gray-950 dark:text-white">تعداد کالا بر اساس دسته‌بندی</h2><span class="text-xs text-gray-500 dark:text-gray-400">مجموع {{ formatCount(categoryTotal) }} کالا</span></div>
+        <div v-if="categoryChartPending" class="space-y-5"><USkeleton v-for="i in 5" :key="i" class="h-9 w-full" /></div>
+        <div v-else-if="categoryChartError" class="py-12 text-center"><p class="mb-3 text-sm text-error">دریافت آمار دسته‌بندی ناموفق بود</p><UButton size="sm" variant="soft" @click="refreshCategoryChart()">تلاش دوباره</UButton></div>
+        <p v-else-if="!categoryBars.length" class="py-16 text-center text-sm text-gray-500 dark:text-gray-400">داده‌ای برای نمایش وجود ندارد</p>
+        <div v-else class="space-y-5">
+          <div v-for="bar in categoryBars.slice(0, 6)" :key="bar.id" class="space-y-2">
+            <div class="flex items-center justify-between gap-3 text-xs"><span class="min-w-0 truncate text-gray-900 dark:text-gray-200">{{ bar.label }}</span><span class="shrink-0 font-semibold text-gray-700 dark:text-gray-300">{{ formatCount(bar.value) }} <span class="font-normal text-gray-400">{{ categoryPercent(bar.value) }}٪</span></span></div>
+            <div class="h-2 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800"><div class="h-full rounded-full bg-brand-500 dark:bg-brand-400" :style="{ width: categoryBarWidth(bar.value) }" /></div>
           </div>
         </div>
       </UCard>
-
-      <UCard :ui="{ body: 'p-5' }">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-info/10">
-            <UIcon name="i-heroicons-chart-bar" class="w-5 h-5 text-info" />
-          </div>
-          <div class="min-w-0">
-            <p class="text-xs text-gray-500 dark:text-gray-400">فروش ۳۰ روز اخیر</p>
-            <USkeleton v-if="salesTrendChartPending" class="h-5 w-20 mt-1" />
-            <p v-else class="text-sm font-bold text-gray-900 dark:text-white">
-              {{ formatPrice(salesTrendTotal) }}
-            </p>
-          </div>
-        </div>
-      </UCard>
-
-      <UCard :ui="{ body: 'p-5' }">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-brand-100 dark:bg-brand-900/20">
-            <UIcon name="i-heroicons-cube" class="w-5 h-5 text-brand-500 dark:text-brand-400" />
-          </div>
-          <div class="min-w-0">
-            <p class="text-xs text-gray-500 dark:text-gray-400">پرفروش‌ترین</p>
-            <USkeleton v-if="topProductsPending" class="h-5 w-20 mt-1" />
-            <template v-else-if="topProduct">
-              <p class="text-sm font-bold text-gray-900 dark:text-white truncate">{{ topProduct.nameFa }}</p>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ formatCount(topProduct.unitsSold) }} عدد</p>
-            </template>
-            <p v-else class="text-sm text-gray-400 dark:text-gray-600 font-medium">داده‌ای وجود ندارد</p>
-          </div>
-        </div>
-      </UCard>
-
-      <UCard :ui="{ body: 'p-5' }">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-purple-100 dark:bg-purple-900/20">
-            <UIcon name="i-heroicons-users" class="w-5 h-5 text-purple-600 dark:text-purple-400" />
-          </div>
-          <div class="min-w-0">
-            <p class="text-xs text-gray-500 dark:text-gray-400">فعال‌ترین کارمند</p>
-            <USkeleton v-if="staffActivityPending" class="h-5 w-20 mt-1" />
-            <template v-else-if="topStaff">
-              <p class="text-sm font-bold text-gray-900 dark:text-white truncate">{{ topStaff.fullName }}</p>
-              <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ formatCount(topStaff.actionCount) }} فعالیت</p>
-            </template>
-            <p v-else class="text-sm text-gray-400 dark:text-gray-600 font-medium">داده‌ای وجود ندارد</p>
-          </div>
+      <UCard :ui="{ body: 'p-5' }" class="lg:col-span-2">
+        <h2 class="mb-5 text-sm font-bold text-gray-950 dark:text-white">وضعیت کاربران</h2>
+        <USkeleton v-if="userActivityChartPending" class="mx-auto size-36 rounded-full" />
+        <div v-else-if="userActivityChartError" class="py-12 text-center"><p class="mb-3 text-sm text-error">دریافت آمار کاربران ناموفق بود</p><UButton size="sm" variant="soft" @click="refreshUserActivityChart()">تلاش دوباره</UButton></div>
+        <p v-else-if="!userActivityBars.length" class="py-16 text-center text-sm text-gray-500 dark:text-gray-400">داده‌ای برای نمایش وجود ندارد</p>
+        <div v-else class="flex flex-wrap items-center justify-center gap-6 py-3">
+          <div class="relative grid size-36 shrink-0 place-items-center rounded-full" :style="{ background: `conic-gradient(#2c7a7b ${activePercent}%, ${currentMode === 'dark' ? '#374151' : '#e5e7eb'} ${activePercent}% 100%)` }"><div class="grid size-24 place-items-center rounded-full bg-white text-center dark:bg-gray-900"><div><p class="text-xl font-black text-gray-950 dark:text-white">{{ formatCount(userTotal) }}</p><p class="text-xs text-gray-500 dark:text-gray-400">کاربر</p></div></div></div>
+          <div class="min-w-28 space-y-3"><div v-for="(bar, index) in userActivityBars" :key="bar.label" class="flex items-center justify-between gap-4 text-xs"><span class="flex items-center gap-2 text-gray-700 dark:text-gray-300"><span class="size-2.5 rounded-full" :class="index === activeBarIndex ? 'bg-brand-500' : 'bg-gray-300 dark:bg-gray-600'" />{{ bar.label }}</span><strong class="text-gray-950 dark:text-white">{{ formatCount(bar.value) }}</strong></div></div>
         </div>
       </UCard>
     </div>
@@ -200,51 +66,32 @@
 import { useOwnerDashboard } from '@/composables/useOwnerDashboard'
 import { useFormat } from '@/composables/useFormat'
 
-const {
-  userActivityChart,
-  userActivityChartPending,
-  categoryChart,
-  categoryChartPending,
-  revenueSummary,
-  revenueSummaryPending,
-  salesTrendChart,
-  salesTrendChartPending,
-  topProducts,
-  topProductsPending,
-  staffActivity,
-  staffActivityPending,
-} = useOwnerDashboard()
-
+const periods = [{ label: 'کلی', value: 'all' }, { label: 'امروز', value: 'today' }, { label: 'هفته', value: 'week' }, { label: 'ماه', value: 'month' }]
+const period = ref('all')
+const { userActivityChart, userActivityChartPending, userActivityChartError, refreshUserActivityChart, categoryChart, categoryChartPending, categoryChartError, refreshCategoryChart, revenueSummary, revenueSummaryPending, salesTrendChart, salesTrendChartPending, topProducts, topProductsPending, staffActivity, staffActivityPending } = useOwnerDashboard(period)
 const { formatCount, formatPrice } = useFormat()
-
-const salesTrendTotal = computed(() =>
-  (salesTrendChart.value?.values ?? []).reduce((sum, v) => sum + Number(v ?? 0), 0)
-)
-
+const colorMode = useColorMode()
+const currentMode = computed(() => colorMode.value)
+const salesLabel = computed(() => ({ all: 'کل فروش', today: 'فروش امروز', week: 'فروش این هفته', month: 'فروش این ماه' })[period.value])
+const salesPending = computed(() => period.value === 'all' ? revenueSummaryPending.value : salesTrendChartPending.value)
+const salesTotal = computed(() => period.value === 'all' ? Number(revenueSummary.value?.totalRevenue ?? 0) : salesTrendTotal.value)
+const salesTrendTotal = computed(() => (salesTrendChart.value?.values ?? []).reduce((sum, value) => sum + Number(value ?? 0), 0))
+const salesOrderCount = computed(() => (salesTrendChart.value?.orderCounts ?? []).reduce((sum, value) => sum + Number(value ?? 0), 0))
 const topProduct = computed(() => topProducts.value?.[0] ?? null)
 const topStaff = computed(() => staffActivity.value?.[0] ?? null)
-
-const userActivityBars = computed(() => {
-  const labels = userActivityChart.value?.labels ?? []
-  const values = userActivityChart.value?.values ?? []
-  return labels.map((label, i) => ({ label, value: values[i] ?? 0 }))
+const userActivityBars = computed(() => (userActivityChart.value?.labels ?? []).map((label, index) => ({ label, value: Number(userActivityChart.value?.values?.[index] ?? 0) })))
+const userTotal = computed(() => userActivityBars.value.reduce((sum, bar) => sum + bar.value, 0))
+const activeBarIndex = computed(() => {
+  const index = userActivityBars.value.findIndex(({ label }) => {
+    const text = String(label).toLowerCase()
+    return (text.includes('فعال') && !text.includes('غیرفعال')) || text === 'active'
+  })
+  return index < 0 ? 0 : index
 })
-
-const categoryBars = computed(() => {
-  const ids = categoryChart.value?.categoryIds ?? []
-  const labels = categoryChart.value?.categories ?? []
-  const values = categoryChart.value?.counts ?? []
-  return labels.map((label, i) => ({ id: ids[i] ?? label, label, value: values[i] ?? 0 }))
-})
-
-const maxUserActivity = computed(() =>
-  Math.max(1, ...userActivityBars.value.map((bar) => bar.value))
-)
-
-const maxCategory = computed(() =>
-  Math.max(1, ...categoryBars.value.map((bar) => bar.value))
-)
-
-const barWidth = (value) => `${Math.round((value / maxUserActivity.value) * 100)}%`
-const categoryBarWidth = (value) => `${Math.round((value / maxCategory.value) * 100)}%`
+const activePercent = computed(() => userTotal.value ? Math.round((userActivityBars.value[activeBarIndex.value]?.value ?? 0) / userTotal.value * 100) : 0)
+const categoryBars = computed(() => (categoryChart.value?.categories ?? []).map((label, index) => ({ id: categoryChart.value?.categoryIds?.[index] ?? label, label, value: Number(categoryChart.value?.counts?.[index] ?? 0) })))
+const categoryTotal = computed(() => categoryBars.value.reduce((sum, bar) => sum + bar.value, 0))
+const maxCategory = computed(() => Math.max(1, ...categoryBars.value.map((bar) => bar.value)))
+const categoryPercent = (value) => categoryTotal.value ? Math.round(value / categoryTotal.value * 100) : 0
+const categoryBarWidth = (value) => `${Math.round(value / maxCategory.value * 100)}%`
 </script>

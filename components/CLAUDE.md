@@ -69,3 +69,8 @@ Global presentational and feature components for the public storefront shell (he
 Last synced: 2026-11-11 (CheckoutModal discount, gateways, wallet and terms, B2a/B2b; CheckoutModal slots, courier and COD rules, B1c; CheckoutModal shipping method cards + public listMethods, B1b; checkout/CheckoutModal.vue extracted from pages/cart.vue, B1a; earlier 2026-11-10 (B6 customer: ProductQuestions ask form; B5 customer: ProductReviews «نظر شما» card; B8b: CaptchaField wired into auth/PasswordStep, RegisterStep, ResetPasswordStep and OtpStep resend; CaptchaField.vue added for B8a; password policy hint in RegisterStep/ResetPasswordStep; TermsPendingDialog.vue added; earlier 2026-10-28 — OrderTracking.vue's h-full removed — was ballooning to sidebar height with RefillReminders.vue gone)
 
 - `InfoDocument.vue` (2026-10-29) — generic public text page shell: prop `documents: [{key,title,content,meta?}]`, `loading`, `emptyTitle`; skeleton/empty states; content is plain text (no `v-html`). Used by `terms.vue`/`privacy.vue`/`returns.vue`.
+- JalaliDatePicker.vue sizes its open calendar to the available viewport space and scrolls the calendar internally when the profile modal is near the bottom of the screen.
+- Customer prescription upload timestamps and admin expiring-goods dates are formatted as Jalali for display; their API values stay unchanged.
+- JalaliDatePicker.vue supports optional clearable dates and keeps its model as Gregorian ISO; the product expiry-date forms now use it.
+- JalaliDatePicker.vue supports date and time selection and mounts its popup in the nearest dialog content when used in a modal.
+- Date-time fields use explicit 00–23 hour and 00–59 minute selectors. The AM/PM label is derived automatically from the selected 24-hour value.

@@ -42,6 +42,8 @@
       <ProductsFilters
         v-model:search-query="searchQuery"
         v-model:category-filter="categoryFilter"
+        v-model:featured-filter="featuredFilter"
+        :featured-items="featuredItems"
         :category-items="categoryItems"
       />
       <ProductsTable
@@ -74,6 +76,7 @@ import ProductMetrics from '@/components/panel/products/ProductMetrics.vue'
 import ProductsFilters from '@/components/panel/products/ProductsFilters.vue'
 import ProductsTable from '@/components/panel/products/ProductsTable.vue'
 import DeleteConfirmDialog from '@/components/panel/DeleteConfirmDialog.vue'
+import { readHomeLayout } from '@/utils/homeLayout'
 
 definePageMeta({ layout: 'panel' })
 useHead({ title: 'مدیریت محصولات | پنل مدیریت' })
@@ -82,6 +85,13 @@ const app = useNuxtApp()
 const toast = useToast()
 const rolesStore = useRolesStore()
 const { getUserRole } = useUserPanelTabs()
+const { profile, load: loadStoreProfile } = useStoreProfile()
+const featuredItems = [
+  { label: 'همهٔ محصولات', value: 'all' },
+  { label: 'پیشنهاد ویژه', value: 'SPECIAL' },
+  { label: 'محبوب‌ترین‌ها', value: 'POPULAR' },
+  { label: 'پربازدیدترین‌ها', value: 'MOST_VIEWED' },
+]
 
 const myPerms = computed(() => {
   const role = rolesStore.roles.find((r) => r.id === getUserRole())
@@ -118,6 +128,7 @@ const categoryItems = ref([{ label: 'همه دسته‌ها', value: 'all' }])
 
 const searchQuery = ref('')
 const categoryFilter = ref('all')
+const featuredFilter = ref('all')
 const currentPage = ref(1)
 const pageSize = 10
 const showDeleteModal = ref(false)
@@ -136,9 +147,24 @@ const loadCategories = async () => {
   }
 }
 
+let requestId = 0
 const fetchProducts = async () => {
+  const activeRequest = ++requestId
   pending.value = true
   try {
+    if (featuredFilter.value !== 'all') {
+      await loadStoreProfile()
+      const ids = readHomeLayout(profile.value?.homeLayout).featuredGoodsIds[featuredFilter.value] ?? []
+      const results = await Promise.allSettled(ids.map((id) => app.$api.goods.getGoods({ data: { id: Number(id) } })))
+      let selected = results.flatMap((result) => result.status === 'fulfilled' && result.value?.data?.data ? [result.value.data.data] : [])
+      const query = searchQuery.value.trim().toLocaleLowerCase('fa-IR')
+      if (query) selected = selected.filter((g) => [g.nameFa, g.nameEn, g.brandTitle].some((value) => String(value ?? '').toLocaleLowerCase('fa-IR').includes(query)))
+      if (categoryFilter.value !== 'all') selected = selected.filter((g) => (g.categoryIds ?? []).map(String).includes(categoryFilter.value))
+      if (activeRequest !== requestId) return
+      totalCount.value = selected.length
+      products.value = selected.slice((currentPage.value - 1) * pageSize, currentPage.value * pageSize).map(mapGoodsToProduct)
+      return
+    }
     const body = {
       page: currentPage.value,
       size: pageSize,
@@ -148,14 +174,16 @@ const fetchProducts = async () => {
 
     const response = await app.$api.goods.filterGoods({ data: body })
     const page = response.data.data
+    if (activeRequest !== requestId) return
     products.value = (page?.content ?? []).map(mapGoodsToProduct)
     totalCount.value = page?.totalElements ?? 0
   } catch {
+    if (activeRequest !== requestId) return
     products.value = []
     totalCount.value = 0
     toast.add({ title: 'خطا در دریافت فهرست محصولات', color: 'error' })
   } finally {
-    pending.value = false
+    if (activeRequest === requestId) pending.value = false
   }
 }
 
@@ -190,12 +218,13 @@ const metrics = computed(() => [
   },
 ])
 
-watch([searchQuery, categoryFilter], () => {
+watch([searchQuery, categoryFilter, featuredFilter], () => {
   currentPage.value = 1
   fetchProducts()
 })
 
 watch(currentPage, fetchProducts)
+watch(() => profile.value?.homeLayout, () => { if (featuredFilter.value !== 'all') fetchProducts() })
 
 onMounted(() => {
   loadCategories()

@@ -45,6 +45,14 @@
             <UTextarea v-model="form.description" :rows="3" class="w-full" />
           </UFormField>
 
+          <UCheckbox
+            v-if="kind === 'brand'"
+            v-model="form.popularBrand"
+            label="برند منتخب"
+            description="نمایش این برند در بخش برندهای محبوب صفحهٔ اول"
+            :disabled="!canSelectPopularBrand"
+          />
+
           <div v-if="kind !== 'tag'" class="space-y-1.5">
             <p class="text-xs font-medium text-gray-700 dark:text-gray-300">{{ kind === 'category' ? 'تصویر دسته‌بندی' : 'لوگو' }}</p>
             <div class="flex items-center gap-3">
@@ -106,6 +114,9 @@ const props = defineProps({
   categories: { type: Array, default: () => [] },
   // PRODUCT scope id; BACK requires it for a root category
   productScopeId: { type: Number, default: null },
+  popularBrand: { type: Boolean, default: false },
+  canSelectPopularBrand: { type: Boolean, default: false },
+  savePopularBrand: { type: Function, default: null },
 })
 
 const emit = defineEmits(['update:open', 'saved'])
@@ -123,7 +134,7 @@ const toast = useAppToast()
 const { load: refreshStoreCategories } = useStoreCategories()
 
 const meta = computed(() => KIND_META[props.kind])
-const form = reactive({ name: '', description: '', parentId: null, medicalInfoEnabled: false })
+const form = reactive({ name: '', description: '', parentId: null, medicalInfoEnabled: false, popularBrand: false })
 const saving = ref(false)
 
 const fileInput = ref(null)
@@ -148,6 +159,7 @@ watch(
     form.description = props.item?.description ?? ''
     form.parentId = props.item?.parentId ?? null
     form.medicalInfoEnabled = props.item?.medicalInfoEnabled === true
+    form.popularBrand = props.popularBrand
     existingLogos.value = []
     if (props.kind === 'category' && props.item?.imageUrl) logo.value = { url: props.item.imageUrl }
     if (props.kind === 'brand' && props.item) loadLogo(props.item.id)
@@ -263,6 +275,13 @@ async function save() {
         await saveLogo(saved?.id ?? props.item.id)
       } catch (error) {
         toast.error('برند ذخیره شد اما لوگو ذخیره نشد', error?.response?.data?.message)
+      }
+    }
+    if (props.kind === 'brand' && form.popularBrand !== props.popularBrand) {
+      const selectedSaved = await props.savePopularBrand?.(saved?.id ?? props.item?.id, form.popularBrand)
+      if (!selectedSaved) {
+        emit('saved')
+        return
       }
     }
     toast.success(`${meta.value.label} ذخیره شد`)

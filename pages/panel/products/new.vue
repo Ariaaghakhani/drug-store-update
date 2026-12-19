@@ -74,13 +74,19 @@
           </div>
           <div class="space-y-1.5">
             <label class="text-xs font-medium text-gray-700 dark:text-gray-300">تاریخ انقضا</label>
-            <UInput v-model="form.expiryDate" placeholder="YYYY-MM-DD" dir="ltr" class="w-full" />
+            <JalaliDatePicker v-model="form.expiryDate" placeholder="انتخاب تاریخ انقضا" clearable />
           </div>
         </div>
 
         <MedicalInfoFields v-if="showMedicalInfo" v-model="form.medicalInfo" />
 
         <ProductImagesField v-model="form.images" class="border-t border-gray-100 dark:border-gray-800 pt-4" />
+
+        <div class="space-y-3 border-t border-gray-100 pt-4 dark:border-gray-800">
+          <p class="text-sm font-semibold text-gray-900 dark:text-white">نمایش در صفحهٔ اول</p>
+          <p v-if="!homeSetting" class="text-xs text-gray-500 dark:text-gray-400">انتخاب دستی در دسترس نیست؛ دسترسی تنظیمات فروشگاه را بررسی کنید.</p>
+          <UCheckbox v-for="section in HOME_PRODUCT_SELECTIONS" :key="section.key" v-model="homeChoices[section.key]" :label="section.label" :disabled="!homeSetting" />
+        </div>
 
         <div class="flex items-center justify-between py-1 border-t border-gray-100 dark:border-gray-800 pt-4">
           <span class="text-xs font-medium text-gray-700 dark:text-gray-300">نیاز به نسخه</span>
@@ -126,16 +132,20 @@
 </template>
 
 <script setup>
+import JalaliDatePicker from '@/components/JalaliDatePicker.vue'
 import ProductImagesField from '@/components/panel/products/ProductImagesField.vue'
 import { saveProductImages } from '@/utils/productImages'
 import MedicalInfoFields from '@/components/panel/products/MedicalInfoFields.vue'
 import { medicalInfoForm, medicalInfoPayload } from '@/utils/medicalInfo'
+import { HOME_PRODUCT_SELECTIONS, useHomeProductSelection } from '@/composables/useHomeProductSelection'
 
 definePageMeta({ layout: 'panel' })
 useHead({ title: 'افزودن محصول | پنل مدیریت' })
 
 const app = useNuxtApp()
 const toast = useToast()
+const { setting: homeSetting, load: loadHomeSelection, save: saveHomeSelection } = useHomeProductSelection()
+const homeChoices = reactive({ SPECIAL: false, POPULAR: false, MOST_VIEWED: false })
 const rolesStore = useRolesStore()
 const { getUserRole } = useUserPanelTabs()
 const { variantsEnabled } = useStoreProfile()
@@ -191,6 +201,7 @@ onMounted(() => {
   loadCategories()
   loadTags()
   loadBrands()
+  loadHomeSelection()
 })
 
 const form = reactive({
@@ -236,6 +247,10 @@ const handleCreate = async () => {
       await saveProductImages(app.$api.attachment, created.id, form.images)
     } catch (uploadErr) {
       toast.add({ title: toastErrorMessage(uploadErr, 'محصول ثبت شد اما ذخیرهٔ تصاویر یا عکس اصلی ناموفق بود'), color: 'warning' })
+    }
+    if (homeSetting.value && Object.values(homeChoices).some(Boolean)) {
+      try { await saveHomeSelection(created.id, homeChoices) }
+      catch (error) { toast.add({ title: toastErrorMessage(error, 'محصول ثبت شد اما انتخاب صفحهٔ اول ذخیره نشد'), color: 'warning' }) }
     }
     toast.add({ title: 'محصول جدید اضافه شد', color: 'success' })
     navigateTo(`/panel/products/${created.id}`)

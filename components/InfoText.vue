@@ -5,9 +5,10 @@
 </template>
 
 <script setup>
+import { htmlToText } from '@/utils/storefrontGoods'
 const props = defineProps({
   text: { type: String, default: '' },
 })
 
-const paragraphs = computed(() => (props.text ?? '').trim().split(/\r?\n(?:[^\S\r\n]*\r?\n)+/).filter(Boolean))
+const paragraphs = computed(() => htmlToText(props.text).split(/\r?\n(?:[^\S\r\n]*\r?\n)+/).filter(Boolean))
 </script>

@@ -41,6 +41,14 @@
         />
       </div>
 
+      <div v-if="tab === 'brand'" class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-6 py-3 text-sm dark:border-gray-800">
+        <p>برندهای انتخاب‌شده در بخش «برندهای محبوب» صفحهٔ اول نمایش داده می‌شوند.</p>
+        <div class="flex items-center gap-2">
+          <UButton v-if="selectedBrandIds !== null" size="sm" variant="soft" color="neutral" :loading="savingBrands" :disabled="!brandSetting || savingBrands" @click="saveBrandIds(null)">بازگشت به انتخاب خودکار</UButton>
+          <span v-else class="text-xs text-gray-500 dark:text-gray-400">انتخاب خودکار فعال است</span>
+        </div>
+      </div>
+
       <div class="relative">
         <Transition name="sk">
           <div v-if="pending" key="sk">
@@ -62,6 +70,7 @@
                   <tr class="border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
                     <th class="text-start text-xs font-medium text-gray-500 dark:text-gray-400 px-6 py-3">نام</th>
                     <th class="text-start text-xs font-medium text-gray-500 dark:text-gray-400 px-6 py-3">{{ meta.detailLabel }}</th>
+                    <th v-if="tab === 'brand'" class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400">برند محبوب</th>
                     <th class="px-6 py-3" />
                   </tr>
                 </thead>
@@ -73,6 +82,9 @@
                   >
                     <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">{{ item.label }}</td>
                     <td class="px-6 py-4 text-xs text-gray-500 dark:text-gray-400">{{ item.detail || '—' }}</td>
+                    <td v-if="tab === 'brand'" class="px-6 py-4 text-center">
+                      <UBadge :color="selectedBrandIds?.includes(String(item.id)) ? 'success' : 'neutral'" variant="soft">{{ selectedBrandIds === null ? 'خودکار' : selectedBrandIds.includes(String(item.id)) ? 'منتخب' : 'انتخاب‌نشده' }}</UBadge>
+                    </td>
                     <td class="px-6 py-4">
                       <div class="flex items-center justify-end gap-1">
                         <UButton
@@ -128,6 +140,9 @@
       :item="editingItem"
       :categories="categories"
       :product-scope-id="productScopeId"
+      :popular-brand="selectedBrandIds?.includes(String(editingItem?.id)) ?? false"
+      :can-select-popular-brand="!!brandSetting && can.UPDATE"
+      :save-popular-brand="togglePopularBrand"
       @saved="load"
     />
 
@@ -144,6 +159,8 @@
 <script setup>
 import CatalogItemModal from '@/components/panel/products/CatalogItemModal.vue'
 import DeleteConfirmDialog from '@/components/panel/DeleteConfirmDialog.vue'
+import { HOME_LAYOUT_KEY, readHomeLayout } from '@/utils/homeLayout'
+import { useStoreProfile } from '@/composables/useStoreProfile.js'
 
 definePageMeta({ layout: 'panel' })
 useHead({ title: 'دسته‌بندی، برند و تگ | پنل مدیریت' })
@@ -179,6 +196,49 @@ const app = useNuxtApp()
 const route = useRoute()
 const router = useRouter()
 const toast = useAppToast()
+const { refresh: refreshStoreProfile } = useStoreProfile()
+const brandSetting = ref(null)
+const selectedBrandIds = ref(null)
+const savingBrands = ref(false)
+
+async function loadBrandSelection() {
+  brandSetting.value = null
+  try {
+    const response = await app.$api.storeSettings.listSettings()
+    brandSetting.value = (response.data.data ?? []).find((row) => row.key === HOME_LAYOUT_KEY && row.editable) ?? null
+    selectedBrandIds.value = readHomeLayout(brandSetting.value?.value).brandIds
+  } catch {
+    selectedBrandIds.value = null
+  }
+}
+
+async function saveBrandIds(brandIds) {
+  if (!brandSetting.value || savingBrands.value) return false
+  savingBrands.value = true
+  try {
+    // Read the latest layout so changes to other home sections are preserved.
+    const response = await app.$api.storeSettings.listSettings()
+    const setting = (response.data.data ?? []).find((row) => row.key === HOME_LAYOUT_KEY && row.editable)
+    if (!setting) throw new Error('Home layout setting is unavailable')
+    const value = JSON.stringify({ ...readHomeLayout(setting.value), brandIds })
+    const saved = await app.$api.storeSettings.updateSetting({ data: { key: HOME_LAYOUT_KEY, value } })
+    brandSetting.value = saved.data.data
+    selectedBrandIds.value = brandIds
+    await refreshStoreProfile()
+    toast.success('برندهای محبوب ذخیره شدند')
+    return true
+  } catch (error) {
+    toast.error('ذخیره برندهای محبوب ناموفق بود', error?.response?.data?.message)
+    return false
+  } finally {
+    savingBrands.value = false
+  }
+}
+
+const togglePopularBrand = (id, selected) => {
+  const ids = selectedBrandIds.value ?? []
+  return saveBrandIds(selected ? [...ids, String(id)] : ids.filter((value) => value !== String(id)))
+}
 
 // ?tab= keeps the tab across reloads and lets other pages link straight to brands or tags
 const tab = computed({
@@ -295,6 +355,7 @@ onMounted(() => {
   fetchGrants()
   loadProductScope()
   load()
+  loadBrandSelection()
 })
 
 // ---------- create / edit ----------

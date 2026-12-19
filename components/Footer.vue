@@ -3,22 +3,45 @@
     dir="rtl" class="mx-auto mt-6 mb-4 w-[calc(100%_-_1rem)] max-w-[82rem] rounded-3xl border border-brand-200 bg-brand-50 py-7 text-slate-700 transition-colors sm:w-[calc(100%_-_2rem)] lg:mb-6 lg:py-9 dark:border-brand-900 dark:bg-slate-950 dark:text-slate-300"
   >
     <div class="max-w-7xl mx-auto px-4 lg:px-8">
-      <div class="mb-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-200 bg-gradient-to-l from-brand-200 to-brand-50 px-4 py-3 dark:border-brand-800 dark:bg-brand-900 dark:bg-none sm:px-5">
-        <h2 class="flex items-center gap-2 font-bold text-brand-900 dark:text-brand-100">
-          <UIcon name="i-heroicons-lifebuoy" class="size-6" aria-hidden="true" />
-          پشتیبانی کپسول
-        </h2>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <a v-if="contactPhone" :href="phoneHref" class="inline-flex items-center gap-2 text-sm font-bold text-brand-900 hover:underline dark:text-brand-100">
-            <UIcon name="i-heroicons-phone" class="size-5" aria-hidden="true" />
-            <bdi dir="ltr">{{ contactPhone }}</bdi>
-          </a>
-          <NuxtLink to="/contact" class="inline-flex items-center gap-2 rounded-xl bg-brand-700 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-brand-800 dark:bg-brand-300 dark:!text-slate-950 dark:hover:bg-brand-200">
-            <UIcon name="i-heroicons-chat-bubble-left-right" class="size-5" aria-hidden="true" />
-            ارسال پیام
-          </NuxtLink>
+      <ClientOnly>
+      <div class="relative mb-7 flex min-h-[11rem] flex-wrap items-center justify-between gap-6 overflow-hidden rounded-2xl border border-brand-200 bg-gradient-to-l from-brand-200 to-brand-50 px-4 py-2 dark:border-brand-800 dark:bg-brand-900 dark:bg-none sm:flex-nowrap sm:px-7">
+        <div class="relative z-10 text-right">
+          <h2 class="text-2xl font-black text-brand-900 dark:text-brand-100 sm:text-3xl">نیاز به مشاوره دارید؟</h2>
+          <p class="mt-2 text-sm font-medium text-brand-900 dark:text-brand-100">با داروساز یا پشتیبانی ما صحبت کنید</p>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-6">
+          <div class="relative hidden h-40 w-64 shrink-0 sm:block" aria-hidden="true">
+            <div class="absolute top-1/2 left-1/2 size-[11.5rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-600/25 dark:border-white/15"></div>
+            <div class="absolute top-1/2 left-1/2 size-32 -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-600/35 dark:border-white/20"></div>
+            <svg viewBox="0 0 260 160" class="relative size-full overflow-visible">
+              <defs>
+                <linearGradient id="footer-pill-white" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#fff" /><stop offset="1" stop-color="#d5eeea" /></linearGradient>
+                <linearGradient id="footer-pill-teal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#6fe0d5" /><stop offset="1" stop-color="#2fb5a8" /></linearGradient>
+                <linearGradient id="footer-pill-shine" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".45" /><stop offset=".5" stop-color="#fff" stop-opacity="0" /></linearGradient>
+                <clipPath id="footer-support-pill"><rect x="30" y="42" width="180" height="76" rx="38" /></clipPath>
+                <filter id="footer-pill-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="7" flood-color="#0e3b36" flood-opacity=".28" /></filter>
+              </defs>
+              <g filter="url(#footer-pill-shadow)">
+                <g transform="rotate(-32 120 80)">
+                  <g clip-path="url(#footer-support-pill)">
+                    <rect x="30" y="42" width="180" height="76" fill="url(#footer-pill-white)" />
+                    <rect x="120" y="42" width="90" height="76" fill="url(#footer-pill-teal)" />
+                    <rect x="30" y="42" width="180" height="76" fill="url(#footer-pill-shine)" />
+                  </g>
+                  <rect x="30" y="42" width="180" height="76" rx="38" fill="none" stroke="#0f766e" stroke-opacity=".22" />
+                </g>
+                <g transform="rotate(24 40 120)"><rect x="6" y="104" width="68" height="28" rx="14" fill="#2fb5a8" /><rect x="40" y="104" width="34" height="28" rx="14" fill="#bfeee8" /><rect x="6" y="104" width="68" height="28" rx="14" fill="none" stroke="#0f766e" stroke-opacity=".25" /></g>
+                <g transform="rotate(18 214 34)"><rect x="178" y="16" width="72" height="30" rx="15" fill="#a6ebe2" /><rect x="214" y="16" width="36" height="30" rx="15" fill="#fff" /><rect x="178" y="16" width="72" height="30" rx="15" fill="none" stroke="#0f766e" stroke-opacity=".25" /></g>
+              </g>
+            </svg>
+          </div>
+          <div class="relative z-10 flex w-full min-w-52 flex-col gap-3 sm:w-60">
+            <NuxtLink to="/contact" class="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-full bg-brand-400 px-5 text-sm font-bold text-brand-950 transition-colors hover:bg-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"><UIcon name="i-heroicons-chat-bubble-left-right" class="size-5" aria-hidden="true" />ارسال پیام</NuxtLink>
+            <a v-if="contactPhone" :href="phoneHref" class="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-full border border-brand-700/50 px-4 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-100/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:border-brand-300/50 dark:text-brand-100 dark:hover:bg-brand-800/40"><UIcon name="i-heroicons-phone" class="size-5" aria-hidden="true" /><bdi dir="ltr">{{ contactPhone }}</bdi></a>
+          </div>
         </div>
       </div>
+      </ClientOnly>
       <!-- Footer Top -->
       <div
         class="mb-5 grid grid-cols-1 items-start gap-6 border-b border-brand-200 pb-6 sm:grid-cols-2 lg:grid-cols-[1.15fr_0.75fr_0.75fr_1.35fr] lg:gap-8 dark:border-brand-900"

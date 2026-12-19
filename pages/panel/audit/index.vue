@@ -8,40 +8,88 @@
       subtitle="چه کسی، چه زمانی و چه چیزی را تغییر داده است"
     />
 
-    <UCard :ui="{ body: 'p-0' }">
-      <form
-        class="flex flex-wrap items-start gap-3 border-b border-gray-100 px-4 py-4 sm:px-6 dark:border-gray-800"
-        @submit.prevent="search"
-      >
-        <UFormField label="موجودیت" help="مثل Order یا Goods">
-          <UInput v-model="draft.entityName" dir="ltr" size="sm" autocomplete="off" class="w-36" />
-        </UFormField>
-        <UFormField label="شناسه رکورد">
-          <UInput v-model="draft.entityId" dir="ltr" size="sm" autocomplete="off" class="w-32" />
-        </UFormField>
-        <UFormField label="عملیات">
-          <UInput v-model="draft.action" dir="ltr" size="sm" autocomplete="off" class="w-32" />
-        </UFormField>
-        <UFormField label="نتیجه">
-          <USelect v-model="draft.outcome" :items="outcomeOptions" size="sm" class="w-32" />
-        </UFormField>
-        <UFormField label="شناسه کاربر" :error="userIdError || undefined">
-          <UInput v-model="draft.userId" inputmode="numeric" dir="ltr" size="sm" autocomplete="off" class="w-28" />
-        </UFormField>
-        <UFormField label="نام کاربری (موبایل)">
-          <UInput v-model="draft.performedBy" dir="ltr" size="sm" autocomplete="off" class="w-36" />
-        </UFormField>
-        <JalaliDateInput v-model="draft.from" label="از تاریخ و ساعت" with-time clearable />
-        <JalaliDateInput v-model="draft.to" label="تا تاریخ و ساعت" with-time clearable />
-        <div class="flex items-center gap-2 self-end">
-          <UButton type="submit" color="primary" icon="i-heroicons-magnifying-glass" size="sm">جستجو</UButton>
-          <UButton color="neutral" variant="ghost" size="sm" @click="clearFilters">پاک کردن</UButton>
+    <UCard class="rounded-3xl" :ui="{ body: 'p-0' }">
+      <form class="p-5 sm:p-6" dir="rtl" @submit.prevent="search">
+        <div class="mb-6 flex items-center justify-between gap-4">
+          <h2 class="text-lg font-bold text-gray-900 dark:text-white">فیلتر لاگ‌ها</h2>
+          <UButton type="button" color="primary" variant="link" size="sm" @click="clearFilters">پاک کردن همه</UButton>
         </div>
-        <p class="w-full text-xs text-gray-500 dark:text-gray-400">
-          فیلترها دقیق (نه شبیه) جستجو می‌شوند. اگر برای «تا» ساعت وارد نکنید، تا پایان همان روز جستجو می‌شود.
-        </p>
-      </form>
 
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <UFormField label="موجودیت">
+            <UInput v-model="draft.entityName" placeholder="مثلاً Order یا Goods" dir="ltr" size="lg" autocomplete="off" class="w-full" />
+          </UFormField>
+          <UFormField label="شناسه رکورد">
+            <UInput v-model="draft.entityId" dir="ltr" size="lg" autocomplete="off" class="w-full" />
+          </UFormField>
+          <UFormField label="عملیات">
+            <USelectMenu
+              v-if="isAdmin"
+              v-model="draft.action"
+              :items="actionItems"
+              value-key="value"
+              :search-input="{ placeholder: 'جستجوی عملیات' }"
+              :loading="actionsLoading"
+              placeholder="انتخاب عملیات"
+              size="lg"
+              class="w-full"
+            />
+            <UInput v-else v-model="draft.action" dir="ltr" size="lg" autocomplete="off" class="w-full" />
+          </UFormField>
+          <UFormField label="نتیجه">
+            <USelect v-model="draft.outcome" :items="outcomeOptions" size="lg" class="w-full" />
+          </UFormField>
+          <UFormField label="شناسه کاربر" :error="userIdError || undefined">
+            <USelectMenu
+              v-if="isAdmin"
+              v-model="draft.userId"
+              :items="userIdItems"
+              value-key="value"
+              :search-input="{ placeholder: 'جستجوی نام، موبایل یا شناسه' }"
+              :loading="usersLoading"
+              ignore-filter
+              placeholder="انتخاب کاربر"
+              size="lg"
+              class="w-full"
+              @update:search-term="onUserSearch"
+              @update:open="onUserMenuOpen"
+            />
+            <UInput v-else v-model="draft.userId" inputmode="numeric" dir="ltr" size="lg" autocomplete="off" class="w-full" />
+          </UFormField>
+          <UFormField label="نام کاربری (موبایل)">
+            <USelectMenu
+              v-if="isAdmin"
+              v-model="draft.performedBy"
+              :items="usernameItems"
+              value-key="value"
+              :search-input="{ placeholder: 'جستجوی نام یا موبایل' }"
+              :loading="usersLoading"
+              ignore-filter
+              placeholder="انتخاب نام کاربری"
+              size="lg"
+              class="w-full"
+              @update:search-term="onUserSearch"
+              @update:open="onUserMenuOpen"
+            />
+            <UInput v-else v-model="draft.performedBy" dir="ltr" size="lg" autocomplete="off" class="w-full" />
+          </UFormField>
+          <JalaliDateInput v-model="draft.from" label="از تاریخ و ساعت" with-time clearable />
+          <JalaliDateInput v-model="draft.to" label="تا تاریخ و ساعت" with-time clearable />
+        </div>
+
+        <div class="mt-6 flex flex-col gap-4 border-t border-gray-100 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
+          <p class="text-xs leading-6 text-gray-500 dark:text-gray-400">
+            فیلترها دقیق (نه شبیه) جستجو می‌شوند. اگر برای «تا» ساعت وارد نکنید، تا پایان همان روز جستجو می‌شود.
+          </p>
+          <div class="flex shrink-0 items-center gap-2">
+            <UButton type="submit" color="primary" icon="i-heroicons-magnifying-glass" size="lg">جستجو</UButton>
+            <UButton type="button" color="neutral" variant="outline" size="lg" @click="clearFilters">پاک کردن</UButton>
+          </div>
+        </div>
+      </form>
+    </UCard>
+
+    <UCard class="rounded-3xl" :ui="{ body: 'p-0' }">
       <div class="relative">
         <Transition name="sk">
           <div v-if="loading" key="skeleton" class="divide-y divide-gray-100 dark:divide-gray-800">
@@ -194,13 +242,92 @@ import PanelPageHeader from '@/components/panel/PanelPageHeader.vue'
 import PanelEmptyState from '@/components/panel/PanelEmptyState.vue'
 import StatusBadge from '@/components/panel/StatusBadge.vue'
 import JalaliDateInput from '@/components/panel/JalaliDateInput.vue'
-import { formatJalali } from '~/utils/jalali.js'
+import { formatJalali, toLatinDigits } from '~/utils/jalali.js'
 import { metaOf } from '~/utils/enumMeta.js'
+import { FALLBACK_AUDIT_ACTIONS } from '~/utils/auditActions.js'
 
 // «لاگ ممیزی» (module AUDIT) from POST api/admin/audit/search through usePagedList. BACK pages this 1-based, so the
 // 1-based UPagination goes straight through (backendBase: 1). Filters are exact matches. They are edited in `draft` and
 // copied into `applied` by «جستجو», and only `applied` is watched by usePagedList (typing alone never reloads).
 const app = useNuxtApp()
+const { getUserRole } = useUserPanelTabs()
+const isAdmin = computed(() => getUserRole() !== 'customer')
+
+const actions = ref(FALLBACK_AUDIT_ACTIONS)
+const actionsLoading = ref(false)
+const actionItems = computed(() => actions.value.map((item) => ({
+  value: item.value,
+  label: item.label === item.value ? item.value : `${item.label} (${item.value})`,
+})))
+
+const users = ref([])
+const knownUsers = ref(new Map())
+const usersLoading = ref(false)
+let userSearchTimer = null
+let userRequest = 0
+const userLabel = (user) => [user.firstName, user.lastName].filter(Boolean).join(' ') || user.username || String(user.id)
+const userIdItems = computed(() => {
+  const list = [...users.value]
+  const selected = knownUsers.value.get(draft.userId)
+  if (selected && !list.some((item) => String(item.id) === draft.userId)) list.unshift(selected)
+  return list.map((user) => ({ value: String(user.id), label: `${userLabel(user)} · #${user.id}` }))
+})
+const usernameItems = computed(() => {
+  const list = [...users.value]
+  const selected = [...knownUsers.value.values()].find((user) => user.username === draft.performedBy)
+  if (selected && !list.some((item) => item.username === selected.username)) list.unshift(selected)
+  return list.filter((user) => user.username).map((user) => ({ value: user.username, label: `${user.username} · ${userLabel(user)}` }))
+})
+
+async function loadActions() {
+  actionsLoading.value = true
+  try {
+    const response = await app.$api.audit.listActions()
+    const actual = response.data.data ?? []
+    actions.value = [...new Map([...FALLBACK_AUDIT_ACTIONS, ...actual].map((item) => [item.value, item])).values()]
+  } catch {
+    actions.value = FALLBACK_AUDIT_ACTIONS
+  } finally {
+    actionsLoading.value = false
+  }
+}
+
+async function loadUsers(query = '') {
+  const current = ++userRequest
+  usersLoading.value = true
+  try {
+    const params = { page: 0, size: 50, type: 'ALL' }
+    if (query) params.q = query
+    const response = await app.$api.user.searchManagedUsers({ params })
+    if (current !== userRequest) return
+    const found = response.data.data?.content ?? []
+    if (/^\d{1,9}$/.test(query)) {
+      try {
+        const byId = await app.$api.user.getManagedUser({ data: { id: Number(query) } })
+        const user = byId.data.data
+        if (user && !found.some((item) => item.id === user.id)) found.unshift(user)
+      } catch { /* A partial query need not match a user ID. */ }
+    }
+    if (current !== userRequest) return
+    users.value = found
+    for (const user of users.value) knownUsers.value.set(String(user.id), user)
+  } catch {
+    if (current === userRequest) users.value = []
+  } finally {
+    if (current === userRequest) usersLoading.value = false
+  }
+}
+
+function onUserSearch(value) {
+  clearTimeout(userSearchTimer)
+  const query = toLatinDigits(value ?? '').trim()
+  userSearchTimer = setTimeout(() => loadUsers(query), 300)
+}
+function onUserMenuOpen(open) {
+  if (open && !users.value.length) loadUsers()
+}
+onMounted(() => { if (isAdmin.value) { loadActions(); loadUsers() } })
+onBeforeUnmount(() => clearTimeout(userSearchTimer))
 
 const PAGE_SIZE = 20
 

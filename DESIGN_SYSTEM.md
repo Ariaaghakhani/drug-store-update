@@ -340,7 +340,7 @@ Layout order (RTL): image (`aspect-square rounded-xl bg-gray-100`, `object-cover
 - Login/register/reset: the field sits in the step that sends the request (password, register, reset-password). On the OTP step it is resend-only: hidden until a resend fails with `captcha.*`, then opened by `openCaptcha()` and closed after a successful resend. Verify-OTP never shows it.
 
 ### Jalali date input (panel forms)
-- Use `components/panel/JalaliDateInput.vue` for every date field (v-model is a Gregorian ISO string; the user types `۱۴۰۵/۰۱/۰۱`, Persian or Latin digits). `dir="ltr"` text input in a `UFormField`, error text `تاریخ نامعتبر` on blur/Enter, optional clear `ghost` icon button; `withTime` adds `HH:mm`. Never use `<input type="date">` (Gregorian only).
+- Use `components/panel/JalaliDateInput.vue` for panel date fields. It opens the shared `JalaliDatePicker.vue` calendar; `withTime` adds a time control and `clearable` permits an empty optional value. Its model stays Gregorian ISO (`YYYY-MM-DD` or `YYYY-MM-DDTHH:mm:ss`).
 
 ### Notifications (bell, inbox row, push opt-in)
 - **Bell (`NotificationBell.vue`):** icon-only `UButton color="neutral" variant="ghost" square size="lg" icon="i-heroicons-bell"` (`w-10 h-10`) wrapped in `UChip color="error" size="md" inset`: a dot only when anything is unread, never a number. Opens a `UPopover` (`align: 'end'`), `w-80` panel with `dir="rtl" font-dana`: header row (`text-sm font-bold` title + `neutral soft xs` "خواندن همه"), `max-h-96` scrolling list, footer link `text-brand-500 dark:text-brand-400` "مشاهده همه اعلان‌ها".
@@ -505,3 +505,6 @@ Layouts: `default.vue` (storefront), `panel.vue` (dashboard shell), `auth.vue` (
 - [ ] Toast colors: `'success'` / `'error'` / `'primary'` — never `'green'` / `'red'` / `'teal'`.
 - [ ] Nuxt UI component colors: only `primary`, `secondary`, `success`, `info`, `warning`, `error`, `neutral` are valid.
 - [ ] Icons through `UIcon`, Heroicons first, sized `w-5` in buttons.
+
+- Profile birth date uses the clickable JalaliDatePicker calendar; its model remains Gregorian ISO and future dates are disabled.
+- Product expiry-date fields use the JalaliDatePicker popup with a clear action for optional dates.
