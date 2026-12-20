@@ -169,7 +169,7 @@ const fetchProducts = async () => {
       page: currentPage.value,
       size: pageSize,
     }
-    if (searchQuery.value.trim()) body.nameFa = searchQuery.value.trim()
+    if (searchQuery.value.trim()) body.searchTerm = searchQuery.value.trim()
     if (categoryFilter.value !== 'all') body.categoryIds = [Number(categoryFilter.value)]
 
     const response = await app.$api.goods.filterGoods({ data: body })
