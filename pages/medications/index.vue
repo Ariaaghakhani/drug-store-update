@@ -61,11 +61,28 @@
         <!-- Results -->
         <section class="min-w-0 space-y-5">
           <div class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 sm:p-4 space-y-3">
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
               <p class="text-sm font-bold text-gray-700 dark:text-gray-200 min-h-5" aria-live="polite">
                 <template v-if="!fetching && !failed">{{ totalElements.toLocaleString('fa-IR') }} محصول</template>
                 <template v-else-if="fetching">در حال دریافت محصولات...</template>
               </p>
+              <div class="flex items-center gap-1 rounded-xl bg-gray-100 p-1 dark:bg-gray-800" role="group" aria-label="نوع نمایش محصولات">
+                <UButton
+                  v-for="option in viewOptions"
+                  :key="option.value"
+                  :icon="option.icon"
+                  size="sm"
+                  :color="cardStyle === option.value ? 'primary' : 'neutral'"
+                  :variant="cardStyle === option.value ? 'solid' : 'ghost'"
+                  :aria-pressed="cardStyle === option.value"
+                  :aria-label="option.label"
+                  :title="option.label"
+                  class="rounded-lg"
+                  @click="viewPreference = option.value"
+                >
+                  <span class="hidden sm:inline">{{ option.label }}</span>
+                </UButton>
+              </div>
               <UButton v-if="activeCount > 0" color="neutral" variant="ghost" size="sm" icon="i-heroicons-x-mark" @click="clearFilters">
                 پاک کردن فیلترها ({{ activeCount.toLocaleString('fa-IR') }})
               </UButton>
@@ -113,7 +130,8 @@
             :products="products"
             :loading="loading"
             :skeleton-count="PAGE_SIZE"
-            grid-class="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"
+             :card-style="cardStyle"
+            :grid-class="productGridClass"
             @add-to-cart="addToCart"
           >
             <template v-if="activeCount > 0 || state.search" #empty-action>
@@ -151,6 +169,18 @@
 import { computed, ref, watch } from 'vue'
 
 const PAGE_SIZE = 12
+
+const viewOptions = [
+  { value: 'vertical', label: 'عمودی', icon: 'i-heroicons-squares-2x2' },
+  { value: 'horizontal', label: 'افقی', icon: 'i-heroicons-rectangle-stack' },
+]
+const viewPreference = useCookie('product-list-view', { default: () => 'vertical', maxAge: 60 * 60 * 24 * 365, path: '/' })
+const cardStyle = computed(() => viewPreference.value === 'horizontal' ? 'horizontal' : 'vertical')
+const productGridClass = computed(() => cardStyle.value === 'horizontal'
+  ? 'grid grid-cols-1 xl:grid-cols-2 gap-3 sm:gap-4'
+  : 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4'
+)
+
 
 const route = useRoute()
 const router = useRouter()
