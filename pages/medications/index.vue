@@ -1,27 +1,26 @@
 <template>
   <UContainer>
-    <div class="py-12">
+    <div class="py-5 sm:py-8 lg:py-10">
       <!-- Page Header -->
-      <div class="mb-8">
-        <h1 class="text-4xl lg:text-5xl font-black text-gray-900 dark:text-white mb-4">
+      <div class="mb-6 rounded-3xl border border-brand-100 dark:border-gray-800 bg-gradient-to-bl from-brand-50 via-white to-white dark:from-gray-900 dark:via-gray-900 dark:to-gray-950 px-5 py-6 sm:px-8 sm:py-8">
+        <h1 class="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-2">
           <template v-if="state.search">
             نتایج <span class="text-brand-500">جستجو</span>
           </template>
           <template v-else>
-            همه <span class="text-brand-500">داروها</span>
+            همه <span class="text-brand-500">محصولات</span>
           </template>
         </h1>
-        <p class="text-lg text-gray-600 dark:text-gray-400">
+        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">
           <template v-if="state.search">برای «{{ state.search }}»</template>
-          <template v-else>جستجو و انتخاب از میان داروها و محصولات بهداشتی</template>
+          <template v-else>جستجو و انتخاب محصولات سلامت، دارویی و بهداشتی</template>
         </p>
-      </div>
 
       <!-- Search + sort -->
-      <form class="mb-8 flex flex-col md:flex-row gap-4" @submit.prevent="submitSearch">
+      <form class="mt-5 flex gap-2 sm:gap-3 max-w-3xl" @submit.prevent="submitSearch">
         <UInput
           v-model="searchInput"
-          placeholder="جستجو در داروها..."
+          placeholder="جستجو در محصولات..."
           size="xl"
           icon="i-heroicons-magnifying-glass"
           class="flex-1"
@@ -30,10 +29,11 @@
           جستجو
         </UButton>
       </form>
+      </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-5 xl:gap-7 items-start">
         <!-- Filters -->
-        <aside class="lg:col-span-1 space-y-4">
+        <aside class="space-y-4 lg:sticky lg:top-24">
           <UButton
             color="neutral"
             variant="soft"
@@ -50,7 +50,7 @@
             <SearchFilters
               :state="state"
               :facets="facets"
-              :brands="brands"
+              :brands="filterBrands"
               :categories="summaryCategories"
               :loading="filtersLoading"
               @change="go"
@@ -59,19 +59,34 @@
         </aside>
 
         <!-- Results -->
-        <section class="lg:col-span-3 space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <p class="text-sm text-gray-600 dark:text-gray-400 min-h-5">
-              <template v-if="!loading && !failed">
-                {{ totalElements.toLocaleString('fa-IR') }} محصول یافت شد
-              </template>
-            </p>
-            <USelect
-              :model-value="state.sort || 'DEFAULT'"
-              :items="sortItems"
-              class="w-48"
-              @update:model-value="changeSort"
-            />
+        <section class="min-w-0 space-y-5">
+          <div class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 sm:p-4 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <p class="text-sm font-bold text-gray-700 dark:text-gray-200 min-h-5" aria-live="polite">
+                <template v-if="!fetching && !failed">{{ totalElements.toLocaleString('fa-IR') }} محصول</template>
+                <template v-else-if="fetching">در حال دریافت محصولات...</template>
+              </p>
+              <UButton v-if="activeCount > 0" color="neutral" variant="ghost" size="sm" icon="i-heroicons-x-mark" @click="clearFilters">
+                پاک کردن فیلترها ({{ activeCount.toLocaleString('fa-IR') }})
+              </UButton>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-1 gap-y-2" aria-label="مرتب‌سازی محصولات">
+              <span class="shrink-0 text-xs font-medium text-gray-500 flex items-center gap-1">
+                <UIcon name="i-heroicons-bars-arrow-down" class="size-4" /> مرتب‌سازی
+              </span>
+              <UButton
+                v-for="item in sortItems"
+                :key="item.value"
+                :color="(state.sort || 'DEFAULT') === item.value ? 'primary' : 'neutral'"
+                :variant="(state.sort || 'DEFAULT') === item.value ? 'soft' : 'ghost'"
+                :aria-pressed="(state.sort || 'DEFAULT') === item.value"
+                size="sm"
+                class="shrink-0 rounded-full whitespace-nowrap"
+                @click="changeSort(item.value)"
+              >
+                {{ item.label }}
+              </UButton>
+            </div>
           </div>
 
           <!-- Failed load: never show as "no results" -->
@@ -98,7 +113,7 @@
             :products="products"
             :loading="loading"
             :skeleton-count="PAGE_SIZE"
-            grid-class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+            grid-class="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5"
             @add-to-cart="addToCart"
           >
             <template v-if="activeCount > 0 || state.search" #empty-action>
@@ -145,6 +160,7 @@ const { addToCart } = useAddToCart()
 // The URL is the single source of truth: every search/filter/sort/page change is a route change.
 const state = computed(() => parseSearchQuery(route.query))
 const activeCount = computed(() => activeFilterCount(state.value))
+const clearFilters = () => go({ ...emptySearchState(), search: state.value.search, sort: state.value.sort })
 
 const go = (next, { replace = false } = {}) => {
   const location = { path: '/medications', query: buildSearchQuery(next) }
@@ -193,7 +209,11 @@ const sortItems = computed(() => [
   ...SORT_OPTIONS.filter((option) => option.value !== 'RELEVANCE' || state.value.search),
 ])
 
-const changeSort = (value) => go({ ...state.value, sort: value === 'DEFAULT' ? '' : value, page: 1 })
+const changeSort = (value) => go({
+  ...state.value,
+  sort: value === 'DEFAULT' ? '' : value,
+  page: 1,
+})
 
 // ---------- results ----------
 const searchRequest = computed(() => toSearchRequest(state.value, { size: PAGE_SIZE }))
@@ -227,7 +247,7 @@ const showFilters = ref(false)
 
 const { data: brands } = useAsyncData(
   'storefront-filter-brands',
-  async () => (await $api.storefront.listBrands({ params: { limit: 30 } })).data.data ?? [],
+  async () => (await $api.storefront.listBrands({})).data.data ?? [],
   { server: false, default: () => [] }
 )
 
@@ -253,18 +273,27 @@ const summaryKey = computed(() =>
   JSON.stringify(toSearchRequest({ ...state.value, sort: '', categoryId: null, brandIds: [] }, { withPaging: false }))
 )
 
-const { data: summaryCategories } = useAsyncData(
+const { data: filterSummary } = useAsyncData(
   'storefront-summary-categories',
   async () => {
     try {
       const body = toSearchRequest({ ...state.value, sort: '', categoryId: null, brandIds: [] }, { withPaging: false })
-      return (await $api.search.searchGoodsSummary({ data: body })).data.data?.categories ?? []
+      return (await $api.search.searchGoodsSummary({ data: body })).data.data ?? {}
     } catch {
-      return []
+      return {}
     }
   },
-  { server: false, default: () => [], watch: [summaryKey] }
+  { server: false, default: () => ({}), watch: [summaryKey] }
 )
+
+const summaryCategories = computed(() => filterSummary.value?.categories ?? [])
+const filterBrands = computed(() => {
+  const available = new Map((brands.value ?? []).map(brand => [brand.id, brand]))
+  for (const brand of filterSummary.value?.brands ?? []) {
+    available.set(brand.id, { ...available.get(brand.id), ...brand, goodsCount: brand.count })
+  }
+  return [...available.values()]
+})
 
 // "Did you mean …?" for a text search that found nothing (BACK: empty `suggestion` = nothing to offer)
 const noResults = computed(() => Boolean(state.value.search) && !fetching.value && !failed.value && totalElements.value === 0)
@@ -290,6 +319,6 @@ const filtersLoading = computed(
 )
 
 useHead({
-  title: computed(() => (state.value.search ? `جستجوی ${state.value.search} | داروخانه آنلاین` : 'همه داروها | داروخانه آنلاین')),
+  title: computed(() => (state.value.search ? `جستجوی ${state.value.search} | داروخانه آنلاین` : 'همه محصولات | داروخانه آنلاین')),
 })
 </script>

@@ -89,6 +89,7 @@ export const activeFilterCount = (state) =>
   Number(Boolean(state.categoryId)) +
   Number(state.inStock) +
   Number(state.onSale) +
+  Number(state.timedOffer) +
   state.brandIds.length +
   Object.values(state.attrs).filter(attrActive).length
 
@@ -113,8 +114,8 @@ export const toSearchRequest = (state, { size = 12, withPaging = true } = {}) =>
   if (state.sort) request.sort = state.sort
   if (state.categoryId) request.categoryId = state.categoryId // BACK includes its subcategories
   if (state.inStock) request.inStock = true
-  if (state.onSale) request.onSale = true
-  if (state.timedOffer) request.timedOffer = true
+  if (state.onSale || state.sort === 'MOST_DISCOUNTED') request.onSale = true
+  if (state.timedOffer || state.sort === 'ENDING_SOON') request.timedOffer = true
   if (state.brandIds.length) request.brandIds = state.brandIds
   if (attributes.length) request.attributes = attributes
   if (withPaging) {
