@@ -32,13 +32,17 @@
         <UTabs v-model="tab" :items="TAB_ITEMS" :content="false" variant="link" color="primary" />
       </div>
 
-      <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-gray-100 dark:border-gray-800">
         <UInput
           v-model="searchQuery"
           icon="i-heroicons-magnifying-glass"
           :placeholder="`جستجوی ${meta.label}...`"
           class="w-full sm:max-w-xs"
         />
+        <div v-if="tab === 'category' && !searchQuery.trim() && categoryTree.branches.length" class="flex items-center gap-2">
+          <UButton size="sm" color="neutral" variant="outline" icon="i-heroicons-chevron-double-down" @click="expandedCategories = new Set(categoryTree.branches)">باز کردن همه</UButton>
+          <UButton size="sm" color="neutral" variant="outline" icon="i-heroicons-chevron-double-up" @click="expandedCategories = new Set()">بستن همه</UButton>
+        </div>
       </div>
 
       <div v-if="tab === 'brand'" class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-6 py-3 text-sm dark:border-gray-800">
@@ -70,6 +74,7 @@
                   <tr class="border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
                     <th class="text-start text-xs font-medium text-gray-500 dark:text-gray-400 px-6 py-3">نام</th>
                     <th class="text-start text-xs font-medium text-gray-500 dark:text-gray-400 px-6 py-3">{{ meta.detailLabel }}</th>
+                    <th v-if="tab === 'category'" class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400">نمایش در منو</th>
                     <th v-if="tab === 'brand'" class="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400">برند محبوب</th>
                     <th class="px-6 py-3" />
                   </tr>
@@ -80,8 +85,32 @@
                     :key="item.id"
                     class="border-b border-gray-100 dark:border-gray-800 last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors"
                   >
-                    <td class="px-6 py-4 text-sm font-medium text-gray-900 dark:text-white">{{ item.label }}</td>
+                    <td class="px-6 py-3 text-sm font-medium text-gray-900 dark:text-white">
+                      <div v-if="tab === 'category'" class="flex min-w-max items-center gap-2" :style="{ paddingInlineStart: `${item.depth * 24}px` }">
+                        <UButton
+                          v-if="item.childCount"
+                          type="button"
+                          color="neutral"
+                          variant="ghost"
+                          square
+                          size="xs"
+                          :icon="searchQuery.trim() || expandedCategories.has(item.id) ? 'i-heroicons-chevron-down' : 'i-heroicons-chevron-left'"
+                          :aria-label="`${expandedCategories.has(item.id) ? 'بستن' : 'باز کردن'} شاخه ${item.label}`"
+                          :aria-expanded="!!searchQuery.trim() || expandedCategories.has(item.id)"
+                          :disabled="!!searchQuery.trim()"
+                          @click="toggleCategory(item.id)"
+                        />
+                        <span v-else class="size-6 shrink-0" />
+                        <UIcon :name="item.childCount ? 'i-heroicons-folder' : 'i-heroicons-tag'" class="size-4 shrink-0 text-brand-500" />
+                        <span :class="item.depth === 0 ? 'font-bold' : ''">{{ item.label }}</span>
+                        <span v-if="item.childCount" class="rounded bg-gray-100 px-1.5 py-0.5 text-xs font-normal text-gray-500 dark:bg-gray-800 dark:text-gray-400" :title="`${item.childCount} زیرشاخه مستقیم`">{{ item.childCount.toLocaleString('fa-IR') }}</span>
+                      </div>
+                      <span v-else>{{ item.label }}</span>
+                    </td>
                     <td class="px-6 py-4 text-xs text-gray-500 dark:text-gray-400">{{ item.detail || '—' }}</td>
+                    <td v-if="tab === 'category'" class="px-6 py-3 text-center">
+                      <UBadge :color="item.raw.showInMenu === false ? 'neutral' : 'success'" variant="soft">{{ item.raw.showInMenu === false ? 'مخفی' : 'فعال' }}</UBadge>
+                    </td>
                     <td v-if="tab === 'brand'" class="px-6 py-4 text-center">
                       <UBadge :color="selectedBrandIds?.includes(String(item.id)) ? 'success' : 'neutral'" variant="soft">{{ selectedBrandIds === null ? 'خودکار' : selectedBrandIds.includes(String(item.id)) ? 'منتخب' : 'انتخاب‌نشده' }}</UBadge>
                     </td>
@@ -130,7 +159,7 @@
       </div>
     </UCard>
 
-    <div v-if="filteredItems.length > PAGE_SIZE" class="flex justify-center">
+    <div v-if="tab !== 'category' && filteredItems.length > PAGE_SIZE" class="flex justify-center">
       <UPagination v-model:page="currentPage" :total="filteredItems.length" :items-per-page="PAGE_SIZE" />
     </div>
 
@@ -197,6 +226,7 @@ const route = useRoute()
 const router = useRouter()
 const toast = useAppToast()
 const { refresh: refreshStoreProfile } = useStoreProfile()
+const { load: refreshStoreCategories } = useStoreCategories()
 const brandSetting = ref(null)
 const selectedBrandIds = ref(null)
 const savingBrands = ref(false)
@@ -269,8 +299,43 @@ const filteredItems = computed(() => {
   if (!query) return items.value
   return items.value.filter((item) => `${item.label} ${item.detail ?? ''}`.includes(query))
 })
-const pagedItems = computed(() =>
-  filteredItems.value.slice((currentPage.value - 1) * PAGE_SIZE, currentPage.value * PAGE_SIZE)
+const expandedCategories = ref(new Set())
+const categoryTree = computed(() => {
+  const nodes = new Map(items.value.map((item) => [String(item.id), { ...item, children: [] }]))
+  const roots = []
+  for (const node of nodes.values()) {
+    const parent = nodes.get(String(node.raw.parentId))
+    if (parent && parent !== node) parent.children.push(node)
+    else roots.push(node)
+  }
+  return { roots, branches: [...nodes.values()].filter((node) => node.children.length).map((node) => node.id) }
+})
+
+const visibleCategories = computed(() => {
+  const query = searchQuery.value.trim().toLocaleLowerCase('fa')
+  const matches = (node) => `${node.label} ${node.detail ?? ''}`.toLocaleLowerCase('fa').includes(query)
+  const rows = []
+  const visit = (node, depth) => {
+    const children = query || expandedCategories.value.has(node.id)
+      ? node.children.flatMap((child) => visit(child, depth + 1))
+      : []
+    if (query && !matches(node) && !children.length) return []
+    return [{ ...node, depth, childCount: node.children.length }, ...children]
+  }
+  for (const root of categoryTree.value.roots) rows.push(...visit(root, 0))
+  return rows
+})
+
+function toggleCategory(id) {
+  const next = new Set(expandedCategories.value)
+  if (next.has(id)) next.delete(id)
+  else next.add(id)
+  expandedCategories.value = next
+}
+
+const pagedItems = computed(() => tab.value === 'category'
+  ? visibleCategories.value
+  : filteredItems.value.slice((currentPage.value - 1) * PAGE_SIZE, currentPage.value * PAGE_SIZE)
 )
 watch(searchQuery, () => (currentPage.value = 1))
 
@@ -390,6 +455,7 @@ const DELETE_CALLS = {
 async function onDelete() {
   try {
     await DELETE_CALLS[tab.value](deletingItem.value.id)
+    if (tab.value === 'category') void refreshStoreCategories(true)
     toast.success(`${meta.value.label} حذف شد`)
     showDeleteDialog.value = false
     await load()

@@ -48,14 +48,7 @@
           </div>
           <div class="space-y-1.5 sm:col-span-2">
             <label class="text-xs font-medium text-gray-700 dark:text-gray-300">دسته‌بندی‌ها</label>
-            <USelectMenu
-              v-model="form.categoryIds"
-              :items="categoryMenuItems"
-              multiple
-              value-key="value"
-              placeholder="انتخاب دسته‌بندی‌ها"
-              class="w-full"
-            />
+            <CategoryTreePicker v-model="form.categoryIds" :items="categoryMenuItems" />
           </div>
           <div class="space-y-1.5 sm:col-span-2">
             <label class="text-xs font-medium text-gray-700 dark:text-gray-300">تگ‌ها</label>
@@ -134,6 +127,7 @@
 <script setup>
 import JalaliDatePicker from '@/components/JalaliDatePicker.vue'
 import ProductImagesField from '@/components/panel/products/ProductImagesField.vue'
+import CategoryTreePicker from '@/components/panel/products/CategoryTreePicker.vue'
 import { saveProductImages } from '@/utils/productImages'
 import MedicalInfoFields from '@/components/panel/products/MedicalInfoFields.vue'
 import { medicalInfoForm, medicalInfoPayload } from '@/utils/medicalInfo'
@@ -171,6 +165,8 @@ const loadCategories = async () => {
     const response = await app.$api.catalog.listCategories({ params: { scope: 'PRODUCT' } })
     categoryMenuItems.value = (response.data.data ?? []).map((c) => ({
       label: c.fullPath || c.name,
+      name: c.name,
+      parentId: c.parentId,
       value: String(c.id),
       medicalInfoEnabled: c.medicalInfoEnabled === true,
     }))

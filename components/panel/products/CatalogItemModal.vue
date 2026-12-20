@@ -25,14 +25,15 @@
           </UFormField>
 
           <UFormField v-if="kind === 'category'" label="دسته والد" help="خالی = دسته اصلی">
-            <USelectMenu
-              v-model="form.parentId"
-              :items="parentItems"
-              value-key="value"
-              placeholder="بدون والد (دسته اصلی)"
-              class="w-full"
-            />
+            <CategoryTreePicker v-model="parentSelection" :items="parentItems" single />
           </UFormField>
+
+          <UCheckbox
+            v-if="kind === 'category'"
+            v-model="form.showInMenu"
+            label="نمایش در منو"
+            description="نمایش این دسته در منوی محصولات سایت"
+          />
 
           <USwitch
             v-if="kind === 'category'"
@@ -104,6 +105,8 @@
 </template>
 
 <script setup>
+import CategoryTreePicker from './CategoryTreePicker.vue'
+
 const props = defineProps({
   open: { type: Boolean, required: true },
   // 'category' | 'brand' | 'tag'
@@ -134,7 +137,7 @@ const toast = useAppToast()
 const { load: refreshStoreCategories } = useStoreCategories()
 
 const meta = computed(() => KIND_META[props.kind])
-const form = reactive({ name: '', description: '', parentId: null, medicalInfoEnabled: false, popularBrand: false })
+const form = reactive({ name: '', description: '', parentId: null, medicalInfoEnabled: false, showInMenu: true, popularBrand: false })
 const saving = ref(false)
 
 const fileInput = ref(null)
@@ -143,12 +146,42 @@ const existingLogos = ref([])
 const logo = ref(null)
 const logoUrl = computed(() => logo.value?.url ?? null)
 
-// A category can't sit under itself; BACK also refuses its descendants (category.parent.cycle)
-const parentItems = computed(() =>
-  props.categories
-    .filter((category) => category.id !== props.item?.id)
-    .map((category) => ({ label: category.fullPath || category.name, value: category.id }))
-)
+// Exclude the edited category and its entire subtree from the parent picker.
+const parentItems = computed(() => {
+  const excluded = new Set()
+  if (props.item) {
+    excluded.add(String(props.item.id))
+    const childrenByParent = new Map()
+    for (const category of props.categories) {
+      const parentId = String(category.parentId)
+      if (!childrenByParent.has(parentId)) childrenByParent.set(parentId, [])
+      childrenByParent.get(parentId).push(String(category.id))
+    }
+    const pending = [String(props.item.id)]
+    for (const id of pending) {
+      for (const child of childrenByParent.get(id) ?? []) {
+        if (excluded.has(child)) continue
+        excluded.add(child)
+        pending.push(child)
+      }
+    }
+  }
+  return props.categories
+    .filter((category) => !excluded.has(String(category.id)))
+    .map((category) => ({
+      label: category.fullPath || category.name,
+      name: category.name,
+      value: String(category.id),
+      parentId: category.parentId,
+    }))
+})
+
+const parentSelection = computed({
+  get: () => form.parentId == null ? [] : [String(form.parentId)],
+  set: (ids) => {
+    form.parentId = props.categories.find((category) => String(category.id) === ids[0])?.id ?? null
+  },
+})
 
 watch(
   () => props.open,
@@ -159,6 +192,7 @@ watch(
     form.description = props.item?.description ?? ''
     form.parentId = props.item?.parentId ?? null
     form.medicalInfoEnabled = props.item?.medicalInfoEnabled === true
+    form.showInMenu = props.item?.showInMenu !== false
     form.popularBrand = props.popularBrand
     existingLogos.value = []
     if (props.kind === 'category' && props.item?.imageUrl) logo.value = { url: props.item.imageUrl }
@@ -207,6 +241,7 @@ function saveItem() {
       sortOrder: editing?.sortOrder,
       code: editing?.code,
       medicalInfoEnabled: form.medicalInfoEnabled,
+      showInMenu: form.showInMenu,
     }
     // a root category needs its scope; a child takes the parent's
     if (!editing && !body.parentId) body.categoryScopeId = props.productScopeId
