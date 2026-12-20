@@ -438,7 +438,9 @@ const roleBadgeColor = computed(() => {
 
 // The tasks entry carries the open count as a Persian-digit badge (undefined when there is nothing open)
 const menuItems = computed(() => {
-  const openTasks = (workflowTasks.count.value?.mine ?? 0) + (workflowTasks.count.value?.claimable ?? 0)
+  const openTasks = userRole.value === 'owner'
+    ? (workflowTasks.count.value?.claimable ?? 0)
+    : (workflowTasks.count.value?.mine ?? 0) + (workflowTasks.count.value?.claimable ?? 0)
   return getMenuItems().map((item) =>
     item.key === 'tasks' && openTasks > 0 ? { ...item, badge: openTasks.toLocaleString('fa-IR') } : item
   )

@@ -142,7 +142,7 @@
             v-else
             key="empty"
             icon="i-heroicons-inbox-stack"
-            title="کاری در کارتابل شما نیست"
+            title="درخواست وجود ندارد"
             :text="emptyText"
           />
         </Transition>
@@ -163,9 +163,10 @@ const MAX_LINES = 3
 
 const app = useNuxtApp()
 const { count, refresh: refreshCount } = useWorkflowTaskCount()
+const isStoreAdmin = computed(() => useUserStore().currentUser?.roles?.includes('ROLE_STORE_ADMIN') === true)
 
 // MINE = held by or assigned to me, CLAIMABLE = unclaimed and I (or my role) am a candidate. A scope change returns to page 1
-const filters = reactive({ scope: 'MINE' })
+const filters = reactive({ scope: isStoreAdmin.value ? 'CLAIMABLE' : 'MINE' })
 // BACK has no overdue filter on the inbox, so this one only hides rows of the loaded page
 const overdueOnly = ref(false)
 
@@ -185,14 +186,14 @@ const countLabel = (label, value) =>
 
 const tabItems = computed(() => [
   { label: countLabel('کارهای من', count.value?.mine), value: 'MINE' },
-  { label: countLabel('قابل برداشت', count.value?.claimable), value: 'CLAIMABLE' },
+  { label: countLabel(isStoreAdmin.value ? 'همه کارها' : 'قابل برداشت', count.value?.claimable), value: 'CLAIMABLE' },
 ])
 
 const emptyText = computed(() => {
   if (overdueOnly.value && items.value.length) return 'در این صفحه کار دیرشده‌ای نیست'
   return filters.scope === 'MINE'
     ? 'کاری به شما سپرده نشده و کاری را برنداشته‌اید'
-    : 'کار برداشته‌نشده‌ای که شما یا نقشتان گیرنده‌ی آن باشید وجود ندارد'
+    : isStoreAdmin.value ? 'درخواستی برای بررسی در این فروشگاه وجود ندارد' : 'کار برداشته‌نشده‌ای که شما یا نقشتان گیرنده‌ی آن باشید وجود ندارد'
 })
 
 // The tab counts and the sidebar badge share one source (useWorkflowTaskCount); `force` retries after an unavailable answer
