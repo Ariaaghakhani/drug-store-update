@@ -56,9 +56,9 @@
           <div v-if="medicalMode" class="mb-2">
             <div v-if="!loggedIn" class="text-xs leading-6">برای پرسش دارویی <NuxtLink to="/login" class="chat-link" @click="chatStore.closeChat()">وارد حساب شوید</NuxtLink>.</div>
             <template v-else>
-              <label class="block text-xs mb-1" for="chat-drug">نام ژنریک انگلیسی دارو (مثل ibuprofen)</label>
+              <label class="block text-xs mb-1" for="chat-drug">نام ژنریک محصول (انگلیسی)</label>
               <input id="chat-drug" v-model="drugName" dir="ltr" class="chat-input w-full" maxlength="80" placeholder="ibuprofen" :disabled="chatStore.isTyping" />
-              <p class="mt-1 text-[11px] leading-5">فقط سؤال عمومی بپرسید؛ اطلاعات شخصی و پزشکی خصوصی وارد نکنید. سؤال برای Gemini ارسال می‌شود.</p>
+              <p class="mt-1 text-[11px] leading-5">سؤال با هوش مصنوعی پاسخ داده می‌شود.</p>
             </template>
           </div>
           <form class="flex min-w-0 items-center gap-2" @submit.prevent="sendMessage">
