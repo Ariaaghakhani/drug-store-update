@@ -33,6 +33,10 @@
       />
 
       <template v-else>
+        <div v-if="setting.key === HOME_LAYOUT_KEY" class="sticky top-0 z-10 flex items-center justify-between gap-2 rounded-lg bg-white py-2 dark:bg-gray-900">
+          <span class="text-xs text-gray-500" role="status">{{ dirty ? 'تغییرات ذخیره نشده' : 'چیدمان ذخیره شده' }}</span>
+          <UButton size="sm" :loading="busy" :disabled="busy || !dirty" @click="saveDraft">ذخیره چیدمان</UButton>
+        </div>
         <UFormField :error="error || undefined" :help="help || undefined">
           <HeaderMenuEditor v-if="setting.key === HEADER_MENU_KEY" v-model="draft" :disabled="busy" />
           <HomeLayoutEditor v-else-if="setting.key === HOME_LAYOUT_KEY" v-model="draft" :disabled="busy" />

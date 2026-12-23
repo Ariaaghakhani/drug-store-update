@@ -1,8 +1,8 @@
 <template>
   <UModal :open="open" :ui="{ content: 'sm:max-w-md p-0 gap-0 overflow-hidden' }" @update:open="emit('update:open', $event)">
     <template #content>
-      <div class="flex flex-col font-dana" dir="rtl">
-        <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-100 dark:border-gray-800">
+      <div class="flex max-h-[calc(100dvh-2rem)] min-h-0 flex-col font-dana" dir="rtl">
+        <div class="flex shrink-0 items-center gap-3 px-5 py-4 border-b border-gray-100 dark:border-gray-800">
           <div class="w-8 h-8 rounded-lg bg-brand-500/15 flex items-center justify-center flex-shrink-0">
             <UIcon :name="meta.icon" class="w-4 h-4 text-brand-500 dark:text-brand-400" />
           </div>
@@ -19,7 +19,7 @@
           />
         </div>
 
-        <div class="px-5 py-5 space-y-4">
+        <div class="min-h-0 flex-1 overflow-y-auto px-5 py-5 space-y-4">
           <UFormField :label="meta.nameLabel" required>
             <UInput v-model="form.name" :placeholder="meta.namePlaceholder" class="w-full" autofocus />
           </UFormField>
@@ -28,8 +28,8 @@
             <CategoryTreePicker v-model="parentSelection" :items="parentItems" single />
           </UFormField>
 
-          <UFormField v-if="kind === 'category'" label="ترتیب نمایش" help="عدد کمتر زودتر نمایش داده می‌شود">
-            <UInput v-model="form.sortOrder" type="number" min="0" step="1" class="w-full" />
+          <UFormField v-if="kind === 'category'" label="ترتیب نمایش" help="عدد کمتر زودتر نمایش داده می‌شود" :error="sortOrder === null ? 'یک عدد صحیح بین صفر و ۲۱۴۷۴۸۳۶۴۷ وارد کنید.' : undefined">
+            <UInput v-model="form.sortOrder" type="text" inputmode="numeric" dir="ltr" class="w-full" />
           </UFormField>
 
           <UCheckbox
@@ -83,7 +83,7 @@
           </div>
         </div>
 
-        <div class="flex gap-3 px-5 pb-5">
+        <div class="flex shrink-0 gap-3 px-5 pb-5">
           <UButton
             variant="soft"
             color="neutral"
@@ -97,7 +97,7 @@
             color="primary"
             class="flex-1 justify-center"
             :loading="saving"
-            :disabled="!form.name.trim()"
+            :disabled="!form.name.trim() || (kind === 'category' && sortOrder === null)"
             @click="save"
           >
             ذخیره
@@ -110,6 +110,7 @@
 
 <script setup>
 import CategoryTreePicker from './CategoryTreePicker.vue'
+import { toLatinDigits } from '@/utils/jalali'
 
 const props = defineProps({
   open: { type: Boolean, required: true },
@@ -144,6 +145,12 @@ const { load: refreshStoreCategories } = useStoreCategories()
 const meta = computed(() => KIND_META[props.kind])
 const form = reactive({ name: '', description: '', parentId: null, medicalInfoEnabled: false, sortOrder: 0, showInMenu: true, popularBrand: false })
 const saving = ref(false)
+const sortOrder = computed(() => {
+  const digits = toLatinDigits(form.sortOrder ?? '').trim()
+  if (!/^\d+$/.test(digits)) return null
+  const value = Number(digits)
+  return Number.isInteger(value) && value <= 2147483647 ? value : null
+})
 
 const fileInput = ref(null)
 const existingLogos = ref([])
@@ -244,7 +251,7 @@ function saveItem() {
     const body = {
       name,
       parentId: form.parentId ?? null,
-      sortOrder: Math.max(0, Math.min(2147483647, Math.trunc(Number(form.sortOrder) || 0))),
+      sortOrder: sortOrder.value,
       code: editing?.code,
       medicalInfoEnabled: props.categoryScopeName === 'PRODUCT' ? form.medicalInfoEnabled : undefined,
       showInMenu: form.showInMenu,
@@ -299,6 +306,7 @@ async function saveCategoryImage(categoryId) {
 onBeforeUnmount(removeLogo)
 
 async function save() {
+  if (props.kind === 'category' && sortOrder.value === null) return
   saving.value = true
   try {
     const response = await saveItem()
