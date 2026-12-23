@@ -6,7 +6,7 @@
         :class="expanded.has(category.id) ? 'bg-[#d4f1ed] text-[#075e5a] dark:bg-[#214b4b] dark:text-teal-100' : 'hover:bg-teal-50 dark:hover:bg-teal-950'"
       >
         <NuxtLink
-          :to="{ path: '/medications', query: { categoryId: String(category.id) } }"
+          :to="{ path: basePath, query: { categoryId: String(category.id) } }"
           class="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-3 text-sm focus-visible:outline-2 focus-visible:outline-teal-500"
           :class="depth === 0 || category.children?.length ? 'font-bold text-slate-800 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300'"
           @click="emit('navigate')"
@@ -29,7 +29,7 @@
       </div>
       <MobileCategoryMenu
         v-if="category.children?.length && expanded.has(category.id)"
-        :categories="category.children"
+        :categories="category.children" :base-path="basePath"
         :depth="depth + 1"
         class="mb-2 me-2 ms-4 mt-1 border-s border-teal-100 ps-2 dark:border-teal-800"
         @navigate="emit('navigate')"
@@ -41,6 +41,7 @@
 <script setup>
 defineProps({
   categories: { type: Array, default: () => [] },
+  basePath: { type: String, default: '/medications' },
   depth: { type: Number, default: 0 },
 })
 const emit = defineEmits(['navigate'])

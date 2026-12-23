@@ -9,7 +9,7 @@
       <p dir="ltr" class="text-xs text-start text-gray-500 dark:text-gray-400 font-mono break-all">{{ setting.key }}</p>
     </div>
 
-    <div class="w-full md:w-80 flex-shrink-0 space-y-2">
+    <div class="w-full flex-shrink-0 space-y-2" :class="setting.key === HEADER_MENU_KEY ? 'md:w-3/5' : 'md:w-80'">
       <!-- Switch and choice save as soon as they change -->
       <div v-if="setting.type === 'BOOLEAN'" class="flex justify-end md:justify-start">
         <USwitch
@@ -34,7 +34,8 @@
 
       <template v-else>
         <UFormField :error="error || undefined" :help="help || undefined">
-          <HomeLayoutEditor v-if="setting.key === HOME_LAYOUT_KEY" v-model="draft" :disabled="busy" />
+          <HeaderMenuEditor v-if="setting.key === HEADER_MENU_KEY" v-model="draft" :disabled="busy" />
+          <HomeLayoutEditor v-else-if="setting.key === HOME_LAYOUT_KEY" v-model="draft" :disabled="busy" />
           <UTextarea
             v-else-if="setting.type === 'TEXT'"
             v-model="draft"
@@ -92,6 +93,8 @@
 <script setup>
 // One editable setting: label, key, source badge and the control for its TYPE. Saves through
 // `$api.storeSettings`; the parent gets the saved row (`saved`) and replaces it in its list.
+import HeaderMenuEditor from '@/components/panel/settings/HeaderMenuEditor.vue'
+import { HEADER_MENU_KEY, validateHeaderMenu } from '@/utils/headerMenu'
 import HomeLayoutEditor from '@/components/panel/settings/HomeLayoutEditor.vue'
 import { HOME_LAYOUT_KEY } from '@/utils/homeLayout'
 import StatusBadge from '@/components/panel/StatusBadge.vue'
@@ -152,6 +155,10 @@ const saveNow = (value) => send(value)
 
 const saveDraft = () => {
   if (busy.value || !dirty.value) return
+  if (props.setting.key === HEADER_MENU_KEY) {
+    error.value = validateHeaderMenu(draft.value)
+    if (error.value) return
+  }
   const checked = validateSettingValue(props.setting, draft.value)
   if (checked.error) {
     error.value = checked.error

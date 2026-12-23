@@ -6,9 +6,9 @@
   >
     <button
       type="button"
-      class="flex h-11 items-center gap-1 rounded-full px-2 text-xs font-bold text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-teal-500 data-[state=open]:bg-[#008e88] data-[state=open]:text-white lg:gap-2 lg:px-4 lg:text-sm dark:text-teal-100 dark:hover:bg-teal-950"
+      class="flex h-11 shrink-0 items-center gap-1 rounded-full px-2 text-xs font-bold text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-teal-500 data-[state=open]:bg-[#008e88] data-[state=open]:text-white lg:gap-2 lg:px-4 lg:text-sm dark:text-teal-100 dark:hover:bg-teal-950"
     >
-      محصولات
+      {{ title }}
       <UIcon name="i-heroicons-chevron-down" class="size-4 shrink-0 transition-transform" :class="{ 'rotate-180': open }" aria-hidden="true" />
     </button>
 
@@ -16,9 +16,9 @@
       <div v-if="categories.length" dir="rtl" class="mega-menu-grid grid bg-white dark:bg-[#102629]">
         <aside class="menu-scroll min-h-0 overflow-y-auto border-l border-teal-100 bg-[#f7fbfa] p-3 dark:border-teal-900/70 dark:bg-[#122d30]">
           <div dir="rtl" class="space-y-1">
-            <NuxtLink to="/medications" class="mb-2 flex items-center gap-2 rounded-xl border border-teal-100 bg-white px-3 py-3 text-sm font-bold text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-500 dark:border-teal-900 dark:bg-[#102629] dark:text-teal-200" @click="close">
+            <NuxtLink :to="basePath" class="mb-2 flex items-center gap-2 rounded-xl border border-teal-100 bg-white px-3 py-3 text-sm font-bold text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-500 dark:border-teal-900 dark:bg-[#102629] dark:text-teal-200" @click="close">
               <UIcon name="i-heroicons-squares-2x2" class="size-5 shrink-0" />
-              همه محصولات
+              {{ allLabel }}
               <UIcon name="i-heroicons-arrow-left" class="ms-auto size-4 shrink-0" />
             </NuxtLink>
             <button
@@ -49,7 +49,7 @@
                 <div class="min-w-0 flex-1">
                   <h2 class="wrap-anywhere text-lg font-black leading-8 text-slate-900 lg:text-2xl dark:text-white">{{ activeCategory.name }}</h2>
                   <NuxtLink :to="categoryLink(activeCategory)" class="mt-2 inline-flex items-center gap-1.5 rounded-lg text-sm font-bold text-teal-800 hover:text-teal-600 focus-visible:outline-2 focus-visible:outline-teal-500 dark:text-teal-300" @click="close">
-                    مشاهده همه محصولات این دسته
+                    مشاهده {{ allLabel }} این دسته
                     <UIcon name="i-heroicons-arrow-left" class="size-4 shrink-0" />
                   </NuxtLink>
                 </div>
@@ -67,16 +67,16 @@
                   <span class="min-w-0 flex-1 wrap-anywhere">{{ group.name }}</span>
                   <UIcon name="i-heroicons-chevron-left" class="size-4 shrink-0" />
                 </NuxtLink>
-                <CategoryMegaMenuBranch v-if="group.children?.length" :categories="group.children" class="mt-2" @navigate="close" />
+                <CategoryMegaMenuBranch v-if="group.children?.length" :categories="group.children" :base-path="basePath" class="mt-2" @navigate="close" />
               </section>
             </div>
           </div>
         </div>
       </div>
       <div v-else dir="rtl" class="p-4">
-        <NuxtLink to="/medications" class="flex items-center gap-3 rounded-xl bg-teal-50 p-4 font-bold text-teal-800 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-200" @click="close">
+        <NuxtLink :to="basePath" class="flex items-center gap-3 rounded-xl bg-teal-50 p-4 font-bold text-teal-800 hover:bg-teal-100 dark:bg-teal-950 dark:text-teal-200" @click="close">
           <UIcon name="i-heroicons-squares-2x2" class="size-5" />
-          همه محصولات
+          {{ allLabel }}
           <UIcon name="i-heroicons-arrow-left" class="ms-auto size-4" />
         </NuxtLink>
       </div>
@@ -89,6 +89,9 @@ import { categoryArtwork } from '@/utils/categoryArtwork'
 
 const props = defineProps({
   categories: { type: Array, default: () => [] },
+  title: { type: String, default: 'محصولات' },
+  basePath: { type: String, default: '/medications' },
+  allLabel: { type: String, default: 'همه محصولات' },
 })
 const open = ref(false)
 const activeId = ref(null)
@@ -98,10 +101,10 @@ const route = useRoute()
 const capsuleArtwork = useRuntimeConfig().public.TENANT_ID === 'capsule-pharmacy'
 
 const activeCategory = computed(() => props.categories.find((category) => category.id === activeId.value) ?? props.categories[0] ?? null)
-const activeArtwork = computed(() => capsuleArtwork && activeCategory.value ? categoryArtwork(activeCategory.value.name) : null)
+const activeArtwork = computed(() => capsuleArtwork && props.basePath === '/medications' && activeCategory.value ? categoryArtwork(activeCategory.value.name) : null)
 
 function categoryLink(category) {
-  return { path: '/medications', query: { categoryId: String(category.id) } }
+  return { path: props.basePath, query: { categoryId: String(category.id) } }
 }
 
 function close() {

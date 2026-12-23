@@ -18,14 +18,15 @@
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <UButton v-if="hasAccessToRoute('/panel/categories')" to="/panel/categories?scope=PRODUCT" color="neutral" variant="outline" icon="i-heroicons-squares-2x2" size="lg">دسته‌بندی‌ها</UButton>
           <UButton
-            to="/panel/products/catalog"
+            to="/panel/products/catalog?tab=brand"
             color="neutral"
             variant="outline"
             icon="i-heroicons-tag"
             size="lg"
           >
-            دسته‌بندی، برند و تگ
+            برند و تگ
           </UButton>
           <UButton
             v-if="canCreate"
@@ -84,7 +85,7 @@ useHead({ title: 'مدیریت محصولات | پنل مدیریت' })
 const app = useNuxtApp()
 const toast = useToast()
 const rolesStore = useRolesStore()
-const { getUserRole } = useUserPanelTabs()
+const { getUserRole, hasAccessToRoute } = useUserPanelTabs()
 const { profile, load: loadStoreProfile } = useStoreProfile()
 const featuredItems = [
   { label: 'همهٔ محصولات', value: 'all' },

@@ -28,15 +28,19 @@
             <CategoryTreePicker v-model="parentSelection" :items="parentItems" single />
           </UFormField>
 
+          <UFormField v-if="kind === 'category'" label="ترتیب نمایش" help="عدد کمتر زودتر نمایش داده می‌شود">
+            <UInput v-model="form.sortOrder" type="number" min="0" step="1" class="w-full" />
+          </UFormField>
+
           <UCheckbox
             v-if="kind === 'category'"
             v-model="form.showInMenu"
             label="نمایش در منو"
-            description="نمایش این دسته در منوی محصولات سایت"
+            description="نمایش این دسته در منوی سایت"
           />
 
           <USwitch
-            v-if="kind === 'category'"
+            v-if="kind === 'category' && categoryScopeName === 'PRODUCT'"
             v-model="form.medicalInfoEnabled"
             label="فعال‌سازی اطلاعات دارویی"
             description="فیلدهای دارویی برای کالاهای این دسته فعال می‌شوند."
@@ -113,10 +117,11 @@ const props = defineProps({
   kind: { type: String, required: true },
   // null = create
   item: { type: Object, default: null },
-  // every PRODUCT category, for the parent picker
+  // Categories in the selected scope, for the parent picker
   categories: { type: Array, default: () => [] },
-  // PRODUCT scope id; BACK requires it for a root category
-  productScopeId: { type: Number, default: null },
+  // Selected category scope
+  categoryScopeId: { type: Number, default: null },
+  categoryScopeName: { type: String, default: 'PRODUCT' },
   popularBrand: { type: Boolean, default: false },
   canSelectPopularBrand: { type: Boolean, default: false },
   savePopularBrand: { type: Function, default: null },
@@ -137,7 +142,7 @@ const toast = useAppToast()
 const { load: refreshStoreCategories } = useStoreCategories()
 
 const meta = computed(() => KIND_META[props.kind])
-const form = reactive({ name: '', description: '', parentId: null, medicalInfoEnabled: false, showInMenu: true, popularBrand: false })
+const form = reactive({ name: '', description: '', parentId: null, medicalInfoEnabled: false, sortOrder: 0, showInMenu: true, popularBrand: false })
 const saving = ref(false)
 
 const fileInput = ref(null)
@@ -192,6 +197,7 @@ watch(
     form.description = props.item?.description ?? ''
     form.parentId = props.item?.parentId ?? null
     form.medicalInfoEnabled = props.item?.medicalInfoEnabled === true
+    form.sortOrder = props.item?.sortOrder ?? 0
     form.showInMenu = props.item?.showInMenu !== false
     form.popularBrand = props.popularBrand
     existingLogos.value = []
@@ -238,13 +244,13 @@ function saveItem() {
     const body = {
       name,
       parentId: form.parentId ?? null,
-      sortOrder: editing?.sortOrder,
+      sortOrder: Math.max(0, Math.min(2147483647, Math.trunc(Number(form.sortOrder) || 0))),
       code: editing?.code,
-      medicalInfoEnabled: form.medicalInfoEnabled,
+      medicalInfoEnabled: props.categoryScopeName === 'PRODUCT' ? form.medicalInfoEnabled : undefined,
       showInMenu: form.showInMenu,
     }
     // a root category needs its scope; a child takes the parent's
-    if (!editing && !body.parentId) body.categoryScopeId = props.productScopeId
+    body.categoryScopeId = props.categoryScopeId ?? editing?.categoryScopeId
     return editing
       ? app.$api.catalog.updateCategory({ data: { id: editing.id, ...body } })
       : app.$api.catalog.createCategory({ data: body })
@@ -303,7 +309,7 @@ async function save() {
       } catch (error) {
         toast.error('دسته‌بندی ذخیره شد اما تغییر تصویر انجام نشد', error?.response?.data?.message)
       }
-      void refreshStoreCategories(true)
+      if (props.categoryScopeName === 'PRODUCT') void refreshStoreCategories(true)
     }
     if (props.kind === 'brand') {
       try {
