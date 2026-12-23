@@ -9,7 +9,5 @@
       <HomeSections />
     </UContainer>
 
-    <!-- Chatbot Widget - Fixed Position -->
-    <ChatbotWidget />
   </div>
 </template>

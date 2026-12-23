@@ -3,6 +3,10 @@
  * Patient management and prescriptions
  */
 export default (apiCaller) => ({
+  askDrugAssistant(question, drug) {
+    return apiCaller.post('api/medical/assistant/ask', { data: { question, drug } })
+  },
+
   // ========== PATIENTS ==========
   listPatients(config) {
     return apiCaller.post('api/patients/list', config)

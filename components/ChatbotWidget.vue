@@ -1,367 +1,132 @@
 <template>
-  <div>
-    <!-- Chat Toggle Button -->
-    <UButton
-      v-if="!chatStore.isOpen"
-      size="xl"
-      color="primary"
-      icon="i-heroicons-chat-bubble-left-right"
-      class="fixed bottom-8 right-8 z-50 shadow-2xl hover:scale-105 transition-transform"
-      @click="openChat"
-    >
-      <span class="hidden sm:inline font-bold">چت با دستیار هوشمند</span>
-      <UBadge
-        v-if="unreadCount > 0"
-        color="red"
-        size="xs"
-        class="absolute -top-2 -left-2"
-      >
-        {{ unreadCount }}
-      </UBadge>
-    </UButton>
-
-    <!-- Chat Window -->
-    <div
-      v-if="chatStore.isOpen"
-      class="fixed bottom-8 right-8 z-50 flex flex-col bg-white dark:bg-gray-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 transition-all duration-300"
-      :class="[
-        chatStore.isMinimized
-          ? 'w-80 h-16'
-          : 'w-[90vw] h-[85vh] sm:w-[450px] sm:h-[650px] lg:w-[480px] lg:h-[700px]',
-      ]"
-    >
-      <!-- Header -->
-      <div
-        class="flex items-center justify-between p-4 lg:p-5 border-b border-gray-200 dark:border-gray-800 bg-brand-500 text-white rounded-t-2xl"
-      >
-        <div class="flex items-center gap-3">
-          <div
-            class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center"
-          >
-            <UIcon name="i-heroicons-sparkles" class="w-7 h-7" />
-          </div>
-          <div>
-            <h3 class="font-bold text-lg">دستیار هوشمند</h3>
-            <p class="text-xs opacity-90">آنلاین • پاسخگویی سریع</p>
+  <Teleport to="body">
+    <button v-if="!chatStore.isOpen" type="button" class="chat-launcher font-storefront" dir="rtl" aria-label="گفتگو با دستیار داروخانه" @click="chatStore.openChat()">
+      <UIcon name="i-heroicons-chat-bubble-left-right" class="size-6" aria-hidden="true" />
+      <span class="hidden sm:inline">دستیار داروخانه</span>
+    </button>
+    <section v-else class="chat-panel font-storefront" :class="{ 'chat-minimized': chatStore.isMinimized }" dir="rtl" role="dialog" aria-labelledby="chat-heading" @keydown.esc="chatStore.closeChat()">
+      <header class="chat-header">
+        <div class="flex min-w-0 items-center gap-3">
+          <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-white/15"><UIcon name="i-heroicons-sparkles" class="size-6" aria-hidden="true" /></span>
+          <div class="min-w-0">
+            <h2 id="chat-heading" class="text-base font-bold">دستیار داروخانه کپسول</h2>
+            <p class="text-xs opacity-85">راهنمای خرید و اطلاعات دارویی</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <UButton
-            color="white"
-            variant="ghost"
-            size="sm"
-            :icon="
-              chatStore.isMinimized
-                ? 'i-heroicons-chevron-up'
-                : 'i-heroicons-minus'
-            "
-            square
-            @click="toggleMinimize"
-          />
-          <UButton
-            color="white"
-            variant="ghost"
-            size="sm"
-            icon="i-heroicons-x-mark"
-            square
-            @click="closeChat"
-          />
+        <div class="flex shrink-0 items-center gap-1">
+          <button type="button" class="chat-icon" aria-label="گفتگوی جدید" title="گفتگوی جدید" :disabled="chatStore.isTyping" @click="chatStore.clearCurrentSession()"><UIcon name="i-heroicons-plus" class="size-5" /></button>
+          <button type="button" class="chat-icon" :aria-label="chatStore.isMinimized ? 'باز کردن گفتگو' : 'کوچک کردن گفتگو'" @click="chatStore.isMinimized ? chatStore.maximizeChat() : chatStore.minimizeChat()"><UIcon :name="chatStore.isMinimized ? 'i-heroicons-chevron-up' : 'i-heroicons-minus'" class="size-5" /></button>
+          <button type="button" class="chat-icon" aria-label="بستن گفتگو" @click="chatStore.closeChat()"><UIcon name="i-heroicons-x-mark" class="size-5" /></button>
         </div>
-      </div>
-
-      <!-- Messages Area -->
-      <div
-        v-if="!chatStore.isMinimized"
-        ref="messagesContainer"
-        class="flex-1 overflow-y-auto p-4 lg:p-6 space-y-4 bg-gray-50 dark:bg-gray-900"
-      >
-        <div
-          v-for="message in messages"
-          :key="message.id"
-          :class="[
-            'flex',
-            message.role === 'user' ? 'justify-start' : 'justify-end',
-          ]"
-        >
-          <div
-            :class="[
-              'max-w-[85%] rounded-2xl px-4 py-3 lg:px-5 lg:py-4',
-              message.role === 'user'
-                ? 'bg-brand-500 text-white rounded-br-sm'
-                : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-bl-sm shadow-md',
-            ]"
-          >
-            <div
-              class="text-sm lg:text-base whitespace-pre-wrap leading-relaxed"
-            >
-              {{ message.content }}
-            </div>
-
-            <!-- Product Recommendations -->
-            <div
-              v-if="message.products && message.products.length > 0"
-              class="mt-4 space-y-3"
-            >
-              <div
-                v-for="product in message.products"
-                :key="product.id"
-                class="bg-gray-50 dark:bg-gray-900 rounded-xl p-4 cursor-pointer hover:shadow-lg transition-shadow"
-                @click="viewProduct(product)"
-              >
-                <div class="flex items-center gap-3">
-                  <div
-                    class="w-14 h-14 rounded-lg bg-gray-200 dark:bg-gray-800 flex items-center justify-center flex-shrink-0"
-                  >
-                    <UIcon
-                      name="i-heroicons-cube"
-                      class="w-7 h-7 text-brand-500"
-                    />
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <h4
-                      class="font-bold text-sm text-gray-900 dark:text-white truncate"
-                    >
-                      {{ product.name }}
-                    </h4>
-                    <p class="text-xs text-gray-500 truncate">
-                      {{ product.category }}
-                    </p>
-                    <p class="text-sm font-black text-brand-500 mt-1">
-                      {{ product.price.toLocaleString('fa-IR') }} تومان
-                    </p>
-                  </div>
-                  <UIcon
-                    name="i-heroicons-chevron-left"
-                    class="w-5 h-5 text-gray-400"
-                  />
+      </header>
+      <template v-if="!chatStore.isMinimized">
+        <div ref="messagesContainer" class="chat-body" role="log" aria-live="polite">
+          <template v-for="message in chatStore.currentMessages" :key="message.id">
+            <div class="flex gap-2" :class="message.role === 'user' ? 'justify-start' : 'justify-start flex-row-reverse'">
+              <div v-if="message.role === 'assistant'" class="chat-avatar"><UIcon name="i-heroicons-sparkles" class="size-4" /></div>
+              <div class="chat-bubble" :class="message.role === 'user' ? 'chat-user' : 'chat-assistant'">
+                <p class="whitespace-pre-wrap break-words leading-7">{{ message.content }}</p>
+                <div v-if="message.suggestedActions?.length" class="mt-3 flex flex-wrap gap-2">
+                  <NuxtLink v-for="action in message.suggestedActions" :key="action.label" :to="action.to" class="chat-link" @click="chatStore.closeChat()">{{ action.label }} <UIcon name="i-heroicons-arrow-left" class="size-3.5" /></NuxtLink>
                 </div>
+                <div v-if="message.sourceUrl" class="mt-2 text-xs">
+                  <a :href="message.sourceUrl" target="_blank" rel="noopener noreferrer" class="chat-link">منبع رسمی برچسب دارو (DailyMed)</a>
+                  <p class="mt-1">پرسش باقیمانده امروز: {{ message.remaining }}</p>
+                </div>
+                <time class="mt-1 block text-left text-[11px] opacity-70">{{ formatTime(message.timestamp) }}</time>
               </div>
             </div>
-
-            <!-- Suggested Actions -->
-            <div
-              v-if="
-                message.suggestedActions && message.suggestedActions.length > 0
-              "
-              class="mt-4 flex flex-wrap gap-2"
-            >
-              <UButton
-                v-for="(action, index) in message.suggestedActions"
-                :key="index"
-                size="sm"
-                :color="message.role === 'user' ? 'white' : 'primary'"
-                variant="soft"
-                @click="handleAction(action)"
-              >
-                {{ action.label }}
-              </UButton>
-            </div>
-
-            <div class="text-xs opacity-70 mt-2 text-left">
-              {{ formatTime(message.timestamp) }}
+          </template>
+          <div v-if="chatStore.currentMessages.length === 1" class="mt-2">
+            <p class="mb-2 text-xs font-bold text-slate-500 dark:text-slate-400">از اینجا شروع کنید</p>
+            <div class="chat-prompts">
+              <button v-for="question in starterQuestions" :key="question.label" type="button" class="chat-prompt" @click="chatStore.sendMessage(question.prompt)">
+                <UIcon :name="question.icon" class="size-5 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+                <span>{{ question.label }}</span>
+              </button>
             </div>
           </div>
+          <p v-if="chatStore.isTyping" class="text-xs text-slate-500" role="status">در حال آماده‌سازی پاسخ…</p>
         </div>
-
-        <!-- Typing Indicator -->
-        <div v-if="chatStore.isTyping" class="flex justify-end">
-          <div
-            class="bg-white dark:bg-gray-800 rounded-2xl px-5 py-4 shadow-md"
-          >
-            <div class="flex gap-1.5">
-              <div
-                class="w-2.5 h-2.5 bg-gray-400 rounded-full animate-bounce"
-                style="animation-delay: 0ms"
-              />
-              <div
-                class="w-2.5 h-2.5 bg-gray-400 rounded-full animate-bounce"
-                style="animation-delay: 150ms"
-              />
-              <div
-                class="w-2.5 h-2.5 bg-gray-400 rounded-full animate-bounce"
-                style="animation-delay: 300ms"
-              />
-            </div>
+        <footer class="chat-footer">
+          <div class="mb-2 flex gap-2" aria-label="نوع پرسش">
+            <button type="button" class="chat-link" :aria-pressed="!medicalMode" :disabled="chatStore.isTyping" @click="medicalMode = false">خدمات فروشگاه</button>
+            <button type="button" class="chat-link" :aria-pressed="medicalMode" :disabled="chatStore.isTyping" @click="medicalMode = true"><UIcon name="i-heroicons-sparkles" class="size-4" /> پرسش دارویی با هوش مصنوعی</button>
           </div>
-        </div>
-      </div>
-
-      <!-- Input Area -->
-      <div
-        v-if="!chatStore.isMinimized"
-        class="p-4 lg:p-5 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900"
-      >
-        <form class="flex gap-3" @submit.prevent="sendMessage">
-          <UInput
-            v-model="newMessage"
-            placeholder="پیام خود را بنویسید..."
-            size="xl"
-            class="flex-1"
-            :disabled="chatStore.isTyping"
-          />
-          <UButton
-            type="submit"
-            color="primary"
-            icon="i-heroicons-paper-airplane"
-            size="xl"
-            square
-            :disabled="!newMessage.trim() || chatStore.isTyping"
-          />
-        </form>
-        <p class="text-xs text-gray-500 dark:text-gray-400 mt-3 text-center">
-          برای مشاوره دقیق‌تر با داروساز ما تماس بگیرید
-        </p>
-      </div>
-    </div>
-  </div>
+          <div v-if="medicalMode" class="mb-2">
+            <div v-if="!loggedIn" class="text-xs leading-6">برای پرسش دارویی <NuxtLink to="/login" class="chat-link" @click="chatStore.closeChat()">وارد حساب شوید</NuxtLink>.</div>
+            <template v-else>
+              <label class="block text-xs mb-1" for="chat-drug">نام ژنریک انگلیسی دارو (مثل ibuprofen)</label>
+              <input id="chat-drug" v-model="drugName" dir="ltr" class="chat-input w-full" maxlength="80" placeholder="ibuprofen" :disabled="chatStore.isTyping" />
+              <p class="mt-1 text-[11px] leading-5">فقط سؤال عمومی بپرسید؛ اطلاعات شخصی و پزشکی خصوصی وارد نکنید. سؤال برای Gemini ارسال می‌شود.</p>
+            </template>
+          </div>
+          <form class="flex min-w-0 items-center gap-2" @submit.prevent="sendMessage">
+            <input v-model="newMessage" type="text" class="chat-input" placeholder="سؤال خود را بنویسید…" aria-label="پیام شما" maxlength="1000" :disabled="chatStore.isTyping" />
+            <button type="submit" class="chat-send" aria-label="ارسال پیام" :disabled="!canSend"><UIcon name="i-heroicons-paper-airplane" class="size-5 rotate-180" /></button>
+          </form>
+          <p class="mt-2 text-center text-[11px] leading-5 text-slate-500 dark:text-slate-400">برای مشاوره تخصصی دارویی با داروساز تماس بگیرید.</p>
+        </footer>
+      </template>
+    </section>
+  </Teleport>
 </template>
 
-<script>
-import { useChatStore } from '~/stores/chat'
-import { useCartStore } from '~/stores/cart'
+<script setup>
+import { starterQuestions, useChatStore } from '~/stores/chat'
 
-export default {
-  name: 'ChatbotWidget',
+const chatStore = useChatStore()
+const newMessage = ref('')
+const medicalMode = ref(false)
+const drugName = ref('')
+const { $auth } = useNuxtApp()
+const loggedIn = computed(() => Boolean(unref($auth?.loggedIn)))
+const canSend = computed(() => Boolean(newMessage.value.trim()) && !chatStore.isTyping &&
+  (!medicalMode.value || (loggedIn.value && /^[A-Za-z0-9 .-]+$/.test(drugName.value.trim()))))
+const messagesContainer = ref(null)
 
-  data() {
-    return {
-      newMessage: '',
-      unreadCount: 0,
-    }
-  },
-
-  computed: {
-    chatStore() {
-      return useChatStore()
-    },
-
-    cartStore() {
-      return useCartStore()
-    },
-
-    messages() {
-      return this.chatStore.currentMessages
-    },
-  },
-
-  watch: {
-    'chatStore.isOpen'(newVal) {
-      if (newVal) {
-        this.unreadCount = 0
-        this.$nextTick(() => {
-          this.scrollToBottom()
-        })
-      }
-    },
-
-    messages: {
-      handler() {
-        this.$nextTick(() => {
-          this.scrollToBottom()
-        })
-
-        if (!this.chatStore.isOpen) {
-          this.unreadCount++
-        }
-      },
-      deep: true,
-    },
-  },
-
-  methods: {
-    openChat() {
-      this.chatStore.toggleChat()
-      this.unreadCount = 0
-    },
-
-    closeChat() {
-      this.chatStore.closeChat()
-    },
-
-    toggleMinimize() {
-      if (this.chatStore.isMinimized) {
-        this.chatStore.maximizeChat()
-      } else {
-        this.chatStore.minimizeChat()
-      }
-    },
-
-    async sendMessage() {
-      if (!this.newMessage.trim()) return
-
-      const message = this.newMessage.trim()
-      this.newMessage = ''
-
-      await this.chatStore.sendMessage(message)
-    },
-
-    handleAction(action) {
-      switch (action.action) {
-        case 'view_product':
-          this.$router.push(`/medications/${action.data}`)
-          break
-
-        case 'add_to_cart': {
-          const product = this.messages
-            .flatMap((m) => m.products || [])
-            .find((p) => p.id === action.data)
-
-          if (product) {
-            this.cartStore.addItem(product)
-            const toast = useToast()
-            toast.add({
-              title: 'به سبد خرید اضافه شد',
-              description: product.name,
-              icon: 'i-heroicons-check-circle',
-              color: 'green',
-            })
-          }
-          break
-        }
-
-        case 'contact_pharmacist':
-          this.$router.push('/contact-pharmacist')
-          break
-
-        case 'search':
-          this.$router.push(`/search?q=${encodeURIComponent(action.data)}`)
-          break
-      }
-    },
-
-    viewProduct(product) {
-      this.$router.push(`/medications/${product.id}`)
-    },
-
-    formatTime(date) {
-      return new Date(date).toLocaleTimeString('fa-IR', {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    },
-
-    scrollToBottom() {
-      const container = this.$refs.messagesContainer
-      if (container) {
-        container.scrollTop = container.scrollHeight
-      }
-    },
-  },
+function sendMessage() {
+  const content = newMessage.value.trim()
+  if (!canSend.value) return
+  newMessage.value = ''
+  chatStore.sendMessage(content, medicalMode.value ? drugName.value.trim() : null)
 }
+function formatTime(date) {
+  return new Date(date).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
+}
+watch(() => [chatStore.isOpen, chatStore.isMinimized, chatStore.currentMessages.length, chatStore.isTyping], async () => {
+  await nextTick()
+  if (messagesContainer.value) messagesContainer.value.scrollTop = messagesContainer.value.scrollHeight
+})
 </script>
 
 <style scoped>
-@keyframes bounce {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
+.chat-launcher { position: fixed; right: 1.5rem; bottom: max(1.5rem, env(safe-area-inset-bottom)); z-index: 80; display: flex; align-items: center; gap: .65rem; padding: .85rem 1.15rem; border-radius: 999px; background: #0f766e; color: white; font-weight: 700; box-shadow: 0 8px 26px #0f766e40; }
+.chat-panel { position: fixed; z-index: 80; right: 1.5rem; bottom: max(1.5rem, env(safe-area-inset-bottom)); width: min(460px, calc(100vw - 3rem)); height: min(700px, calc(100dvh - 3rem)); min-height: 0; display: flex; flex-direction: column; overflow: hidden; border: 1px solid #cbd5e1; border-radius: 1.35rem; background: #f8fafc; color: #172334; box-shadow: 0 16px 50px #0f172a35; }
+.chat-header { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .9rem 1rem; background: #0f766e; color: white; }
+.chat-icon { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .6rem; } .chat-icon:hover { background: #ffffff25; } .chat-icon:disabled { opacity: .4; }
+.chat-body { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem; display: flex; flex-direction: column; gap: .85rem; }
+.chat-avatar { display: grid; place-items: center; flex-shrink: 0; width: 1.85rem; height: 1.85rem; border-radius: .6rem; color: #0f766e; background: #ccfbf1; }
+.chat-bubble { min-width: 0; max-width: 84%; padding: .75rem .85rem; border-radius: 1rem; font-size: .875rem; overflow-wrap: anywhere; }
+.chat-assistant { background: white; border: 1px solid #e2e8f0; border-top-left-radius: .25rem; } .chat-user { background: #0f766e; color: white; border-top-right-radius: .25rem; }
+.chat-prompts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.chat-prompt { display: flex; text-align: start; align-items: center; gap: .45rem; min-height: 3.2rem; padding: .65rem; border: 1px solid #cbd5e1; border-radius: .75rem; background: white; font-size: .78rem; font-weight: 600; }
+.chat-prompt:hover, .chat-link:hover { border-color: #0f766e; background: #f0fdfa; }
+.chat-link[aria-pressed="true"] { outline: 2px solid #0f766e; outline-offset: 1px; }
+.chat-link { display: inline-flex; align-items: center; gap: .3rem; padding: .4rem .55rem; background: #ecfdf5; border: 1px solid #99f6e4; border-radius: .5rem; color: #0f766e; font-size: .75rem; font-weight: 700; }
+.chat-footer { flex: 0 0 auto; padding: .8rem 1rem max(.7rem, env(safe-area-inset-bottom)); border-top: 1px solid #e2e8f0; background: white; }
+.chat-input { min-width: 0; flex: 1; height: 2.8rem; border: 1px solid #cbd5e1; border-radius: .75rem; padding: 0 .8rem; font-size: 16px; background: transparent; }
+.chat-send { width: 2.8rem; height: 2.8rem; flex-shrink: 0; display: grid; place-items: center; border-radius: .75rem; background: #0f766e; color: white; } .chat-send:disabled { opacity: .45; }
+.chat-panel.chat-minimized { height: auto; }
+:global(.dark) .chat-panel { background: #0f172a; border-color: #334155; color: #f1f5f9; }
+:global(.dark) .chat-assistant, :global(.dark) .chat-prompt, :global(.dark) .chat-footer { background: #1e293b; border-color: #334155; }
+:global(.dark) .chat-link { color: #99f6e4; background: #134e4a; border-color: #115e59; }
+:global(.dark) .chat-prompt:hover { background: #134e4a; }
+:global(.dark) .chat-input { border-color: #475569; }
+@media (max-width: 639px) {
+  .chat-launcher { right: .85rem; bottom: max(.85rem, env(safe-area-inset-bottom)); padding: .9rem; }
+  .chat-panel { left: .5rem; right: .5rem; bottom: max(.5rem, env(safe-area-inset-bottom)); width: auto; height: min(680px, calc(100dvh - 1rem - env(safe-area-inset-bottom))); border-radius: 1rem; }
+  .chat-header { padding: .75rem; } .chat-body { padding: .75rem; } .chat-footer { padding-inline: .75rem; }
 }
-
-.animate-bounce {
-  animation: bounce 1s infinite;
-}
+@media (max-width: 350px) { .chat-prompts { grid-template-columns: 1fr; } .chat-header { gap: .25rem; padding-inline: .5rem; } .chat-header h2 { font-size: .875rem; } .chat-icon { width: 1.75rem; } }
 </style>

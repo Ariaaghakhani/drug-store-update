@@ -122,12 +122,9 @@
               </NuxtLink>
             </li>
             <li>
-              <NuxtLink
-                to="/ai-assistant"
+              <button type="button" @click="chatStore.openChat()"
                 class="inline-block text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
-              >
-                دستیار هوش مصنوعی
-              </NuxtLink>
+              >دستیار هوشمند</button>
             </li>
           </ul>
         </div>
@@ -252,6 +249,8 @@
 </template>
 
 <script setup>
+import { useChatStore } from '~/stores/chat'
+const chatStore = useChatStore()
 import { mdiInstagram, mdiSend, mdiWhatsapp } from '@mdi/js'
 
 const { $api } = useNuxtApp()
