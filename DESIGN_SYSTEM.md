@@ -4,7 +4,7 @@
 
 **Stack:** Nuxt 3 · @nuxt/ui v3 · Tailwind CSS v4 · Pinia · @vite-pwa/nuxt
 **Direction:** RTL (`dir="rtl"`, `lang="fa"`)
-**Font:** Dana (self-hosted, 7 weights)
+**Font:** Dana (self-hosted, 7 weights) for the panel; the storefront layout uses `font-storefront` (Vazirmatn FD, self-hosted in `public/fonts/vazirmatn`, falling back to Dana)
 **Modes:** Light + Dark (`@nuxt/ui` color-mode, `.dark` class)
 **Audiences:** Customer storefront + Pharmacist/staff panel
 
@@ -53,6 +53,21 @@ Dark mode tint overrides: `--orange-bg: #2D1A0A` · `--rose-bg: #3A1820` · `--s
 ### Neutral / Ink scale
 
 `--ink-50..900`: `#F6F8F8 #EAEEEE #D7DEDE #B7C1C1 #8A9696 #5F6C6C #3F4B4B #2A3434 #1A2222 #0D1313`
+
+### Storefront surface tokens (2026-12-27)
+
+Registered in `assets/style/main.css` `@theme static`, so they are real utilities. Use them instead of hex brackets.
+
+| Token | Value | Use |
+|---|---|---|
+| `ink` / `ink-inverse` | `#172334` / `#f1f5f9` | home section titles, light / dark |
+| `hero` | `#e1f4f4` | hero banner background and fade |
+| `mint` / `mint-dark` | `#f1f8f4` / `#1a2823` | highlighted home sections (categories, offers) |
+| `line-soft` / `line-soft-dark` / `card-dark` | `#e6ecea` / `#2a3b37` / `#171f1e` | neutral home section card border and dark surface |
+| `action`, `action-light`, `action-soft`, `action-soft-dark` | `#008e88`, `#a3f7f5`, `#e9f9f7`, `#105d60` | header action icons and the cart button |
+| `gallery`, `gallery-ink`, `gallery-overlay` | `#eef2f1`, `#18362f`, `#102923` | product gallery surface, counter chip and modal overlay |
+
+`text-2xs` (10px / 16px) is the smallest text size, for the product image primary chip.
 
 ### Semantic surface roles
 

@@ -226,6 +226,10 @@ export default (apiCaller) => ({
     return apiCaller.put(ABOUT_US, config)
   },
 
+  saveAboutUsWithLogo(config) {
+    return apiCaller.post(ABOUT_US + '/with-logo', config)
+  },
+
   // DELETE → null. 404 when the store never saved an About us page
   deleteAboutUs() {
     return apiCaller.delete(ABOUT_US)

@@ -17,16 +17,21 @@
             </p>
           </div>
         </div>
-        <UButton
-          color="neutral"
-          variant="soft"
-          size="lg"
-          icon="i-heroicons-arrow-path"
-          :loading="loading"
-          @click="fetchStock()"
-        >
-          به‌روزرسانی
-        </UButton>
+        <div class="flex flex-wrap items-center gap-2">
+          <UButton v-if="mayCreate" icon="i-heroicons-plus" @click="openCreate">
+            تعریف انبار
+          </UButton>
+          <UButton
+            color="neutral"
+            variant="soft"
+            size="lg"
+            icon="i-heroicons-arrow-path"
+            :loading="loading"
+            @click="fetchStock()"
+          >
+            به‌روزرسانی
+          </UButton>
+        </div>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-3 px-6 py-4 border-b border-gray-100 dark:border-gray-800">
@@ -71,6 +76,24 @@
     <div v-if="filteredRows.length > PAGE_SIZE" class="flex justify-center">
       <UPagination v-model:page="currentPage" :total="filteredRows.length" :items-per-page="PAGE_SIZE" />
     </div>
+
+    <UModal v-model:open="createOpen" title="تعریف انبار جدید" :dismissible="!creating" :close="!creating">
+      <template #body>
+        <form class="space-y-4" dir="rtl" @submit.prevent="submitWarehouse">
+          <UFormField label="نام انبار" required>
+            <UInput v-model="warehouseName" required maxlength="255" class="w-full" />
+          </UFormField>
+          <UFormField label="موقعیت انبار (اختیاری)">
+            <UInput v-model="location" maxlength="255" class="w-full" />
+          </UFormField>
+          <p v-if="createError" role="alert" class="text-error">{{ createError }}</p>
+          <div class="flex gap-3">
+            <UButton type="submit" :disabled="creating || !warehouseName.trim()" :loading="creating">ثبت انبار</UButton>
+            <UButton type="button" color="neutral" variant="soft" :disabled="creating" @click="createOpen = false">انصراف</UButton>
+          </div>
+        </form>
+      </template>
+    </UModal>
 
     <StockAdjustModal v-model:open="adjustOpen" :row="activeRow" :saving="saving" @submit="submitAdjust" />
     <StockTransferModal
@@ -124,6 +147,55 @@ async function fetchWarehouses() {
     fetchedWarehouses.value = response.data.data ?? []
   } catch {
     fetchedWarehouses.value = []
+  }
+}
+
+const mayCreate = ref(false)
+const createOpen = ref(false)
+const creating = ref(false)
+const warehouseName = ref('')
+const location = ref('')
+const createError = ref('')
+
+async function fetchCreateGrant() {
+  try {
+    const response = await app.$api.auth.getMyPermissions({
+      data: { modules: ['WAREHOUSE'], actions: ['CREATE'], allowed: true },
+    })
+    mayCreate.value = (response.data.data ?? []).some((grant) => grant.allowed !== false)
+  } catch {
+    mayCreate.value = false
+  }
+}
+
+function openCreate() {
+  warehouseName.value = ''
+  location.value = ''
+  createError.value = ''
+  createOpen.value = true
+}
+
+async function submitWarehouse() {
+  const name = warehouseName.value.trim()
+  if (!mayCreate.value || creating.value || !name) return
+  creating.value = true
+  createError.value = ''
+  try {
+    const data = { name }
+    if (location.value.trim()) data.location = location.value.trim()
+    const response = await app.$api.inventory.createWarehouse({ data })
+    createOpen.value = false
+    if (response.pending) return
+    const created = response.data.data
+    if (created?.id != null) warehousesFromRows.value.set(created.id, created)
+    await fetchWarehouses()
+    toast.add({ title: 'انبار جدید ثبت شد', color: 'success' })
+  } catch (error) {
+    createError.value = error?.response?.status === 409
+      ? 'انباری با این نام قبلاً ثبت شده است.'
+      : 'ثبت انبار ناموفق بود. دوباره تلاش کنید.'
+  } finally {
+    creating.value = false
   }
 }
 
@@ -322,6 +394,7 @@ const submitTransfer = (data) =>
 
 onMounted(() => {
   fetchWarehouses()
+  fetchCreateGrant()
   fetchActionGrant()
   fetchStock()
 })

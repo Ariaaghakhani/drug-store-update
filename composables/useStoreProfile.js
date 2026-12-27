@@ -4,25 +4,22 @@ export const useStoreProfile = () => {
   const profile = useState('store-profile', () => null)
   const loading = useState('store-profile-loading', () => false)
 
-  const load = async () => {
-    if (profile.value || loading.value) return
+  const fetchProfile = async () => {
     loading.value = true
-    try {
-      const { $api } = useNuxtApp()
-      const response = await $api.storefront.getStoreProfile()
-      profile.value = response.data.data ?? null
-    } catch {
-      profile.value = null
-    } finally {
-      loading.value = false
-    }
+    const { $api } = useNuxtApp()
+    profile.value = await $api.storefront.getStoreProfile().then(
+      (response) => response.data.data ?? null,
+      () => profile.value
+    )
+    loading.value = false
   }
 
-  // Drops the cached profile and fetches it again. Call after a change to the store type or a storefront flag.
-  const refresh = async () => {
-    profile.value = null
-    await load()
+  const load = async () => {
+    if (profile.value || loading.value) return
+    await fetchProfile()
   }
+
+  const refresh = () => fetchProfile()
 
   if (import.meta.client) load()
 

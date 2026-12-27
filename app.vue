@@ -22,16 +22,31 @@ const faLocale = defineLocale({
   dir: 'rtl',
   messages: {},
 })
+const route = useRoute()
+const requestUrl = useRequestURL()
+const siteUrl = useRuntimeConfig().public.SITE_URL
+const siteHost = siteUrl ? new URL(siteUrl).hostname.replace(/^www\./, '') : ''
+const origin = siteHost && requestUrl.hostname.replace(/^www\./, '') === siteHost
+  ? new URL(siteUrl).origin
+  : requestUrl.origin
+const canonical = computed(() => origin + route.path)
+const shareImage = origin + '/seo/pwa-512x512.png'
+const title = 'کپسول | داروخانه آنلاین'
+const description = 'دارو و محصولات بهداشتی را در داروخانه آنلاین کپسول جست‌وجو کنید و سفارش دهید.'
+
+useHead(() => ({ link: [{ rel: 'canonical', href: canonical.value }] }))
 useSeoMeta({
-  title: 'CAPSULE کپسول',
-  description: 'خرید آنلاین دارو و محصولات بهداشتی',
-  ogTitle: 'CAPSULE کپسول',
-  ogDescription: 'خرید آنلاین دارو و محصولات بهداشتی',
-  ogImage: 'https://capsulepharmacy.ir/seo/banner.png',
-  ogUrl: 'https://capsulepharmacy.ir',
+  title,
+  description,
+  ogTitle: title,
+  ogDescription: description,
+  ogImage: shareImage,
+  ogImageAlt: 'نشان داروخانه کپسول',
+  ogUrl: () => canonical.value,
   ogType: 'website',
   ogLocale: 'fa_IR',
-  twitterCard: 'summary_large_image',
+  twitterCard: 'summary',
+  twitterImage: shareImage,
 })
 // TODO: REMOVE BEFORE PRODUCTION - Suppressing router warnings
 if (import.meta.dev) {

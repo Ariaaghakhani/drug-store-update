@@ -1,8 +1,8 @@
 <template>
-  <section v-if="loading || failed || brands.length > 0" class="py-12">
-    <div class="flex items-center justify-between mb-8 gap-4">
-      <h2 class="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white">
-        برندهای <span class="text-brand-500">محبوب</span>
+  <section v-if="loading || failed || brands.length > 0" class="rounded-2xl border border-line-soft bg-white px-4 py-4 sm:px-6 sm:py-5 dark:border-line-soft-dark dark:bg-card-dark">
+    <div class="flex items-center justify-between mb-4 gap-4">
+      <h2 class="text-2xl lg:text-3xl font-black text-ink dark:text-ink-inverse">
+        برندهای محبوب
       </h2>
     </div>
 

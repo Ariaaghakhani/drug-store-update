@@ -22,10 +22,14 @@ export default (apiCaller) => ({
   },
 
   // ========== STORE TYPE (SYSTEM_SETTINGS) ==========
-  // POST api/store-profile, body {storeType (required), batchRequired?, expiryRequired?, prescriptionEnabled?,
+  // POST api/store-profile, body {storeType (platform admin only, optional), batchRequired?, expiryRequired?, prescriptionEnabled?,
   // variantsEnabled?} (null = the template default) → StoreProfileDTO.
   saveStoreProfile(config) {
     return apiCaller.post('api/store-profile', config)
+  },
+
+  saveHomeBanner(config) {
+    return apiCaller.post('api/store-profile/home-banner', config)
   },
 
   // ========== PASSWORD POLICY (PASSWORD_POLICY) ==========

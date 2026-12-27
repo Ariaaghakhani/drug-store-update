@@ -13,6 +13,14 @@ export default (apiCaller) => ({
     return apiCaller.post('api/report/all', config)
   },
 
+  listSavedStoreReports() {
+    return apiCaller.post('api/report/saved/all')
+  },
+
+  createSavedStoreReport(config) {
+    return apiCaller.post('api/report/saved', config)
+  },
+
   // POST config.data {code (req), inputParams?} → ApiResponse<ReportDataDTO {code, title, reportType, chartType,
   // columns[] (SELECT order), rows[{column: value}]}>. Works for every report, with or without a template. 400 = a required
   // parameter is missing or malformed, 404 = unknown or inactive code, 403 = no access to that report

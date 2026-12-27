@@ -43,8 +43,12 @@
               هنوز اطلاعات سازمان ثبت نشده است؛ با ذخیره، ساخته می‌شود.
             </p>
 
+            <p v-else class="text-sm text-gray-600 dark:text-gray-300 leading-6">
+              اگر سازمان به چند شعبه وصل باشد، تغییر مشخصات حقوقی از پنل مدیر پلتفرم انجام می‌شود.
+            </p>
+
             <div class="grid gap-4 md:grid-cols-2">
-              <UFormField label="نام فروشگاه" required :error="errors.name" class="md:col-span-2">
+              <UFormField label="نام قانونی سازمان" required :error="errors.name" class="md:col-span-2">
                 <UInput v-model="form.name" :maxlength="255" :disabled="saving" class="w-full" />
               </UFormField>
 
@@ -230,7 +234,7 @@ const load = async () => {
 const validate = () => {
   const found = {}
   const name = form.name.trim()
-  if (!name) found.name = 'نام فروشگاه الزامی است'
+  if (!name) found.name = 'نام قانونی سازمان الزامی است'
   else if (name.length > 255) found.name = 'حداکثر ۲۵۵ کاراکتر'
 
   if (!lockedNationalId.value) {

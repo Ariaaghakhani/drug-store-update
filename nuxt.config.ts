@@ -33,6 +33,7 @@ export default defineNuxtConfig({
   eslint: {},
   routeRules: {
     '/panel/**': { ssr: false },
+    '/svg': { redirect: { to: '/', statusCode: 301 } },
   },
   pwa: {
     registerType: 'autoUpdate',
@@ -81,6 +82,7 @@ export default defineNuxtConfig({
     public: {
       // BACKEND_URL: 'https://lanelle-unbronzed-carpologically.ngrok-free.dev/',
       BACKEND_URL: 'https://api.capsulepharmacy.ir',
+      SITE_URL: 'https://www.capsulepharmacy.ir',
       CMS_URL: 'https://ancient-balance-34dc5d8db0.strapiapp.com',
       // One deployment = one store. Sent as `X-Tenant` on every backend request (storefront + its staff panel).
       // Set per deployment via NUXT_PUBLIC_TENANT_ID; empty = header omitted (backend falls back to Origin/SYSTEM).

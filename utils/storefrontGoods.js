@@ -70,27 +70,6 @@ export const attributeValueText = (attribute) => {
 export const variantLabel = (variant) =>
   (variant.axes ?? []).map((axis) => axis.optionValue).filter(Boolean).join('، ') || variant.nameFa || variant.goodCode
 
-// Category icon from the name (BACK has no icon field); the keyword → icon table is DESIGN_SYSTEM.md's category list.
-const CATEGORY_ICONS = [
-  ['مسکن', 'i-heroicons-heart'],
-  ['ویتامین', 'i-heroicons-beaker'],
-  ['مکمل', 'i-heroicons-beaker'],
-  ['قلب', 'mdi:heart-pulse'],
-  ['گوارش', 'i-heroicons-sparkles'],
-  ['پوست', 'i-heroicons-user'],
-  ['مو', 'i-heroicons-user'],
-  ['اعصاب', 'mdi:brain'],
-  ['روان', 'mdi:brain'],
-  ['تنفس', 'mdi:lungs'],
-  ['کودک', 'mdi:baby-face-outline'],
-  ['زنان', 'mdi:gender-female'],
-  ['دیابت', 'mdi:water'],
-  ['آنتی', 'i-heroicons-shield-check'],
-  ['چشم', 'i-heroicons-eye'],
-]
-export const categoryIcon = (name) =>
-  CATEGORY_ICONS.find(([keyword]) => String(name ?? '').includes(keyword))?.[1] ?? 'i-heroicons-squares-2x2'
-
 // Home section keys (HomeSection enum) → the "view all" link on that section's header. A null link hides the button.
 export const HOME_SECTION_LINKS = {
   TIMED_OFFER: '/medications?timedOffer=true&sort=ENDING_SOON',
