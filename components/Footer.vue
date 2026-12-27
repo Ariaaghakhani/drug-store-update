@@ -36,10 +36,9 @@
           <nav aria-label="شبکه‌های اجتماعی" class="flex flex-wrap gap-2">
             <div v-for="social in socialLinks" :key="social.key" class="relative">
               <component
-                :is="social.url ? 'a' : 'button'"
+                :is="social.url ? 'a' : 'span'"
                 :href="social.url || undefined"
-                :type="social.url ? undefined : 'button'"
-                :aria-disabled="social.url ? undefined : true"
+                :role="social.url ? undefined : 'img'"
                 :aria-label="social.accessibleLabel"
                 :target="social.url ? '_blank' : undefined"
                 :rel="social.url ? 'noopener noreferrer' : undefined"
@@ -240,8 +239,7 @@ const copyrightYear = useState('footer-copyright-year', () => new Intl.DateTimeF
 }).format(new Date()))
 const { data: about } = useAsyncData(
   'footer-store-contact',
-  async () => (await $api.storefront.getAboutUs()).data.data ?? null,
-  { server: false }
+  async () => (await $api.storefront.getAboutUs()).data.data ?? null
 )
 function webLink(value) {
   try {

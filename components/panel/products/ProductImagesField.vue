@@ -14,7 +14,7 @@
         <img :src="item.previewUrl || item.url" alt="" class="w-full h-full object-cover" />
         <button
           type="button"
-          class="absolute inset-x-1 bottom-1 flex min-h-7 items-center justify-center gap-1 rounded-md bg-white/95 px-1 text-[10px] font-medium text-gray-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-500 sm:text-xs dark:bg-gray-900/95 dark:text-gray-200 dark:hover:bg-gray-800"
+          class="absolute inset-x-1 bottom-1 flex min-h-7 items-center justify-center gap-1 rounded-md bg-white/95 px-1 text-2xs font-medium text-gray-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-500 sm:text-xs dark:bg-gray-900/95 dark:text-gray-200 dark:hover:bg-gray-800"
           :class="index === primaryIndex ? 'text-brand-700 ring-1 ring-brand-500 dark:text-brand-300' : ''"
           :aria-label="`عکس اصلی، تصویر ${index + 1}`"
           :aria-pressed="index === primaryIndex"

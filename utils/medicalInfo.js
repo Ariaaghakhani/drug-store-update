@@ -29,10 +29,24 @@ export function medicalInfoPayload(form, original) {
   if (JSON.stringify(form.ingredientAmounts) !== JSON.stringify(original?.ingredientAmounts ?? [])) {
     info.ingredientAmounts = form.ingredientAmounts.map((row) => ({
       name: row.name.trim(),
-      amountPerServing: row.amountPerServing,
+      amountPerServing: Number(row.amountPerServing),
       unit: row.unit.trim(),
-      dailyValuePercent: row.dailyValuePercent === '' ? null : row.dailyValuePercent,
+      dailyValuePercent: isBlank(row.dailyValuePercent) ? null : Number(row.dailyValuePercent),
     }))
   }
   return info
+}
+
+function isBlank(value) {
+  return value === '' || value === null || value === undefined
+}
+
+export function medicalInfoError(form) {
+  const invalid = form.ingredientAmounts.some((row) =>
+    !String(row.name ?? '').trim() ||
+    !String(row.unit ?? '').trim() ||
+    !(Number(row.amountPerServing) > 0) ||
+    (!isBlank(row.dailyValuePercent) && !(Number(row.dailyValuePercent) >= 0))
+  )
+  return invalid ? 'برای هر ماده نام، واحد و مقدار بیشتر از صفر را وارد کنید.' : ''
 }

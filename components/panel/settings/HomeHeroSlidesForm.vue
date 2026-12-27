@@ -61,6 +61,7 @@
 <script setup>
 import { DEFAULT_HOME_HERO_SLIDES } from '~/utils/homeHeroSlides'
 import { apiErrorMessage } from '~/utils/apiError'
+import { safeLinkUrl } from '~/utils/safeLink'
 
 const props = defineProps({ slides: { type: Array, default: undefined } })
 const emit = defineEmits(['saved'])
@@ -84,10 +85,12 @@ function draftSlide(slide) {
   return { ...slide, id: nextId++, file: null, preview: '' }
 }
 
-watch(() => props.slides, (slides) => {
+function resetDraft(slides) {
   draft.value.forEach(clearPreview)
   draft.value = (slides ?? DEFAULT_HOME_HERO_SLIDES).map(draftSlide)
-}, { immediate: true })
+}
+
+resetDraft(props.slides)
 
 function addSlide() {
   draft.value.push(draftSlide({ imageUrl: '', linkUrl: '', linkLabel: '' }))
@@ -134,6 +137,10 @@ async function save() {
     toast.error('برای هر اسلاید تصویر انتخاب کنید یا اسلاید خالی را حذف کنید.')
     return
   }
+  if (draft.value.some((slide) => slide.linkUrl && !safeLinkUrl(slide.linkUrl))) {
+    toast.error('لینک مقصد باید با / شروع شود یا یک آدرس http یا https باشد.')
+    return
+  }
   saving.value = true
   try {
     const payload = {
@@ -149,6 +156,7 @@ async function save() {
       : await $api.storeSettings.saveStoreProfile({ data: payload })
     const { data } = response
     if (!Array.isArray(data.data?.homeHeroSlides)) throw new Error('Missing saved homepage slides')
+    resetDraft(data.data.homeHeroSlides)
     emit('saved', data.data.homeHeroSlides)
     await refresh()
     toast.success('بنر ذخیره شد')

@@ -9,7 +9,7 @@
         :class="greenSections.has(section.key) ? greenBackground : neutralBackground"
       >
         <div class="flex items-center justify-between mb-4 gap-4">
-          <h2 class="text-2xl lg:text-3xl font-black text-[#172334] dark:text-[#F1F5F9]">
+          <h2 class="text-2xl lg:text-3xl font-black text-ink dark:text-ink-inverse">
             {{ section.title }}
           </h2>
           <UButton
@@ -77,8 +77,8 @@
 import { readHomeLayout } from '@/utils/homeLayout'
 
 const greenSections = new Set(['TIMED_OFFER', 'MOST_DISCOUNTED', 'POPULAR', 'NEAR_EXPIRY'])
-const greenBackground = 'bg-[#F1F8F4] dark:bg-[#1A2823]'
-const neutralBackground = 'border border-[#E6ECEA] bg-white dark:border-[#2A3B37] dark:bg-[#171F1E]'
+const greenBackground = 'bg-mint dark:bg-mint-dark'
+const neutralBackground = 'border border-line-soft bg-white dark:border-line-soft-dark dark:bg-card-dark'
 // Home page product sections: GET api/storefront/home. BACK returns them already ordered (timed offer, most discounted,
 // special, best selling, newest, popular, most viewed, near expiry) and drops any section that is off or empty.
 // The near-expiry section also needs the store's `expiryRequired` flag, so it is hidden until the profile says so.

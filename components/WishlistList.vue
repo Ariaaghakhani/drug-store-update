@@ -59,7 +59,7 @@
           </div>
 
           <div v-if="totalPages > 1" class="flex justify-center pt-2">
-            <UPagination v-model:page="pageNumber" :total="totalElements" :items-per-page="PAGE_SIZE" />
+            <UPagination :page="pageNumber" @update:page="goToPage" :total="totalElements" :items-per-page="PAGE_SIZE" />
           </div>
         </div>
 
@@ -91,7 +91,7 @@ const loadError = ref(false)
 const accountItems = ref([])
 const items = computed(() => loggedIn.value ? accountItems.value : guest.items.value)
 let loadSequence = 0
-const pageNumber = ref(1) // UPagination is 1-based; BACK is 0-based
+const pageNumber = ref(1)
 const totalElements = ref(0)
 const totalPages = ref(0)
 const removingId = ref(null)
@@ -139,7 +139,7 @@ async function remove(item) {
     guest.notifyAccountChange()
     guest.remove(item.goodsId)
     accountItems.value = accountItems.value.filter((entry) => entry.goodsId !== item.goodsId)
-    if (!accountItems.value.length && pageNumber.value > 1) pageNumber.value--
+    if (!accountItems.value.length && pageNumber.value > 1) goToPage(pageNumber.value - 1)
     else await fetchItems()
   } catch (error) {
     toast.error('حذف ناموفق بود', error?.response?.data?.message)
@@ -148,12 +148,12 @@ async function remove(item) {
   }
 }
 
-watch([pageNumber, loggedIn, wishlistEnabled], fetchItems)
+function goToPage(page) {
+  pageNumber.value = page
+  fetchItems()
+}
+
+watch([loggedIn, wishlistEnabled], fetchItems)
 onMounted(fetchItems)
 </script>
 
-<style scoped>
-.sk-enter-active { transition: opacity 0.25s ease; }
-.sk-leave-active { transition: opacity 0.25s ease; position: absolute; inset: 0; }
-.sk-enter-from, .sk-leave-to { opacity: 0; }
-</style>

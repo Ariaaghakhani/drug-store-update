@@ -129,7 +129,7 @@
 import ProductImagesField from '@/components/panel/products/ProductImagesField.vue'
 import { saveProductImages } from '@/utils/productImages'
 import MedicalInfoFields from '@/components/panel/products/MedicalInfoFields.vue'
-import { medicalInfoForm, medicalInfoPayload } from '@/utils/medicalInfo'
+import { medicalInfoError, medicalInfoForm, medicalInfoPayload } from '@/utils/medicalInfo'
 
 definePageMeta({ layout: 'panel' })
 useHead({ title: 'افزودن محصول | پنل مدیریت' })
@@ -214,6 +214,11 @@ const toastErrorMessage = (err, fallback) => err?.response?.data?.message ?? fal
 const goBack = () => navigateTo('/panel/products')
 
 const handleCreate = async () => {
+  const medicalError = showMedicalInfo.value ? medicalInfoError(form.medicalInfo) : ''
+  if (medicalError) {
+    toast.add({ title: medicalError, color: 'error' })
+    return
+  }
   saving.value = true
   try {
     const payload = {

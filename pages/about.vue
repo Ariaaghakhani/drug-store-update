@@ -14,17 +14,17 @@
             <section v-if="about.title || about.logoUrl || about.content" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8 dark:border-gray-800 dark:bg-gray-900">
               <img v-if="about.logoUrl" :src="about.logoUrl" :alt="about.title" class="mb-4 h-16 max-w-full object-contain" />
               <h2 v-if="about.title && about.title !== 'درباره ما'" class="mb-4 text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">{{ about.title }}</h2>
-              <InfoText :text="about.content" />
+              <InfoText :text="htmlToText(about.content)" />
             </section>
 
             <div v-if="about.mission || about.vision" class="grid sm:grid-cols-2 gap-4">
               <UCard v-if="about.mission">
                 <h2 class="font-bold text-gray-900 dark:text-white mb-2">مأموریت ما</h2>
-                <InfoText :text="about.mission" />
+                <InfoText :text="htmlToText(about.mission)" />
               </UCard>
               <UCard v-if="about.vision">
                 <h2 class="font-bold text-gray-900 dark:text-white mb-2">چشم‌انداز</h2>
-                <InfoText :text="about.vision" />
+                <InfoText :text="htmlToText(about.vision)" />
               </UCard>
             </div>
 
@@ -53,6 +53,8 @@
 </template>
 
 <script setup>
+import { htmlToText } from '~/utils/storefrontGoods.js'
+
 const app = useNuxtApp()
 
 const about = ref(null)

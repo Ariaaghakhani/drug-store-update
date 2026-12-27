@@ -1,6 +1,6 @@
 <template>
-  <section v-if="status !== 'unavailable' && (status !== 'ready' || categories.length > 0) && categoryIds?.length !== 0" aria-labelledby="product-categories-heading" class="rounded-2xl bg-[#F1F8F4] px-4 py-4 sm:px-6 sm:py-5 dark:bg-[#1A2823]">
-    <h2 id="product-categories-heading" class="mb-5 text-xl font-black text-[#172334] sm:text-2xl dark:text-[#F1F5F9]">
+  <section v-if="status !== 'unavailable' && (status !== 'ready' || categories.length > 0) && categoryIds?.length !== 0" aria-labelledby="product-categories-heading" class="rounded-2xl bg-mint px-4 py-4 sm:px-6 sm:py-5 dark:bg-mint-dark">
+    <h2 id="product-categories-heading" class="mb-5 text-xl font-black text-ink sm:text-2xl dark:text-ink-inverse">
       دسته‌بندی محصولات
     </h2>
     <!-- Loading -->
@@ -55,12 +55,12 @@
                 class="flex aspect-square w-full max-w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 transition-colors md:max-w-20 dark:bg-brand-900 group-hover:bg-brand-200"
               >
                 <img
-                  v-if="category.imageUrl && !failedImages[category.id]"
+                  v-if="category.imageUrl && !failedImages[category.imageUrl]"
                   :src="category.imageUrl"
                   alt=""
                   loading="lazy"
                   class="size-full object-contain"
-                  @error="failedImages[category.id] = true"
+                  @error="failedImages[category.imageUrl] = true"
                 />
                 <span
                   v-else-if="category.artwork"
@@ -103,7 +103,6 @@ const categories = computed(() => orderedCategories.value.map((category) => ({
   artwork: capsuleArtwork ? categoryArtwork(category.name) : null,
 })))
 const failedImages = ref({})
-watch(categories, () => { failedImages.value = {} })
 
 const carouselContainer = ref(null)
 const canScrollPrev = ref(false)

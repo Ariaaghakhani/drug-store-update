@@ -125,7 +125,7 @@
 import ProductImagesField from '@/components/panel/products/ProductImagesField.vue'
 import { saveProductImages } from '@/utils/productImages'
 import MedicalInfoFields from '@/components/panel/products/MedicalInfoFields.vue'
-import { medicalInfoForm, medicalInfoPayload } from '@/utils/medicalInfo'
+import { medicalInfoError, medicalInfoForm, medicalInfoPayload } from '@/utils/medicalInfo'
 import VariantsCard from '@/components/panel/products/VariantsCard.vue'
 
 definePageMeta({ layout: 'panel' })
@@ -249,6 +249,11 @@ const deleteRemovedImages = async () => {
 
 const handleSave = async () => {
   if (!product.value) return
+  const medicalError = showMedicalInfo.value ? medicalInfoError(form.medicalInfo) : ''
+  if (medicalError) {
+    toast.add({ title: medicalError, color: 'error' })
+    return
+  }
   saving.value = true
   try {
     const payload = {

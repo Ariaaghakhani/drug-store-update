@@ -24,8 +24,10 @@ const faLocale = defineLocale({
 })
 const route = useRoute()
 const requestUrl = useRequestURL()
-const origin = ['capsulepharmacy.ir', 'www.capsulepharmacy.ir'].includes(requestUrl.hostname)
-  ? 'https://www.capsulepharmacy.ir'
+const siteUrl = useRuntimeConfig().public.SITE_URL
+const siteHost = siteUrl ? new URL(siteUrl).hostname.replace(/^www\./, '') : ''
+const origin = siteHost && requestUrl.hostname.replace(/^www\./, '') === siteHost
+  ? new URL(siteUrl).origin
   : requestUrl.origin
 const canonical = computed(() => origin + route.path)
 const shareImage = origin + '/seo/pwa-512x512.png'

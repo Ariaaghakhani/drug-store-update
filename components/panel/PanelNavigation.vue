@@ -27,7 +27,7 @@
             : 'text-gray-700 dark:text-gray-300'"
           :aria-expanded="openGroup === group.key"
           :aria-controls="`${navigationId}-${group.key}`"
-          @click="openGroup = openGroup === group.key ? null : group.key"
+          @click="toggleGroup(group.key)"
         >
           <UIcon :name="group.icon" aria-hidden="true" class="size-4 shrink-0" />
           <span class="min-w-0 flex-1">{{ group.label }}</span>
@@ -108,8 +108,12 @@ const activeItem = computed(() => {
 })
 const activeGroup = computed(() => groups.value.find((group) => group.items.includes(activeItem.value))?.key ?? null)
 
-const openGroup = ref(null)
-watch([() => route.path, activeGroup], () => {
-  openGroup.value = activeGroup.value
-}, { immediate: true })
+const toggledGroup = ref({ path: null, key: null })
+const openGroup = computed(() =>
+  toggledGroup.value.path === route.path ? toggledGroup.value.key : activeGroup.value
+)
+
+function toggleGroup(key) {
+  toggledGroup.value = { path: route.path, key: openGroup.value === key ? null : key }
+}
 </script>

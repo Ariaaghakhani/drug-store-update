@@ -1,5 +1,4 @@
 const MAX_FILES_PER_REQUEST = 10
-// Leave room for multipart headers below the server's 100 MB request limit.
 const MAX_FILE_BYTES_PER_REQUEST = 95 * 1024 * 1024
 
 export function primaryProductImageIndex(images) {

@@ -33,9 +33,9 @@
                   صفحه اصلی
                 </UButton>
               </UTooltip>
-              <UIcon name="i-heroicons-chevron-left" class="size-3.5" aria-hidden="true" />
+              <UIcon name="i-heroicons-chevron-left" class="size-3.5 ltr:-scale-x-100" aria-hidden="true" />
               <NuxtLink to="/medications" class="hover:text-brand-600 dark:hover:text-brand-300">محصولات</NuxtLink>
-              <UIcon v-if="!notFound" name="i-heroicons-chevron-left" class="size-3.5" aria-hidden="true" />
+              <UIcon v-if="!notFound" name="i-heroicons-chevron-left" class="size-3.5 ltr:-scale-x-100" aria-hidden="true" />
               <span v-if="!notFound" aria-current="page" class="font-medium text-gray-700 dark:text-gray-200">{{ product.nameFa }}</span>
             </nav>
 
@@ -63,7 +63,7 @@
               <div>
                 <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-10">
                   <!-- Gallery -->
-                  <div class="mx-auto w-full max-w-[32rem] min-w-0 space-y-3 lg:max-w-none">
+                  <div class="mx-auto w-full max-w-lg min-w-0 space-y-3 lg:max-w-none">
                     <div
                       class="relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-gray-100 dark:bg-gray-800"
                     >
@@ -78,7 +78,7 @@
                         :title="productHeading.title"
                         :description="product.brandTitle || undefined"
                         :ui="{
-                          overlay: 'bg-[#102923]/90',
+                          overlay: 'bg-gallery-overlay/90',
                           content: 'w-[calc(100%-1rem)] max-w-[49rem] overflow-auto rounded-2xl bg-default sm:w-[calc(100%-3rem)]',
                         }"
                       >
@@ -115,7 +115,7 @@
                               />
                             </header>
 
-                            <div class="relative isolate h-[min(54dvh,27rem)] overflow-hidden rounded-xl bg-[#eef2f1] dark:bg-gray-800">
+                            <div class="relative isolate h-[min(54dvh,27rem)] overflow-hidden rounded-xl bg-gallery dark:bg-gray-800">
                               <img
                                 :src="activeImage.url"
                                 :alt="productHeading.title"
@@ -139,7 +139,7 @@
                                 >
                                   <UIcon name="i-heroicons-chevron-left" class="size-5" aria-hidden="true" />
                                 </button>
-                                <p role="status" class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-[#18362f]/85 px-3 py-1 text-xs text-white">
+                                <p role="status" class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-gallery-ink/85 px-3 py-1 text-xs text-white">
                                   {{ formatCount(activeImageIndex + 1) }} از {{ formatCount(images.length) }}
                                 </p>
                               </template>
@@ -151,7 +151,7 @@
                                   v-for="(image, index) in images"
                                   :key="image.id ?? index"
                                   type="button"
-                                  class="size-14 shrink-0 overflow-hidden rounded-lg border-2 bg-[#eef2f1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:size-[4.5rem] dark:bg-gray-800"
+                                  class="size-14 shrink-0 overflow-hidden rounded-lg border-2 bg-gallery focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:size-18 dark:bg-gray-800"
                                   :class="index === activeImageIndex ? 'border-brand-600' : 'border-transparent opacity-75 hover:opacity-100'"
                                   :aria-label="`نمایش تصویر ${formatCount(index + 1)}`"
                                   :aria-pressed="index === activeImageIndex"
@@ -176,7 +176,7 @@
                         v-for="(image, index) in images"
                         :key="image.id ?? index"
                         type="button"
-                        class="size-16 shrink-0 overflow-hidden rounded-xl border-2 bg-gray-100 transition-colors sm:size-[4.5rem] dark:bg-gray-800"
+                        class="size-16 shrink-0 overflow-hidden rounded-xl border-2 bg-gray-100 transition-colors sm:size-18 dark:bg-gray-800"
                         :aria-label="`نمایش تصویر ${index + 1}`"
                         :aria-pressed="index === activeImageIndex"
                         :class="index === activeImageIndex ? 'border-brand-500' : 'border-transparent hover:border-brand-300 dark:hover:border-brand-500'"
@@ -188,13 +188,6 @@
                   </div>
 
                   <div class="min-w-0 space-y-4 lg:pt-3">
-                    <NuxtLink
-                      to="/"
-                      class="inline-flex items-center gap-2 rounded text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-                    >
-                      <UIcon name="i-heroicons-arrow-right" class="size-4" aria-hidden="true" />
-                      بازگشت به صفحه اصلی
-                    </NuxtLink>
 
                     <UBadge
                       v-if="product.isPrescriptionRequired"
@@ -410,7 +403,7 @@
                         جدول ترکیبات
                       </h3>
                       <div class="overflow-x-auto">
-                        <table aria-labelledby="product-ingredients-heading" class="w-full min-w-[28rem] text-sm">
+                        <table aria-labelledby="product-ingredients-heading" class="w-full min-w-md text-sm">
                           <thead class="bg-brand-50 text-brand-800 dark:bg-brand-950/30 dark:text-brand-200">
                             <tr>
                               <th scope="col" class="px-4 py-3 text-start">نام ماده</th>

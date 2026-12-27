@@ -20,7 +20,6 @@ export function categoryArtwork(name) {
   const title = String(name ?? '').replaceAll('‌', ' ').replaceAll('ي', 'ی').replaceAll('ك', 'ک').trim()
   const center = capsuleArtworkCenters.get(title)
   if (center !== undefined) {
-    // Crop inside each illustrated circle so its white surround cannot bleed through.
     const diameter = 306
     const x = (center - diameter / 2) / (2172 - diameter) * 100
     const y = (375 - diameter / 2) / (724 - diameter) * 100
