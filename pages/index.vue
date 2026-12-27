@@ -13,3 +13,7 @@
     <ChatbotWidget />
   </div>
 </template>
+
+<script setup>
+useSeoMeta({ title: '7285141' })
+</script>
