@@ -54,7 +54,7 @@
               <section class="grid items-start gap-6 md:grid-cols-2 lg:grid-cols-12 xl:gap-8">
                 <div class="min-w-0 space-y-3 lg:col-span-5">
                   <div class="relative grid aspect-square place-items-center overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-                    <div v-if="discountPercent > 0" class="absolute start-4 top-4 z-10">
+                    <div v-if="discountPercent > 0" class="absolute bottom-4 start-4 z-10">
                       <UBadge color="error" variant="solid" size="lg" class="rounded-full">
                         {{ formatCount(Math.round(discountPercent)) }}٪ تخفیف
                       </UBadge>
