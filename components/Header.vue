@@ -83,9 +83,14 @@
             </button>
           </UTooltip>
 
-          <UButton class="p-4 hidden lg:flex" icon="mdi:headset" to="/supports" size="xl" dir="ltr">
-            تماس با پشتیبانی
-          </UButton>
+          <!-- Support -->
+          <NuxtLink
+            to="/supports"
+            class="hidden md:flex h-10 shrink-0 items-center gap-2 rounded-lg px-2 text-sm lg:text-base font-semibold text-brand-500 transition-colors hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-brand-500 dark:text-brand-300 dark:hover:bg-teal-950"
+          >
+            <UIcon name="mdi:headset" class="w-5 h-5" aria-hidden="true" />
+            پشتیبانی
+          </NuxtLink>
 
           <!-- Mobile Menu Toggle -->
           <button
