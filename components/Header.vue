@@ -1,14 +1,15 @@
 <template>
   <header
-    class="sticky top-0 z-50 border-b border-gray-100 duration-300 bg-white/95 backdrop-blur-sm dark:bg-gray-900 dark:border-b dark:border-b-brand-700/50"
+    class="sticky top-0 z-50 border-b border-gray-100 duration-300 bg-white/95 backdrop-blur-sm dark:bg-gray-900 dark:border-b-brand-700/50 md:border-b-0 md:dark:border-b-0 md:bg-transparent md:backdrop-blur-none md:dark:bg-transparent"
   >
-    <div class="mx-auto px-4 lg:px-8">
-      <div class="flex items-center justify-between h-16 lg:h-20 gap-4">
-        <div class="flex shrink-0 items-center gap-1">
+    <div class="mx-auto px-4 md:max-w-[100rem] md:px-6 md:pt-3 lg:px-8">
+      <div class="flex h-16 items-center justify-between gap-4 md:gap-6 md:rounded-full md:bg-white md:px-4 md:shadow-sm md:dark:bg-gray-800 md:dark:ring-1 md:dark:ring-inset md:dark:ring-brand-700/70 lg:px-6">
+        <div class="flex shrink-0 items-center gap-1 md:hidden">
           <!-- Mobile Menu Toggle -->
           <button
             class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg text-teal-700 dark:text-teal-300 hover:text-teal-500 dark:hover:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
             aria-label="منو"
+            :aria-expanded="mobileMenuOpen"
             @click="toggleMobileMenu"
           >
             <UIcon name="i-heroicons-bars-3" class="w-5 h-5" />
@@ -18,59 +19,39 @@
           </NuxtLink>
         </div>
 
-        <!-- Desktop Navigation -->
-        <nav
-          class="hidden md:flex items-center gap-6 lg:gap-8 flex-1 justify-start"
-        >
-          <template v-for="item in navItems" :key="item.route || item.title">
-            <!-- Regular Nav Item -->
-            <NuxtLink
-              v-if="!item.menu"
-              :to="item.route"
-              class="text-sm lg:text-base font-semibold text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 transition-colors"
-            >
-              {{ item.title }}
-            </NuxtLink>
+        <div class="hidden min-w-0 flex-1 items-center gap-2 md:flex lg:gap-6">
+          <NuxtLink
+            to="/"
+            aria-label="صفحه اصلی کپسول"
+            class="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-500"
+          >
+            <BrandLogo :size="42" text-class="text-xl xl:text-2xl" />
+          </NuxtLink>
 
-            <!-- Nav Item with Dropdown Menu -->
-            <UDropdownMenu
-              v-else
-              dir="rtl"
-              :items="[item.menu]"
-              :popper="{ placement: 'bottom' }"
-              :ui="{
-                content: 'font-storefront w-56',
-                item: 'before:!bg-transparent hover:before:!bg-transparent',
-              }"
-            >
-              <button
-                class="flex items-center gap-1 text-sm lg:text-base font-semibold text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400"
-              >
-                {{ item.title }}
-                <UIcon name="mdi:menu-down" class="w-4 h-4" />
-              </button>
+          <span aria-hidden="true" class="h-8 w-px shrink-0 bg-teal-200 dark:bg-[#2b494f]" />
 
-              <template #item="{ item: menuItem }">
-                <div
-                  class="flex items-center gap-3 w-full px-4 py-3 text-sm font-semibold text-gray-600 dark:text-gray-300 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all rounded-lg cursor-pointer"
-                  dir="rtl"
+          <nav aria-label="منوی اصلی" class="flex min-w-0 items-center gap-0.5 overflow-x-auto whitespace-nowrap lg:gap-2 [scrollbar-width:thin]">
+            <template v-for="item in navItems" :key="item.key">
+              <ProductCascadeMenu v-if="item.categorySource && item.route !== '/blog'" :categories="item.categories" :title="item.title" :base-path="item.route" :all-label="item.allLabel" />
+              <ProductMegaMenu v-else-if="item.categorySource" :categories="item.categories" :title="item.title" :base-path="item.route" :all-label="item.allLabel" />
+              <NuxtLink v-else v-slot="{ href, navigate, isExactActive }" :to="item.route" custom>
+                <a
+                  :href="href"
+                  :aria-current="isExactActive && (!item.route.query || $route.query.search === item.route.query.search) ? 'page' : undefined"
+                  class="relative flex h-11 shrink-0 items-center rounded-t-lg px-1.5 text-xs font-semibold text-slate-700 transition-colors hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-500 aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-teal-500 lg:px-3 lg:text-sm dark:text-[#dce9e9] dark:hover:text-[#60cec9]"
+                  @click="navigate"
                 >
-                  <UIcon
-                    v-if="menuItem.icon"
-                    :name="menuItem.icon"
-                    class="w-5 h-5"
-                  />
-                  <span class="font-storefront">{{ menuItem.label }}</span>
-                </div>
-              </template>
-            </UDropdownMenu>
-          </template>
-        </nav>
+                  {{ item.title }}
+                </a>
+              </NuxtLink>
+            </template>
+          </nav>
+        </div>
 
         <!-- Actions -->
-        <div class="flex items-center gap-1 lg:gap-2 text-action dark:text-action-light">
+        <div class="flex items-center gap-1 lg:gap-2 text-action dark:text-action-light md:max-lg:min-w-0 md:max-lg:[&>:not(:first-child)]:shrink-0">
           <!-- Search -->
-          <HeaderSearch />
+          <HeaderSearch class="md:max-lg:min-w-10 md:max-lg:[&>button]:max-w-full" />
 
           <!-- Cart -->
           <UTooltip text="سبد خرید" arrow :ui="actionTooltipUi">
@@ -293,159 +274,182 @@
     ></Teleport>
 
     <!-- Mobile Menu -->
-    <Transition
-      enter-active-class="transition-all duration-300 ease-out"
-      enter-from-class="opacity-0 -translate-y-full"
-      enter-to-class="opacity-100 translate-y-0"
-      leave-active-class="transition-all duration-300 ease-in"
-      leave-from-class="opacity-100 translate-y-0"
-      leave-to-class="opacity-0 -translate-y-full"
-    >
-      <div
-        v-if="mobileMenuOpen"
-        class="fixed inset-0 z-50 md:hidden w-full"
-        @click="closeMobileMenu"
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition-all duration-300 ease-out"
+        enter-from-class="opacity-0 -translate-y-full"
+        enter-to-class="opacity-100 translate-y-0"
+        leave-active-class="transition-all duration-300 ease-in"
+        leave-from-class="opacity-100 translate-y-0"
+        leave-to-class="opacity-0 -translate-y-full"
       >
-        <!-- Backdrop -->
         <div
-          class="absolute inset-0 bg-black/50 h-[200vh] w-full"
-          @click.stop="closeMobileMenu"
-        />
-
-        <!-- Menu Panel -->
-        <div
-          class="absolute top-0 right-0 w-full h-full bg-white dark:bg-gray-900 shadow-2xl"
-          @click.stop
+          v-if="mobileMenuOpen"
+          dir="rtl"
+          class="fixed inset-0 z-[80] h-[100dvh] w-full font-storefront md:hidden"
+          @keydown.esc="closeMobileMenu"
+          @click="closeMobileMenu"
         >
-          <!-- Menu Header -->
+          <!-- Backdrop -->
           <div
-            class="flex bg-white dark:bg-gray-900 items-center justify-between p-6 border-b border-gray-200 dark:border-gray-800"
-          >
-            <NuxtLink to="/" aria-label="صفحه اصلی" class="inline-flex rounded-lg" @click="closeMobileMenu">
-              <BrandLogo :size="32" text-class="text-lg" />
-            </NuxtLink>
-            <button
-              class="p-2 rounded-lg text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
-              @click="closeMobileMenu"
-            >
-              <UIcon name="i-heroicons-x-mark" class="w-6 h-6" />
-            </button>
-          </div>
+            class="absolute inset-0 bg-black/50"
+            @click.stop="closeMobileMenu"
+          />
 
-          <!-- Menu Items -->
-          <nav class="p-4 bg-white dark:bg-gray-900">
-            <template v-for="item in navItems" :key="item.route || item.title">
-              <!-- Regular Menu Item -->
-              <NuxtLink
-                v-if="!item.menu"
-                :to="item.route"
-                class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-900 dark:text-gray-100 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all"
+          <!-- Menu Panel -->
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="منوی اصلی"
+            class="absolute top-0 right-0 flex h-full w-full flex-col bg-white shadow-2xl dark:bg-gray-900"
+            @click.stop
+          >
+            <!-- Menu Header -->
+            <div
+              class="flex shrink-0 bg-white dark:bg-gray-900 items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-800"
+            >
+              <NuxtLink to="/" aria-label="صفحه اصلی" class="inline-flex rounded-lg" @click="closeMobileMenu">
+                <BrandLogo :size="32" text-class="text-lg" />
+              </NuxtLink>
+              <button
+                ref="mobileMenuClose"
+                type="button"
+                aria-label="بستن منو"
+                class="p-2 rounded-lg text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
                 @click="closeMobileMenu"
               >
-                <UIcon :name="item.icon" class="w-5 h-5" />
-                <span class="font-semibold">{{ item.title }}</span>
-              </NuxtLink>
+                <UIcon name="i-heroicons-x-mark" class="w-6 h-6" />
+              </button>
+            </div>
 
-              <!-- Menu Item with Submenu -->
-              <div v-else class="mb-2">
-                <button
-                  class="flex items-center justify-between w-full px-4 py-3 rounded-xl text-gray-900 dark:text-gray-100 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all"
-                  @click="toggleMobileDropdown(item.title)"
-                >
-                  <div class="flex items-center gap-3">
+            <!-- Menu Items -->
+            <nav aria-label="منوی موبایل" class="mobile-menu-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white p-4 dark:bg-gray-900">
+              <div dir="rtl">
+                <template v-for="item in navItems" :key="item.key">
+                  <!-- Regular Menu Item -->
+                  <NuxtLink
+                    v-if="!item.categorySource"
+                    :to="item.route"
+                    class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-900 dark:text-gray-100 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all"
+                    @click="closeMobileMenu"
+                  >
                     <UIcon :name="item.icon" class="w-5 h-5" />
                     <span class="font-semibold">{{ item.title }}</span>
+                  </NuxtLink>
+
+                  <!-- Menu Item with Submenu -->
+                  <div v-else class="mb-2">
+                    <button
+                      class="flex items-center justify-between w-full px-4 py-3 rounded-xl text-gray-900 dark:text-gray-100 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all"
+                      :class="item.categorySource && activeMobileDropdown === item.key ? 'bg-teal-100 text-teal-900 dark:bg-teal-900' : ''"
+                      :aria-expanded="activeMobileDropdown === item.key"
+                      @click="toggleMobileDropdown(item.key)"
+                    >
+                      <div class="flex items-center gap-3">
+                        <UIcon :name="item.icon" class="w-5 h-5" />
+                        <span class="font-semibold">{{ item.title }}</span>
+                      </div>
+                      <UIcon
+                        name="i-heroicons-chevron-down"
+                        class="w-4 h-4 transition-transform"
+                        :class="{
+                          'rotate-180': activeMobileDropdown === item.key,
+                        }"
+                      />
+                    </button>
+
+                    <!-- Submenu Items -->
+                    <Transition
+                      enter-active-class="transition-all duration-200"
+                      enter-from-class="opacity-0 max-h-0"
+                      enter-to-class="opacity-100 max-h-96"
+                      leave-active-class="transition-all duration-200"
+                      leave-from-class="opacity-100 max-h-96"
+                      leave-to-class="opacity-0 max-h-0"
+                    >
+                      <div
+                        v-if="activeMobileDropdown === item.key"
+                        :class="item.categorySource ? 'mt-2 overflow-hidden' : 'mr-4 mt-1 overflow-hidden'"
+                      >
+                        <template v-if="item.categorySource">
+                          <NuxtLink :to="item.route" class="mb-2 flex items-center gap-2 rounded-xl border border-teal-100 bg-teal-50 px-3 py-3 text-sm font-bold text-teal-800 hover:bg-teal-100 dark:border-teal-900 dark:bg-teal-950 dark:text-teal-300" @click="closeMobileMenu">
+                            <UIcon name="i-heroicons-squares-2x2" class="size-4" />
+                            {{ item.allLabel }}
+                          </NuxtLink>
+                          <MobileCategoryMenu :categories="item.categories" :base-path="item.route" @navigate="closeMobileMenu" />
+                        </template>
+                      </div>
+                    </Transition>
                   </div>
-                  <UIcon
-                    name="i-heroicons-chevron-down"
-                    class="w-4 h-4 transition-transform"
-                    :class="{
-                      'rotate-180': activeMobileDropdown === item.title,
-                    }"
-                  />
+                </template>
+
+                <!-- Divider -->
+                <div class="my-4 border-t border-gray-200 dark:border-gray-700" />
+
+                <!-- User Profile - Mobile only -->
+                <button
+                  class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-900 dark:text-gray-100 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all w-full text-right"
+                  @click="goToPanel"
+                >
+                  <UIcon name="i-heroicons-user" class="w-5 h-5" />
+                  <span class="font-semibold">پروفایل کاربری</span>
                 </button>
 
-                <!-- Submenu Items -->
-                <Transition
-                  enter-active-class="transition-all duration-200"
-                  enter-from-class="opacity-0 max-h-0"
-                  enter-to-class="opacity-100 max-h-96"
-                  leave-active-class="transition-all duration-200"
-                  leave-from-class="opacity-100 max-h-96"
-                  leave-to-class="opacity-0 max-h-0"
+                <!-- Dark Mode Toggle - Mobile only -->
+                <button
+                  class="flex items-center w-full gap-3 px-4 py-3 rounded-xl text-gray-900 dark:text-gray-100 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all"
+                  @click="toggleDarkMode"
                 >
-                  <div
-                    v-if="activeMobileDropdown === item.title"
-                    class="mr-4 mt-1 overflow-hidden"
-                  >
-                    <NuxtLink
-                      v-for="subItem in item.menu"
-                      :key="subItem.to"
-                      :to="subItem.to"
-                      class="flex items-center gap-3 px-4 py-2 rounded-lg text-sm text-gray-700 dark:text-gray-300 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all"
-                      @click="closeMobileMenu"
-                    >
-                      <UIcon
-                        v-if="subItem.icon"
-                        :name="subItem.icon"
-                        class="w-4 h-4"
-                      />
-                      {{ subItem.label }}
-                    </NuxtLink>
-                  </div>
-                </Transition>
+                  <UIcon
+                    :name="
+                      colorMode === 'dark' ? 'i-heroicons-sun' : 'i-heroicons-moon'
+                    "
+                    class="w-5 h-5"
+                  />
+                  <span class="font-semibold">
+                    {{ colorMode === 'dark' ? 'حالت روز' : 'حالت شب' }}
+                  </span>
+                </button>
+
+                <div class="px-4 py-3 w-full">
+                  <UButton to="/supports" class="p-4 text-sm" icon="mdi-headset">
+                    تماس با پشتیبانی
+                  </UButton>
+                </div>
               </div>
-            </template>
-
-            <!-- Divider -->
-            <div class="my-4 border-t border-gray-200 dark:border-gray-700" />
-
-            <!-- User Profile - Mobile only -->
-            <button
-              class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-900 dark:text-gray-100 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all w-full text-right"
-              @click="goToPanel"
-            >
-              <UIcon name="i-heroicons-user" class="w-5 h-5" />
-              <span class="font-semibold">پروفایل کاربری</span>
-            </button>
-
-            <!-- Dark Mode Toggle - Mobile only -->
-            <button
-              class="flex items-center w-full gap-3 px-4 py-3 rounded-xl text-gray-900 dark:text-gray-100 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all"
-              @click="toggleDarkMode"
-            >
-              <UIcon
-                :name="
-                  colorMode === 'dark' ? 'i-heroicons-sun' : 'i-heroicons-moon'
-                "
-                class="w-5 h-5"
-              />
-              <span class="font-semibold">
-                {{ colorMode === 'dark' ? 'حالت روز' : 'حالت شب' }}
-              </span>
-            </button>
-
-            <div class="px-4 py-3 w-full">
-              <UButton to="/supports" class="p-4 text-sm" icon="mdi-headset">
-                تماس با پشتیبانی
-              </UButton>
-            </div>
-          </nav>
+            </nav>
+          </div>
         </div>
-      </div>
-    </Transition>
+      </Transition>
+    </Teleport>
   </header>
 </template>
 
 <script>
 import { useCartStore } from '~/stores/cart'
+import { readHeaderMenu, menuItemTarget, menuItemScope, visibleCategoryTree } from '@/utils/headerMenu'
 
 export default {
   name: 'AppHeader',
   setup() {
     const cartStore = useCartStore()
-    const { wishlistEnabled } = useStoreProfile()
+    const { wishlistEnabled, profile } = useStoreProfile()
+    const { tree: categoryTree } = useStoreCategories()
     const app = useNuxtApp()
+    const scopedTrees = ref({})
+    const headerItems = computed(() => readHeaderMenu(profile.value?.headerMenu))
+    const requestedScopes = computed(() => [...new Set(headerItems.value.filter((item) => item.enabled && menuItemTarget(item)).map(menuItemScope).filter((scope) => scope && scope !== 'PRODUCT'))].sort())
+    onMounted(() => watch(() => JSON.stringify(requestedScopes.value), async (_, __, onCleanup) => {
+      let stale = false
+      onCleanup(() => { stale = true })
+      const entries = await Promise.all(requestedScopes.value.map(async (scope) => {
+        try {
+          const response = await app.$api.storefront.getCategoryTree({ params: { scope } })
+          return [scope, response.data.data ?? []]
+        } catch { return [scope, []] }
+      }))
+      if (!stale) scopedTrees.value = Object.fromEntries(entries)
+    }, { immediate: true }))
     const { formatCount } = useFormat()
     const guest = useGuestWishlist()
     const accountIds = ref([])
@@ -475,7 +479,7 @@ export default {
       content: 'z-[70] h-auto rounded-lg bg-teal-950 px-3 py-1.5 text-xs font-medium text-white shadow-lg ring-0',
       arrow: 'fill-teal-950',
     }
-    return { cartStore, wishlistEnabled, wishlistCount, formatCount, actionTooltipUi }
+    return { cartStore, wishlistEnabled, wishlistCount, formatCount, actionTooltipUi, categoryTree, scopedTrees, headerItems }
   },
   data() {
     return {
@@ -483,67 +487,29 @@ export default {
       cartDropdownOpen: false,
       activeMobileDropdown: null,
       cartDropdownStyle: {},
-      navItems: [
-        {
-          title: 'محصولات',
-          route: '/medications',
-          icon: 'i-heroicons-beaker',
-          menu: [
-            {
-              label: 'داروها',
-              to: '/medications',
-              icon: 'i-heroicons-shopping-bag',
-            },
-            {
-              label: 'محصولات سلامت',
-              to: '/products',
-              icon: 'i-heroicons-document-text',
-            },
-            {
-              label: 'مکمل‌ها و ویتامین‌ها',
-              to: '/medications/supplements',
-              icon: 'i-heroicons-cube',
-            },
-          ],
-        },
-        {
-          title: 'سلامت و تندرستی',
-          route: '/wellness',
-          icon: 'i-heroicons-sparkles',
-          menu: [
-            {
-              label: 'مقالات سلامت',
-              to: '/wellness/articles',
-              icon: 'i-heroicons-newspaper',
-            },
-            {
-              label: 'راهنمای تغذیه',
-              to: '/wellness/nutrition',
-              icon: 'i-heroicons-cake',
-            },
-            {
-              label: 'ورزش و تناسب اندام',
-              to: '/wellness/fitness',
-              icon: 'i-heroicons-bolt',
-            },
-          ],
-        },
-        {
-          title: 'محصولات سلامت',
-          route: '/products',
-          icon: 'i-heroicons-heart',
-        },
-
-        {
-          title: 'درباره ما',
-          route: '/about',
-          icon: 'i-heroicons-information-circle',
-        },
-      ],
     }
   },
 
   computed: {
+    navItems() {
+      const productTree = visibleCategoryTree(this.categoryTree)
+      return this.headerItems.flatMap((item, index) => {
+        const route = menuItemTarget(item)
+        if (!item.enabled || !item.title.trim() || !route) return []
+        const scope = menuItemScope(item)
+        const categorySource = Boolean(scope)
+        return [{
+          key: `${index}-${item.source}`,
+          title: item.title.trim(),
+          route,
+          categorySource,
+          categories: scope === 'PRODUCT' ? productTree : scope ? visibleCategoryTree(this.scopedTrees[scope] ?? []) : [],
+          allLabel: scope === 'BLOG' ? 'همه مقالات' : scope === 'PRODUCT' ? 'همه محصولات' : 'همه دسته‌بندی‌ها',
+          icon: scope === 'BLOG' ? 'i-heroicons-newspaper' : scope ? 'i-heroicons-squares-2x2' : 'i-heroicons-link',
+        }]
+      })
+    },
+
     colorMode() {
       return useColorMode().value
     },
@@ -615,6 +581,7 @@ export default {
       this.mobileMenuOpen = !this.mobileMenuOpen
       if (this.mobileMenuOpen) {
         document.body.style.overflow = 'hidden'
+        this.$nextTick(() => this.$refs.mobileMenuClose?.focus())
       } else {
         document.body.style.overflow = ''
       }
@@ -701,6 +668,7 @@ export default {
     },
 
     handleResize() {
+      if (this.mobileMenuOpen && window.matchMedia('(min-width: 768px)').matches) this.closeMobileMenu()
       if (this.cartStore.isOpen) {
         this.updateCartDropdownPosition()
       }
@@ -710,6 +678,21 @@ export default {
 </script>
 
 <style scoped>
+.mobile-menu-scroll {
+  direction: ltr;
+  scrollbar-width: thin;
+  scrollbar-color: #75c4bf transparent;
+}
+
+.mobile-menu-scroll::-webkit-scrollbar {
+  width: 7px;
+}
+
+.mobile-menu-scroll::-webkit-scrollbar-thumb {
+  background: #75c4bf;
+  border-radius: 999px;
+}
+
 :deep(button[role='menuitem']) {
   outline: none !important;
   box-shadow: none !important;

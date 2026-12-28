@@ -2,12 +2,14 @@
   <div class="relative">
     <Transition name="sk">
       <div v-if="loading" key="sk" :class="gridClass">
-        <USkeleton v-for="i in skeletonCount" :key="i" class="h-96 w-full rounded-xl" />
+        <USkeleton v-for="i in skeletonCount" :key="i" class="w-full rounded-xl" :class="cardStyle === 'horizontal' ? 'h-40' : cardStyle === 'vertical' ? 'h-80' : 'h-96'" />
       </div>
 
       <div v-else key="content">
         <div v-if="products.length > 0" :class="gridClass">
-          <ProductCard
+          <component
+            :is="cardStyle === 'classic' ? ProductCard : StorefrontListingCard"
+            v-bind="cardStyle === 'classic' ? {} : { horizontal: cardStyle === 'horizontal' }"
             v-for="product in products"
             :key="product.id"
             :product="product"
@@ -33,8 +35,12 @@
 </template>
 
 <script setup>
+import ProductCard from './ProductCard.vue'
+import StorefrontListingCard from './StorefrontListingCard.vue'
+
 defineProps({
   products: { type: Array, default: () => [] },
+  cardStyle: { type: String, default: 'classic' },
   loading: { type: Boolean, default: false },
   skeletonCount: { type: Number, default: 8 },
   emptyIcon: { type: String, default: 'i-heroicons-magnifying-glass' },

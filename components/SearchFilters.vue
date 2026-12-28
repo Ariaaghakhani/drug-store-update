@@ -1,8 +1,8 @@
 <template>
-  <UCard :ui="{ body: 'p-0' }">
+  <UCard class="rounded-2xl overflow-hidden" :ui="{ body: 'p-0' }">
     <div class="flex items-center gap-2 px-4 sm:px-6 py-4 border-b border-gray-100 dark:border-gray-800">
       <UIcon name="i-heroicons-adjustments-horizontal" class="w-4 h-4 text-brand-500" />
-      <span class="text-sm font-medium text-gray-900 dark:text-white">فیلترها</span>
+      <span class="text-sm font-bold text-gray-900 dark:text-white">فیلترها</span>
       <UButton
         v-if="activeCount > 0"
         color="neutral"
@@ -16,7 +16,7 @@
     </div>
 
     <!-- Loading brands/facets for the first time -->
-    <div v-if="loading" class="divide-y divide-gray-100 dark:divide-gray-800">
+    <div v-if="loading" class="divide-y divide-gray-100 dark:divide-gray-800 ">
       <div v-for="i in 3" :key="i" class="px-4 sm:px-6 py-4 space-y-3">
         <USkeleton class="h-5 w-24" />
         <USkeleton class="h-5 w-full" />
@@ -24,9 +24,10 @@
       </div>
     </div>
 
-    <div v-else class="divide-y divide-gray-100 dark:divide-gray-800">
+    <div v-else class="divide-y divide-gray-100 dark:divide-gray-800 ">
       <!-- Availability / discount -->
       <div class="px-4 sm:px-6 py-4 space-y-3">
+        <h3 class="text-sm font-bold">موجودی و پیشنهادها</h3>
         <UCheckbox
           label="فقط کالاهای موجود"
           :model-value="state.inStock"
@@ -37,13 +38,19 @@
           :model-value="state.onSale"
           @update:model-value="update({ onSale: $event === true })"
         />
+        <UCheckbox
+          label="فقط پیشنهادهای زمان‌دار"
+          :model-value="state.timedOffer"
+          @update:model-value="update({ timedOffer: $event === true })"
+        />
       </div>
 
       <!-- Categories (only when BACK lets guests read them) -->
       <div v-if="categoryItems.length > 0" class="px-4 sm:px-6 py-4 space-y-3">
         <h3 class="text-sm font-bold text-gray-900 dark:text-white">دسته‌بندی</h3>
-        <div class="space-y-2 max-h-56 overflow-y-auto">
-          <div v-for="item in categoryItems" :key="item.id" class="flex items-center justify-between gap-2">
+        <UInput v-model="categorySearch" placeholder="جستجوی دسته‌بندی" icon="i-heroicons-magnifying-glass" class="w-full" />
+        <div class="space-y-1 max-h-56 overflow-y-auto pe-1">
+          <div v-for="item in filteredCategories" :key="item.id" class="flex items-center justify-between gap-2 rounded-lg py-1 hover:bg-gray-50 dark:hover:bg-gray-800/60">
             <UCheckbox
               :label="item.name"
               :class="item.depth > 0 ? 'ms-5' : ''"
@@ -60,11 +67,12 @@
       <!-- Brands -->
       <div v-if="brands.length > 0" class="px-4 sm:px-6 py-4 space-y-3">
         <h3 class="text-sm font-bold text-gray-900 dark:text-white">برند</h3>
-        <div class="space-y-2 max-h-56 overflow-y-auto">
+        <UInput v-model="brandSearch" placeholder="جستجوی برند" icon="i-heroicons-magnifying-glass" class="w-full" />
+        <div class="space-y-1 max-h-56 overflow-y-auto pe-1">
           <div
-            v-for="brand in brands"
+            v-for="brand in filteredBrands"
             :key="brand.id"
-            class="flex items-center justify-between gap-2"
+            class="flex items-center justify-between gap-2 rounded-lg py-1 hover:bg-gray-50 dark:hover:bg-gray-800/60"
           >
             <UCheckbox
               :label="brand.name"
@@ -72,7 +80,7 @@
               @update:model-value="toggleBrand(brand.id, $event === true)"
             />
             <span class="text-xs text-gray-500 dark:text-gray-400">
-              {{ Number(brand.goodsCount).toLocaleString('fa-IR') }}
+              {{ Number(brand.goodsCount ?? 0).toLocaleString('fa-IR') }}
             </span>
           </div>
         </div>
@@ -85,11 +93,11 @@
         </h3>
 
         <!-- SELECT / MULTI_SELECT -->
-        <div v-if="facet.options.length > 0" class="space-y-2 max-h-56 overflow-y-auto">
+        <div v-if="facet.options.length > 0" class="space-y-1 max-h-56 overflow-y-auto pe-1">
           <div
             v-for="option in facet.options"
             :key="option.optionId"
-            class="flex items-center justify-between gap-2"
+            class="flex items-center justify-between gap-2 rounded-lg py-1 hover:bg-gray-50 dark:hover:bg-gray-800/60"
           >
             <UCheckbox
               :label="option.value"
@@ -103,7 +111,7 @@
         </div>
 
         <!-- BOOLEAN -->
-        <div v-else-if="facet.type === 'BOOLEAN'" class="flex items-center justify-between gap-2">
+        <div v-else-if="facet.type === 'BOOLEAN'" class="flex items-center justify-between gap-2 rounded-lg py-1 hover:bg-gray-50 dark:hover:bg-gray-800/60">
           <UCheckbox
             label="دارد"
             :model-value="attrOf(facet).bool"
@@ -142,7 +150,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 
 const props = defineProps({
   // the full search state (utils/searchQuery.js::parseSearchQuery)
@@ -163,16 +171,29 @@ const update = (patch) => emit('change', { ...props.state, ...patch, page: 1 })
 
 const activeCount = computed(() => activeFilterCount(props.state))
 
-const clearAll = () => update({ categoryId: null, inStock: false, onSale: false, brandIds: [], attrs: {} })
+const clearAll = () => update({ categoryId: null, inStock: false, onSale: false, timedOffer: false, brandIds: [], attrs: {} })
 
 // top-level categories with their direct children underneath, flattened for a single-choice checkbox list
 const { tree: categoryTree } = useStoreCategories()
 const categoryItems = computed(() => {
   if (categoryTree.value.length === 0) return props.categories.map((c) => ({ id: c.id, name: c.name, depth: 0, count: c.count }))
-  return categoryTree.value.flatMap((root) => [
-    { id: root.id, name: root.name, depth: 0 },
-    ...(root.children ?? []).map((child) => ({ id: child.id, name: child.name, depth: 1 })),
+  const counts = new Map(props.categories.map((category) => [category.id, category.count]))
+  const flatten = (nodes, depth = 0) => nodes.flatMap((node) => [
+    { id: node.id, name: node.name, depth, count: counts.get(node.id) },
+    ...flatten(node.children ?? [], depth + 1),
   ])
+  return flatten(categoryTree.value)
+})
+
+const categorySearch = ref('')
+const filteredCategories = computed(() => {
+  const keyword = categorySearch.value.trim().toLocaleLowerCase('fa-IR')
+  return categoryItems.value.filter(item => props.state.categoryId === item.id || item.name.toLocaleLowerCase('fa-IR').includes(keyword))
+})
+const brandSearch = ref('')
+const filteredBrands = computed(() => {
+  const keyword = brandSearch.value.trim().toLocaleLowerCase('fa-IR')
+  return props.brands.filter((brand) => props.state.brandIds.includes(brand.id) || brand.name.toLocaleLowerCase('fa-IR').includes(keyword))
 })
 
 const toggleBrand = (id, on) => {
@@ -185,8 +206,8 @@ const toggleBrand = (id, on) => {
 const visibleFacets = computed(() =>
   props.facets.filter((facet) => {
     if (facet.options?.length > 0) return true
-    if (facet.type === 'BOOLEAN') return Number(facet.trueCount) > 0
-    if (facet.type === 'NUMBER') return facet.min != null && facet.max != null && facet.min !== facet.max
+    if (facet.type === 'BOOLEAN') return Number(facet.trueCount) > 0 || attrOf(facet).bool
+    if (facet.type === 'NUMBER') return (facet.min != null && facet.max != null && facet.min !== facet.max) || attrOf(facet).min !== '' || attrOf(facet).max !== ''
     return false
   })
 )

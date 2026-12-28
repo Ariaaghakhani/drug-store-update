@@ -60,7 +60,7 @@
             </div>
             <div class="flex-1 min-w-0">
               <p class="text-[11px] text-gray-400 dark:text-gray-500">تاریخ تولد</p>
-              <p class="text-sm font-medium text-gray-900 dark:text-white mt-0.5">{{ form.birthDate || 'تعیین نشده' }}</p>
+              <p class="text-sm font-medium text-gray-900 dark:text-white mt-0.5">{{ formatJalali(form.birthDate) || 'تعیین نشده' }}</p>
             </div>
           </div>
 
@@ -80,6 +80,7 @@
 </template>
 
 <script setup>
+import { formatJalali } from '@/lib/jalaliDatePicker'
 const props = defineProps({
   loading: Boolean,
   form: Object,

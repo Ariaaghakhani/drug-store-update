@@ -91,4 +91,5 @@ export const SORT_OPTIONS = [
   { label: 'محبوب‌ترین', value: 'POPULAR' },
   { label: 'پربازدیدترین', value: 'MOST_VIEWED' },
   { label: 'زودتر تمام‌شدن تخفیف', value: 'ENDING_SOON' },
+  { label: 'نزدیک‌ترین تاریخ انقضا', value: 'SOONEST_EXPIRY' },
 ]

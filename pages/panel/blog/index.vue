@@ -3,6 +3,7 @@
   <div class="space-y-5">
     <PanelPageHeader icon="i-heroicons-newspaper" title="مدیریت" accent="وبلاگ" subtitle="پست‌ها، برچسب‌ها و نظرهای بلاگ">
       <template #actions>
+        <UButton v-if="hasAccessToRoute('/panel/categories')" to="/panel/categories?scope=BLOG" color="neutral" variant="outline" size="lg" icon="i-heroicons-squares-2x2">دسته‌بندی مقالات</UButton>
         <UButton
           color="neutral"
           variant="soft"
@@ -208,6 +209,7 @@ import { selectItems } from '~/utils/enumMeta.js'
 import { formatJalali } from '~/utils/jalali.js'
 
 const app = useNuxtApp()
+const { hasAccessToRoute } = useUserPanelTabs()
 const toast = useAppToast()
 const route = useRoute()
 const router = useRouter()

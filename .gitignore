@@ -25,3 +25,6 @@ logs
 
 # Git Bash crash dumps
 *.stackdump
+
+# Local browser inspection artifacts
+.playwright-mcp/

@@ -3,23 +3,25 @@
 export const useStoreProfile = () => {
   const profile = useState('store-profile', () => null)
   const loading = useState('store-profile-loading', () => false)
+  const requestVersion = useState('store-profile-request-version', () => 0)
+  const nuxtApp = useNuxtApp()
 
-  const fetchProfile = async () => {
+  // Only the latest request may write, so a slow older response can't replace a newer one.
+  const load = async (force = false) => {
+    if (!force && (profile.value || loading.value)) return
+    const version = ++requestVersion.value
     loading.value = true
-    const { $api } = useNuxtApp()
-    profile.value = await $api.storefront.getStoreProfile().then(
+    const next = await nuxtApp.$api.storefront.getStoreProfile().then(
       (response) => response.data.data ?? null,
       () => profile.value
     )
+    if (version !== requestVersion.value) return
+    profile.value = next
     loading.value = false
   }
 
-  const load = async () => {
-    if (profile.value || loading.value) return
-    await fetchProfile()
-  }
-
-  const refresh = () => fetchProfile()
+  // Fetches again after a store setting changes; the previous value stays while loading and if the call fails.
+  const refresh = () => load(true)
 
   if (import.meta.client) load()
 

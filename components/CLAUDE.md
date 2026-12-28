@@ -72,3 +72,8 @@ Last synced: 2026-11-11 (CheckoutModal discount, gateways, wallet and terms, B2a
 - `InfoPage.vue` (2026-12-27) — shared shell for public info pages (`title`, `icon` props, home link, brand header). `InfoText.vue` (2026-12-27) renders plain text as paragraphs split on blank lines; pass HTML through `htmlToText` first. `InfoDocument` uses both when given `pageTitle`.
 - `WishlistList.vue` (2026-12-27) — wishlist list used by `/wishlist` and `/panel/wishlist`. Guests read `useGuestWishlist()` (localStorage); signed-in users page `GET api/wishlist` (paging via `@update:page`), merging guest items first.
 - `HomeSections.vue` (2026-12-27) — renders categories, brands and the product sections in the order and visibility of `store-profile.homeLayout` (`utils/homeLayout.js`).
+- JalaliDatePicker.vue sizes its open calendar to the available viewport space and scrolls the calendar internally when the profile modal is near the bottom of the screen.
+- Customer prescription upload timestamps and admin expiring-goods dates are formatted as Jalali for display; their API values stay unchanged.
+- JalaliDatePicker.vue supports optional clearable dates and keeps its model as Gregorian ISO; the product expiry-date forms now use it.
+- JalaliDatePicker.vue supports date and time selection and mounts its popup in the nearest dialog content when used in a modal.
+- Date-time fields use explicit 00–23 hour and 00–59 minute selectors. The AM/PM label is derived automatically from the selected 24-hour value.

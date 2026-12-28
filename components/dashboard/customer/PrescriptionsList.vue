@@ -82,7 +82,7 @@
                   {{ rx.description || rx.id }}
                 </p>
                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                  {{ rx.uploadedAt }}
+                  {{ formatJalali(rx.uploadedAt, { withTime: true }) || '—' }}
                 </p>
               </div>
             </div>
@@ -94,6 +94,7 @@
 </template>
 
 <script setup>
+import { formatJalali } from '@/utils/jalali.js'
 defineProps({
   prescriptions: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },

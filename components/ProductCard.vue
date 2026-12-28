@@ -95,6 +95,18 @@
             </template>
           </div>
 
+          <!-- Original price + saved amount -->
+          <div class="flex items-center gap-2 h-6 whitespace-nowrap">
+            <template v-if="savings > 0">
+              <del class="text-sm text-gray-500 dark:text-gray-400">
+                {{ formatCount(product.originalPrice) }} تومان
+              </del>
+              <span class="text-xs font-medium text-error truncate">
+                {{ savings.toLocaleString('fa-IR') }} تومان صرفه‌جویی
+              </span>
+            </template>
+          </div>
+
           <!-- Price -->
           <div class="flex items-center h-7 whitespace-nowrap">
             <span class="text-xl font-black text-gray-900 dark:text-white">
@@ -102,18 +114,6 @@
               {{ Number(product.price || 0).toLocaleString('fa-IR') }}
               <span class="text-sm font-medium">تومان</span>
             </span>
-          </div>
-
-          <!-- Original price + saved amount -->
-          <div class="flex items-center gap-2 h-6 whitespace-nowrap">
-            <template v-if="product.originalPrice">
-              <span class="text-sm text-gray-500 dark:text-gray-400 line-through">
-                {{ Number(product.originalPrice).toLocaleString('fa-IR') }}
-              </span>
-              <span v-if="savings > 0" class="text-xs font-medium text-error truncate">
-                {{ savings.toLocaleString('fa-IR') }} تومان صرفه‌جویی
-              </span>
-            </template>
           </div>
 
           <!-- Notice (out of stock / minimum order / expiry) -->
