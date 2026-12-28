@@ -1,5 +1,5 @@
 <template>
-  <div dir="rtl" class="font-storefront">
+  <div dir="rtl" class="font-dana">
     <Header />
     <div
       v-if="!orderingEnabled"
@@ -12,6 +12,10 @@
       <NuxtPage />
     </main>
     <Footer />
+    <!-- Teleports to body, so it is client-only: server-rendering it broke hydration (doubled label, no icon) -->
+    <ClientOnly>
+      <ChatbotWidget />
+    </ClientOnly>
   </div>
 </template>
 

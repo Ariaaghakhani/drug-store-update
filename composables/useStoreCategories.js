@@ -6,16 +6,20 @@
 export const useStoreCategories = () => {
   const tree = useState('store-categories', () => [])
   const status = useState('store-categories-status', () => 'idle')
+  const requestVersion = useState('store-categories-request-version', () => 0)
+  const { $api } = useNuxtApp()
 
   const load = async (force = false) => {
-    if (status.value === 'loading' || (!force && ['ready', 'unavailable'].includes(status.value))) return
+    if (!force && ['loading', 'ready', 'unavailable'].includes(status.value)) return
+    const version = ++requestVersion.value
     status.value = 'loading'
     try {
-      const { $api } = useNuxtApp()
       const response = await $api.storefront.getCategoryTree()
+      if (version !== requestVersion.value) return
       tree.value = response.data.data ?? []
       status.value = tree.value.length > 0 ? 'ready' : 'unavailable'
     } catch (error) {
+      if (version !== requestVersion.value) return
       tree.value = []
       status.value = [401, 403].includes(error?.response?.status) ? 'unavailable' : 'failed'
     }

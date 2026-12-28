@@ -83,6 +83,7 @@ import PanelPageHeader from '@/components/panel/PanelPageHeader.vue'
 import PanelEmptyState from '@/components/panel/PanelEmptyState.vue'
 import SettingsTabs from '@/components/panel/settings/SettingsTabs.vue'
 import SettingField from '@/components/panel/settings/SettingField.vue'
+import { HEADER_MENU_KEY } from '@/utils/headerMenu'
 import { HOME_LAYOUT_KEY } from '@/utils/homeLayout'
 import { errorStatus } from '~/utils/apiError.js'
 import { PROFILE_SETTING_GROUPS, SETTING_GROUP_ORDER } from '~/utils/settingsMeta.js'
@@ -148,7 +149,7 @@ const load = async () => {
 // The saved row replaces the old one. Storefront-facing groups also reload the shared store profile.
 const onSaved = (updated) => {
   rows.value = rows.value.map((setting) => (setting.key === updated.key ? updated : setting))
-  if (updated.key === HOME_LAYOUT_KEY || PROFILE_SETTING_GROUPS.includes(updated.group)) refreshStoreProfile()
+  if (updated.key === HOME_LAYOUT_KEY || updated.key === HEADER_MENU_KEY || PROFILE_SETTING_GROUPS.includes(updated.group)) refreshStoreProfile()
 }
 
 onMounted(load)

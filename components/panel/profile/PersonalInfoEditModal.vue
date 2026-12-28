@@ -1,5 +1,5 @@
 <template>
-  <UModal v-model:open="isOpen" :ui="{ content: 'sm:max-w-md p-0 gap-0 overflow-hidden' }" :dismissible="false">
+  <UModal v-model:open="isOpen" :ui="{ content: 'sm:max-w-md p-0 gap-0 overflow-visible' }" :dismissible="false">
     <template #content>
       <div class="flex flex-col font-dana" dir="rtl">
         <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-100 dark:border-gray-800">
@@ -28,7 +28,7 @@
             <UInput v-model="localForm.nationalId" dir="ltr" placeholder="0000000000" maxlength="10" class="w-full" />
           </UFormField>
           <UFormField label="تاریخ تولد" name="birthDate">
-            <UInput v-model="localForm.birthDate" dir="ltr" placeholder="1370/01/01" class="w-full" />
+            <JalaliDatePicker v-model="localForm.birthDate" :max="todayIso()" placeholder="انتخاب تاریخ تولد" />
           </UFormField>
           <UFormField label="جنسیت" name="gender" class="*:font-dana">
             <USelect v-model="localForm.gender" :items="genderOptions" class="w-full *:font-dana" />
@@ -47,6 +47,8 @@
 </template>
 
 <script setup>
+import JalaliDatePicker from '@/components/JalaliDatePicker.vue'
+import { todayIso } from '@/lib/jalaliDatePicker'
 const props = defineProps({
   open: Boolean,
   form: Object,

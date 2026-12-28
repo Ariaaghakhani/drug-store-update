@@ -3,7 +3,7 @@
   <UModal
     :open="open"
     :dismissible="!loading"
-    :ui="{ content: widthClass }"
+    :ui="{ content: `${widthClass} overflow-visible` }"
     @update:open="emit('update:open', $event)"
   >
     <template #header>

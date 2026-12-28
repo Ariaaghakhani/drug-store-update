@@ -62,12 +62,12 @@ const captchaField = ref(null)
 const captchaError = ref('')
 
 function clearError(...keys) {
-  keys.forEach((key) => delete errors[key])
+  keys.forEach((key) => { errors[key] = undefined })
 }
 
 async function submit() {
   const result = validateContactForm(form)
-  Object.keys(errors).forEach((key) => delete errors[key])
+  clearError(...Object.keys(errors))
   Object.assign(errors, result.errors)
   if (!result.isValid) return
 

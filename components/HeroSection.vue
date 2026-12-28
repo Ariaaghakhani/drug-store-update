@@ -1,6 +1,6 @@
 <template>
   <section :aria-labelledby="titleId" class="relative pt-4 pb-2 focus-within:z-10 sm:pt-5">
-    <div class="relative isolate rounded-3xl bg-hero dark:bg-gray-900" dir="rtl">
+    <div class="relative isolate rounded-3xl bg-brand-50 dark:bg-gray-900" dir="rtl">
       <div v-if="activeSlide" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl" aria-hidden="true">
         <img
           :key="activeSlide.imageUrl"
@@ -9,13 +9,13 @@
           class="pointer-events-none absolute inset-x-0 bottom-0 -z-20 h-[clamp(8.5rem,47vw,12rem)] w-full object-contain object-bottom md:h-full md:object-left-bottom dark:md:start-auto dark:md:w-auto dark:md:max-w-full dark:md:[mask-image:linear-gradient(to_right,black_45%,transparent_100%)]"
           :fetchpriority="currentIndex === 0 ? 'high' : 'auto'"
         />
-        <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-hero from-40% via-hero/95 via-57% to-transparent md:bg-gradient-to-l md:from-15% md:via-44% dark:from-gray-900 dark:via-gray-900/95" aria-hidden="true" />
+        <div class="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-brand-50 from-40% via-brand-50/95 via-57% to-transparent md:bg-gradient-to-l md:from-15% md:via-44% dark:from-gray-900 dark:via-gray-900/95" aria-hidden="true" />
       </div>
 
       <div :inert="previewSlides ? true : undefined" class="flex flex-col justify-center gap-4 px-5 py-7 sm:px-8 md:gap-3 lg:px-10 lg:pt-7 lg:pb-3" :class="{ 'md:min-h-[clamp(15.5rem,21vw,20.5rem)] md:w-[54%]': activeSlide }">
-        <component :is="previewSlides ? 'h3' : 'h1'" :id="titleId" class="text-3xl leading-tight font-black text-ink dark:text-ink-inverse md:text-[clamp(1.75rem,3.2vw,2.875rem)] md:leading-tight">
+        <component :is="previewSlides ? 'h3' : 'h1'" :id="titleId" class="text-3xl leading-tight font-black text-gray-900 dark:text-white md:text-[clamp(1.75rem,3.2vw,2.875rem)] md:leading-tight">
           داروخانه کپسول،
-          تا درِ خانهٔ شما
+          <span class="block text-brand-500 dark:text-brand-400">تا درِ خانهٔ شما</span>
         </component>
         <p class="max-w-xl text-sm leading-7 text-gray-700 sm:text-base dark:text-gray-200">
           دارو و محصولات بهداشتی‌تان را در منزل تحویل بگیرید و از پشتیبانی ۲۴ ساعتهٔ داروسازان مجرب بهره‌مند شوید.

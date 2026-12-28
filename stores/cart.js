@@ -43,20 +43,15 @@ export const useCartStore = defineStore('cart', {
       }
     },
 
-    addItem(product) {
+    addItem(product, quantity = 1) {
       const existingItem = this.items.find((item) => item.id === product.id)
       let quantityAdded
 
       if (existingItem) {
-        // Item already exists, just add 1 more
-        existingItem.quantity += 1
-        quantityAdded = 1
+        existingItem.quantity += quantity
+        quantityAdded = quantity
       } else {
-        // New item: add with minimum order quantity
-        quantityAdded =
-          product.minOrderQuantity && product.minOrderQuantity > 1
-            ? Number(product.minOrderQuantity)
-            : 1
+        quantityAdded = Math.max(quantity, Number(product.minOrderQuantity) || 1)
 
         this.items.push({
           ...product,

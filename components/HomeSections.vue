@@ -1,29 +1,118 @@
 <template>
-  <div class="space-y-3">
-    <template v-for="section in visibleSections" :key="section.key">
-      <CategoriesCarousel v-if="section.key === 'CATEGORIES'" :category-ids="layout.categoryIds" />
-      <BrandsStrip v-else-if="section.key === 'BRANDS'" />
+  <div>
+    <template v-for="(section, sectionIndex) in visibleSections" :key="section.key">
+      <CategoriesCarousel v-if="section.key === 'CATEGORIES'" :category-ids="layout.categoryIds" :alternate="sectionIndex % 2 === 1" />
+      <BrandsStrip v-else-if="section.key === 'BRANDS'" :alternate="sectionIndex % 2 === 1" />
       <section
         v-else
-        class="rounded-2xl px-4 py-4 sm:px-6 sm:py-5"
-        :class="greenSections.has(section.key) ? greenBackground : neutralBackground"
+        class="py-12"
+        :class="sectionIndex % 2 === 1 ? 'bg-gray-50 dark:bg-gray-900/50 rounded-3xl px-4 sm:px-6 lg:px-12 my-4' : ''"
       >
-        <div class="flex items-center justify-between mb-4 gap-4">
-          <h2 class="text-2xl lg:text-3xl font-black text-ink dark:text-ink-inverse">
+        <div class="flex items-center justify-between mb-8 gap-4">
+          <h2 class="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white">
             {{ section.title }}
           </h2>
           <UButton
-            v-if="section.link"
             color="neutral"
             variant="soft"
             trailing-icon="i-heroicons-arrow-left"
-            :to="section.link"
+            class="shrink-0"
+            :to="section.link || '/medications'"
           >
             مشاهده همه
           </UButton>
         </div>
 
-        <ProductGrid :products="section.cards" @add-to-cart="addToCart" />
+        <div v-if="isCompact(section.key)" class="grid grid-flow-col auto-cols-[min(85vw,22rem)] grid-rows-[repeat(var(--section-rows),auto)] gap-3 overflow-x-auto sm:grid-flow-row sm:auto-cols-auto sm:grid-rows-none sm:grid-cols-2 sm:overflow-visible lg:grid-cols-3" :style="{ '--section-rows': renderedRows(section) }">
+          <article
+            v-for="(product, index) in section.cards.slice(0, productLimit(section, 3))"
+            :key="product.id"
+            :class="{ 'sm:max-lg:hidden': index >= productLimit(section, 2) }"
+            class="flex min-h-32 items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 sm:p-4 dark:border-gray-700 dark:bg-gray-800"
+          >
+            <NuxtLink
+              :to="productLink(product)"
+              class="flex min-w-0 flex-1 items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
+            >
+              <div class="grid size-18 shrink-0 place-items-center overflow-hidden rounded-xl sm:size-22 xl:size-26" :class="product.image ? 'bg-white' : 'bg-gray-100 dark:bg-gray-700'">
+                <img v-if="product.image" :src="product.image" alt="" loading="lazy" class="size-full object-contain" />
+                <UIcon v-else name="i-heroicons-cube" class="size-8 text-brand-700/60 dark:text-brand-300/70" aria-hidden="true" />
+              </div>
+              <div dir="rtl" class="min-w-0 flex-1 space-y-1 text-start">
+                <h3 class="line-clamp-2 break-words text-sm leading-6 font-bold text-gray-900 hover:text-brand-700 dark:text-white dark:hover:text-brand-300">
+                  {{ product.nameFa || 'نام محصول' }}
+                </h3>
+                <p v-if="!product.inStock" class="text-xs text-error">ناموجود</p>
+                <p v-else-if="product.expiryLabel" class="text-xs text-warning">
+                  {{ product.expiryLabel }}
+                </p>
+                <template v-if="hasPrice(product)">
+                  <del v-if="product.originalPrice > product.price" class="block text-xs text-gray-500 dark:text-gray-400">
+                    {{ formatPrice(product.originalPrice) }}
+                  </del>
+                  <p class="flex flex-wrap items-baseline gap-x-1 text-xs font-bold text-brand-900 dark:text-brand-200">
+                    <span v-if="product.hasVariants" class="font-medium">از</span>
+                    <span class="whitespace-nowrap">{{ formatCount(product.price) }} تومان</span>
+                  </p>
+                </template>
+                <p v-else class="text-xs text-gray-600 dark:text-gray-400">به‌زودی قیمت‌گذاری</p>
+              </div>
+            </NuxtLink>
+
+            <div class="grid w-13 shrink-0 place-items-center">
+              <button
+                v-if="product.inStock && hasPrice(product)"
+                type="button"
+                :aria-label="(product.hasVariants ? 'انتخاب گزینه‌ها برای ' : 'افزودن به سبد خرید: ') + (product.nameFa || 'محصول')"
+                class="flex min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-xl bg-brand-100 text-brand-600 transition-colors hover:bg-brand-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:bg-brand-900 dark:text-brand-200 dark:hover:bg-brand-800"
+                @click="addToCart(product)"
+              >
+                <UIcon name="i-heroicons-plus" class="size-5" aria-hidden="true" />
+                <span class="text-xs font-bold leading-none">{{ product.hasVariants ? 'انتخاب' : 'افزودن' }}</span>
+              </button>
+            </div>
+          </article>
+          <NuxtLink
+            :to="section.link || '/medications'"
+            class="flex min-h-32 items-center justify-center rounded-2xl border border-dashed border-brand-300 bg-brand-50 px-4 py-6 text-center font-bold text-brand-600 transition-colors hover:bg-brand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 dark:border-brand-400 dark:bg-brand-900/40 dark:text-brand-200 dark:hover:bg-brand-900"
+          >
+            {{ section.key === 'NEAR_EXPIRY' ? 'همهٔ زودمصرف‌ها' : 'همهٔ محصولات' }}
+          </NuxtLink>
+        </div>
+        <div v-else class="grid grid-flow-col auto-cols-[min(68vw,14rem)] grid-rows-[repeat(var(--section-rows),auto)] gap-3 overflow-x-auto sm:grid-flow-row sm:auto-cols-auto sm:grid-rows-none sm:grid-cols-2 sm:overflow-visible md:grid-cols-3 lg:grid-cols-4" :style="{ '--section-rows': renderedRows(section) }" dir="rtl">
+          <article
+            v-for="(product, index) in section.cards.slice(0, productLimit(section, 4))"
+            :key="product.id"
+            :class="[{
+              'sm:max-md:hidden': index >= productLimit(section, 2),
+              'md:max-lg:hidden': index >= productLimit(section, 3),
+            }, index === 0 && isLargeFirst(section.key) ? 'md:col-span-2 md:flex-row-reverse md:gap-4 md:bg-brand-50 dark:md:bg-brand-900/40' : '']"
+            class="flex h-72 min-w-0 snap-start flex-col rounded-2xl border border-gray-200 bg-white p-2.5 dark:border-gray-700 dark:bg-gray-800"
+          >
+            <NuxtLink :to="productLink(product)" class="block overflow-hidden rounded-xl md:shrink-0" :class="[product.image ? 'bg-white' : 'bg-gray-100 dark:bg-gray-700', index === 0 && isLargeFirst(section.key) ? 'md:w-1/2' : '']">
+              <img v-if="product.image" :src="product.image" :alt="product.nameFa" loading="lazy" class="h-36 w-full object-contain" :class="index === 0 && isLargeFirst(section.key) ? 'md:!h-48' : ''" />
+              <div v-else class="grid h-36 place-items-center" :class="index === 0 && isLargeFirst(section.key) ? 'md:!h-48' : ''"><UIcon name="i-heroicons-cube" class="size-10 text-brand-700/40 dark:text-brand-200/60" /></div>
+            </NuxtLink>
+            <div class="flex min-w-0 flex-1 flex-col justify-between gap-2 px-1 pb-3 pt-2 text-start">
+              <div>
+                <span v-if="index === 0 && section.key === 'SPECIAL' && isLargeFirst(section.key)" class="mb-3 inline-block rounded-full bg-brand-500 px-4 py-1 text-sm font-bold text-white">انتخاب ویژه</span>
+                <NuxtLink :to="productLink(product)" class="block"><h3 class="line-clamp-2 text-sm font-bold leading-5 text-gray-900 dark:text-white">{{ product.nameFa || 'نام محصول' }}</h3></NuxtLink>
+                <p v-if="product.expiryLabel" class="mt-1 text-xs text-warning">{{ product.expiryLabel }}</p>
+                <p v-if="!product.inStock" class="mt-1 text-xs text-error">ناموجود</p>
+                <p v-if="product.discountPercent" class="mt-1 text-xs font-bold text-error">{{ formatCount(product.discountPercent) }}٪ تخفیف</p>
+              </div>
+              <div class="flex items-end justify-between gap-2">
+                <div v-if="hasPrice(product)" class="text-start">
+                  <del v-if="product.originalPrice > product.price" class="block text-xs text-gray-500">{{ formatPrice(product.originalPrice) }}</del>
+                  <span class="font-black text-gray-900 dark:text-white"><span v-if="product.hasVariants" class="text-xs font-normal">از </span>{{ formatCount(product.price) }} <span class="text-xs font-normal">تومان</span></span>
+                </div>
+                <span v-else class="text-xs text-gray-500">به‌زودی قیمت‌گذاری</span>
+                <button v-if="product.inStock && hasPrice(product)" type="button" class="grid size-10 shrink-0 place-items-center rounded-full bg-brand-500 text-white hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" :aria-label="(product.hasVariants ? 'انتخاب گزینه‌ها برای ' : 'افزودن به سبد خرید: ') + (product.nameFa || 'محصول')" @click="addToCart(product)"><UIcon name="i-heroicons-plus" class="size-5" /></button>
+              </div>
+            </div>
+          </article>
+          <NuxtLink :to="section.link || '/medications'" class="flex h-72 min-w-0 snap-start items-center justify-center rounded-2xl border border-dashed border-brand-500 p-4 text-center font-bold text-brand-700 dark:text-brand-200">{{ section.key === 'NEAR_EXPIRY' ? 'همهٔ زودمصرف‌ها' : 'همهٔ محصولات' }}</NuxtLink>
+        </div>
       </section>
     </template>
 
@@ -74,17 +163,18 @@
 </template>
 
 <script setup>
-import { readHomeLayout } from '@/utils/homeLayout'
+import { HOME_DISPLAY_MODES, HOME_SECTION_LABELS, readHomeLayout } from '@/utils/homeLayout'
 
-const greenSections = new Set(['TIMED_OFFER', 'MOST_DISCOUNTED', 'POPULAR', 'NEAR_EXPIRY'])
-const greenBackground = 'bg-mint dark:bg-mint-dark'
-const neutralBackground = 'border border-line-soft bg-white dark:border-line-soft-dark dark:bg-card-dark'
 // Home page product sections: GET api/storefront/home. BACK returns them already ordered (timed offer, most discounted,
 // special, best selling, newest, popular, most viewed, near expiry) and drops any section that is off or empty.
 // The near-expiry section also needs the store's `expiryRequired` flag, so it is hidden until the profile says so.
 const { $api } = useNuxtApp()
 const { expiryRequired, profile } = useStoreProfile()
 const { addToCart } = useAddToCart()
+const { formatCount, formatPrice } = useFormat()
+
+const productLink = (product) => `/medications/${product.linkId ?? product.id}`
+const hasPrice = (product) => Number.isFinite(product.price) && product.price > 0
 
 const { data, status, error, refresh } = useAsyncData(
   'storefront-home',
@@ -94,6 +184,25 @@ const { data, status, error, refresh } = useAsyncData(
 
 const loading = computed(() => status.value === 'idle' || status.value === 'pending')
 const failed = computed(() => Boolean(error.value))
+
+const layout = computed(() => readHomeLayout(profile.value?.homeLayout))
+const manualIds = computed(() => layout.value.featuredGoodsIds)
+const { data: manualGoods } = useAsyncData(
+  'storefront-manual-home-goods',
+  async () => {
+    const ids = [...new Set(Object.values(manualIds.value).flatMap((value) => value ?? []))]
+    const results = await Promise.allSettled(ids.map((id) => $api.goods.getGoods({ data: { id: Number(id) } })))
+    return Object.fromEntries(results.flatMap((result, index) => {
+      if (result.status !== 'fulfilled' || !result.value?.data?.data) return []
+      const goods = result.value.data.data
+      const image = goods.attachments?.find((item) => item.isPrimary) ?? goods.attachments?.[0]
+      return [[ids[index], toProductCard({ ...goods, imageUrl: image?.url ?? goods.imageUrl,
+        quantityOnHand: goods.availableQuantity, variantCount: goods.isModel ? Math.max(2, goods.variants?.length ?? 0) : 0,
+        minPrice: goods.minPrice ?? goods.price })]]
+    }))
+  },
+  { server: false, default: () => ({}), watch: [manualIds] }
+)
 
 const sections = computed(() =>
   (data.value?.sections ?? [])
@@ -106,7 +215,13 @@ const sections = computed(() =>
       cards: section.items.map((item) => toProductCard(item)),
     }))
 )
-const layout = computed(() => readHomeLayout(profile.value?.homeLayout))
+const isCompact = (key) => layout.value.displayModes[key] === HOME_DISPLAY_MODES.COMPACT
+const isLargeFirst = (key) => layout.value.largeFirstCards[key]
+const renderedRows = (section) => Math.min(layout.value.visibleRows[section.key], section.cards.length)
+const productLimit = (section, columns) => Math.max(
+  1,
+  layout.value.visibleRows[section.key] * columns - 1 - (!isCompact(section.key) && isLargeFirst(section.key) && columns >= 3 ? 1 : 0)
+)
 const enabledKeys = computed(() =>
   layout.value.sectionOrder.filter((key) => !layout.value.hiddenSections.includes(key))
 )
@@ -115,6 +230,13 @@ const productSectionsEnabled = computed(() =>
 )
 const visibleSections = computed(() => {
   const byKey = new Map(sections.value.map((section) => [section.key, section]))
+  for (const key of ['SPECIAL', 'POPULAR', 'MOST_VIEWED']) {
+    const ids = manualIds.value[key]
+    if (ids === null) continue
+    const cards = ids.map((id) => manualGoods.value?.[id]).filter(Boolean)
+    if (cards.length) byKey.set(key, { key, title: HOME_SECTION_LABELS[key], link: HOME_SECTION_LINKS[key] ?? null, cards })
+    else byKey.delete(key)
+  }
   byKey.set('CATEGORIES', { key: 'CATEGORIES' })
   byKey.set('BRANDS', { key: 'BRANDS' })
   return enabledKeys.value.map((key) => byKey.get(key)).filter(Boolean)

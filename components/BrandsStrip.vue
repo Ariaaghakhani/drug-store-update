@@ -1,9 +1,10 @@
 <template>
-  <section v-if="loading || failed || brands.length > 0" class="rounded-2xl border border-line-soft bg-white px-4 py-4 sm:px-6 sm:py-5 dark:border-line-soft-dark dark:bg-card-dark">
-    <div class="flex items-center justify-between mb-4 gap-4">
-      <h2 class="text-2xl lg:text-3xl font-black text-ink dark:text-ink-inverse">
-        برندهای محبوب
+  <section v-if="loading || failed || displayedBrands.length > 0" class="py-12" :class="alternate ? 'bg-gray-50 dark:bg-gray-900/50 rounded-3xl px-4 sm:px-6 lg:px-12 my-4' : ''">
+    <div class="flex items-center justify-between mb-8 gap-4">
+      <h2 class="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white">
+        برندهای <span class="text-brand-500 dark:text-brand-400">محبوب</span>
       </h2>
+      <UButton color="neutral" variant="soft" trailing-icon="i-heroicons-arrow-left" to="/brands" class="shrink-0">مشاهده همه</UButton>
     </div>
 
     <div class="relative">
@@ -24,7 +25,7 @@
 
         <div v-else key="content" class="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
           <NuxtLink
-            v-for="brand in brands"
+            v-for="brand in displayedBrands"
             :key="brand.id"
             :to="`/brands/${brand.id}`"
             class="shrink-0 w-36 h-28 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-brand-300 dark:hover:border-brand-500 hover:shadow-md transition-all flex flex-col items-center justify-center gap-2 p-3"
@@ -55,13 +56,24 @@
 // Brand strip for the home page: GET api/storefront/brands?limit=12 (most products first, brands without products hidden).
 // An empty list (no active goods have a brand yet) hides the section; a failed call shows a retry line instead, so the
 // two can be told apart.
+import { readHomeLayout } from '@/utils/homeLayout'
+
+defineProps({ alternate: { type: Boolean, default: false } })
 const { $api } = useNuxtApp()
+const { profile } = useStoreProfile()
+const selectedBrandIds = computed(() => readHomeLayout(profile.value?.homeLayout).brandIds)
 
 const { data: brands, status, error, refresh } = useAsyncData(
   'storefront-brands',
-  async () => (await $api.storefront.listBrands({ params: { limit: 12 } })).data.data ?? [],
-  { server: false, default: () => [] }
+  async () => (await $api.storefront.listBrands({ params: selectedBrandIds.value === null ? { limit: 12 } : { withGoodsOnly: false } })).data.data ?? [],
+  { server: false, default: () => [], watch: [selectedBrandIds] }
 )
+
+const displayedBrands = computed(() => {
+  if (selectedBrandIds.value === null) return brands.value.slice(0, 12)
+  const byId = new Map(brands.value.map((brand) => [String(brand.id), brand]))
+  return selectedBrandIds.value.map((id) => byId.get(id)).filter(Boolean)
+})
 
 const loading = computed(() => status.value === 'idle' || status.value === 'pending')
 const failed = computed(() => Boolean(error.value) && !loading.value)
