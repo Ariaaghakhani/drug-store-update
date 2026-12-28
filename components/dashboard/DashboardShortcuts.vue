@@ -14,37 +14,38 @@
 
     <ul
       class="grid gap-3"
-      :class="customer ? 'grid-cols-2 sm:grid-cols-3 sm:gap-4' : 'grid-cols-2 sm:grid-cols-4 xl:grid-cols-6'"
+      :class="customer ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-2 md:grid-cols-3 xl:grid-cols-4'"
     >
       <li v-for="item in tiles" :key="item.key">
         <NuxtLink
           :to="item.to"
-          class="group flex h-full flex-col items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-white text-center transition-colors hover:border-brand-300 hover:bg-brand-50/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-500 dark:hover:bg-brand-900/20"
-          :class="customer ? 'min-h-32 p-5 sm:min-h-36' : 'min-h-24 p-4'"
+          class="group flex h-full items-center gap-3 rounded-2xl border border-gray-200 bg-white transition-all hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-brand-500"
+          :class="customer ? 'min-h-20 p-4' : 'min-h-16 p-3'"
         >
-          <UIcon
-            :name="item.icon"
-            class="text-gray-400 transition-colors group-hover:text-brand-600 dark:text-gray-500 dark:group-hover:text-brand-400"
-            :class="customer ? 'size-12 sm:size-14' : 'size-8'"
-            aria-hidden="true"
-          />
-          <span class="text-sm font-bold text-gray-900 dark:text-white" :class="customer && 'sm:text-base'">{{ item.label }}</span>
+          <span
+            class="grid shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-500 group-hover:text-white dark:bg-brand-900/40 dark:text-brand-300 dark:group-hover:bg-brand-500 dark:group-hover:text-white"
+            :class="customer ? 'size-12' : 'size-10'"
+          >
+            <UIcon :name="item.icon" :class="customer ? 'size-6' : 'size-5'" aria-hidden="true" />
+          </span>
+          <span class="min-w-0 flex-1 truncate font-bold text-gray-900 dark:text-white" :class="customer ? 'text-base' : 'text-sm'">{{ item.label }}</span>
+          <UIcon name="i-heroicons-chevron-left" class="size-4 shrink-0 text-gray-300 transition-colors group-hover:text-brand-500 ltr:-scale-x-100 dark:text-gray-600" aria-hidden="true" />
         </NuxtLink>
       </li>
       <li v-if="logout">
         <button
           type="button"
-          class="group flex size-full flex-col items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 text-center transition-colors hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-gray-800 dark:bg-gray-800/60 dark:hover:border-brand-500"
-          :class="customer ? 'min-h-32 p-5 sm:min-h-36' : 'min-h-24 p-4'"
+          class="group flex size-full items-center gap-3 rounded-2xl border border-gray-200 bg-white text-start transition-all hover:-translate-y-0.5 hover:border-error/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-gray-800 dark:bg-gray-900"
+          :class="customer ? 'min-h-20 p-4' : 'min-h-16 p-3'"
           @click="logout()"
         >
-          <UIcon
-            name="i-heroicons-arrow-right-on-rectangle"
-            class="text-brand-600 dark:text-brand-400"
-            :class="customer ? 'size-12 sm:size-14' : 'size-8'"
-            aria-hidden="true"
-          />
-          <span class="text-sm font-bold text-gray-900 dark:text-white" :class="customer && 'sm:text-base'">خروج</span>
+          <span
+            class="grid shrink-0 place-items-center rounded-xl bg-error/10 text-error transition-colors group-hover:bg-error group-hover:text-white"
+            :class="customer ? 'size-12' : 'size-10'"
+          >
+            <UIcon name="i-heroicons-arrow-right-on-rectangle" :class="customer ? 'size-6' : 'size-5'" aria-hidden="true" />
+          </span>
+          <span class="min-w-0 flex-1 font-bold text-gray-900 dark:text-white" :class="customer ? 'text-base' : 'text-sm'">خروج از حساب</span>
         </button>
       </li>
     </ul>
@@ -59,7 +60,7 @@ const props = defineProps({
 const CUSTOMER_KEYS = ['orders', 'addresses', 'profile', 'tickets', 'wishlist', 'prescriptions', 'wallet', 'returns']
 const CUSTOMER_LABELS = { orders: 'سفارش‌ها', addresses: 'نشانی‌ها', profile: 'اطلاعات حساب کاربری', tickets: 'تیکت‌های پشتیبانی', wishlist: 'علاقه‌مندی‌ها' }
 const STAFF_HIDDEN = new Set(['dashboard', 'notifications', 'security', 'profile'])
-const STAFF_LIMIT = 11
+const STAFF_LIMIT = 7
 
 const { getMenuItems } = useUserPanelTabs()
 const logout = inject('panelLogout', null)
