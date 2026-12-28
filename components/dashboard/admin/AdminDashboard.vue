@@ -1,23 +1,28 @@
 <template>
   <div class="space-y-4">
-    <UCard :ui="{ body: 'p-5' }">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-brand-100 dark:bg-brand-900/20">
-          <UIcon
-            name="i-heroicons-squares-2x2"
-            class="w-5 h-5 text-brand-500 dark:text-brand-400"
-          />
-        </div>
-        <div>
-          <h1 class="text-lg font-black text-gray-900 dark:text-white">
-            داشبورد <span class="text-brand-500">مدیر</span>
-          </h1>
-          <p class="text-sm text-gray-500 dark:text-gray-400">
-            خلاصه وضعیت کلی فروشگاه
-          </p>
-        </div>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-black text-gray-900 dark:text-white">
+          داشبورد <span class="text-brand-500 dark:text-brand-400">مدیر</span>
+        </h1>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          خلاصه وضعیت کلی فروشگاه
+        </p>
       </div>
-    </UCard>
+      <nav aria-label="دسترسی سریع" class="flex flex-wrap gap-2">
+        <UButton
+          v-for="link in quickLinks"
+          :key="link.to"
+          :to="link.to"
+          :icon="link.icon"
+          color="neutral"
+          variant="soft"
+          size="md"
+        >
+          {{ link.label }}
+        </UButton>
+      </nav>
+    </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       <UCard v-for="stat in summaryStats" :key="stat.key" :ui="{ body: 'p-4 sm:p-5' }">
@@ -36,7 +41,7 @@
                 <p class="text-xs text-gray-500 dark:text-gray-400">
                   {{ stat.label }}
                 </p>
-                <p class="text-sm font-black text-gray-900 dark:text-white mt-0.5 truncate">
+                <p class="mt-1 truncate text-lg font-black text-gray-900 dark:text-white">
                   {{ stat.value }}
                 </p>
               </div>
@@ -165,31 +170,6 @@
       </UCard>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <UCard :ui="{ body: 'p-5' }">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-amber-100 dark:bg-amber-900/20">
-            <UIcon name="i-heroicons-shopping-bag" class="w-5 h-5 text-amber-600 dark:text-amber-400" />
-          </div>
-          <div>
-            <p class="text-xs text-gray-500 dark:text-gray-400">صف سفارشات</p>
-            <p class="text-sm text-gray-400 dark:text-gray-600 font-medium">TODO</p>
-          </div>
-        </div>
-      </UCard>
-
-      <UCard :ui="{ body: 'p-5' }">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg flex items-center justify-center bg-blue-100 dark:bg-blue-900/20">
-            <UIcon name="i-heroicons-document-text" class="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div>
-            <p class="text-xs text-gray-500 dark:text-gray-400">بررسی نسخه</p>
-            <p class="text-sm text-gray-400 dark:text-gray-600 font-medium">TODO</p>
-          </div>
-        </div>
-      </UCard>
-    </div>
   </div>
 </template>
 
@@ -202,6 +182,13 @@ const { summary, summaryPending, lowStock, lowStockPending, expiringGoods, expir
   useAdminDashboard()
 
 const { formatCount, formatPrice } = useFormat()
+const { prescriptionEnabled } = useStoreProfile()
+
+const quickLinks = computed(() => [
+  { label: 'سفارشات', to: '/panel/orders', icon: 'i-heroicons-shopping-bag' },
+  prescriptionEnabled.value && { label: 'نسخه‌ها', to: '/panel/prescriptions', icon: 'i-heroicons-document-text' },
+  { label: 'موجودی انبار', to: '/panel/inventory', icon: 'i-heroicons-archive-box' },
+].filter(Boolean))
 
 const summaryStats = computed(() => [
   {
@@ -209,40 +196,40 @@ const summaryStats = computed(() => [
     label: 'تعداد کاربران',
     value: formatCount(summary.value?.totalUsers ?? 0),
     icon: 'i-heroicons-users',
-    bg: 'bg-purple-100 dark:bg-purple-900/20',
-    iconColor: 'text-purple-600 dark:text-purple-400',
+    bg: 'bg-brand-50 dark:bg-brand-900/30',
+    iconColor: 'text-brand-700 dark:text-brand-300',
   },
   {
     key: 'totalGoods',
     label: 'کالاهای فعال',
     value: formatCount(summary.value?.totalGoods ?? 0),
     icon: 'i-heroicons-cube',
-    bg: 'bg-brand-100 dark:bg-brand-900/20',
-    iconColor: 'text-brand-500 dark:text-brand-400',
+    bg: 'bg-brand-50 dark:bg-brand-900/30',
+    iconColor: 'text-brand-700 dark:text-brand-300',
   },
   {
     key: 'stockValueAtPurchasePrice',
     label: 'ارزش موجودی (خرید)',
     value: formatPrice(summary.value?.stockValueAtPurchasePrice ?? 0),
     icon: 'i-heroicons-banknotes',
-    bg: 'bg-blue-100 dark:bg-blue-900/20',
-    iconColor: 'text-blue-600 dark:text-blue-400',
+    bg: 'bg-brand-50 dark:bg-brand-900/30',
+    iconColor: 'text-brand-700 dark:text-brand-300',
   },
   {
     key: 'stockValueAtSalePrice',
     label: 'ارزش موجودی (فروش)',
     value: formatPrice(summary.value?.stockValueAtSalePrice ?? 0),
     icon: 'i-heroicons-banknotes',
-    bg: 'bg-green-100 dark:bg-green-900/20',
-    iconColor: 'text-green-600 dark:text-green-400',
+    bg: 'bg-brand-50 dark:bg-brand-900/30',
+    iconColor: 'text-brand-700 dark:text-brand-300',
   },
   {
     key: 'lowStockCount',
     label: 'به نقطه سفارش رسیده',
     value: formatCount(summary.value?.lowStockCount ?? 0),
     icon: 'i-heroicons-exclamation-triangle',
-    bg: 'bg-red-100 dark:bg-red-900/20',
-    iconColor: 'text-red-600 dark:text-red-400',
+    bg: 'bg-error/10 dark:bg-error/20',
+    iconColor: 'text-error dark:text-red-300',
   },
 ])
 </script>

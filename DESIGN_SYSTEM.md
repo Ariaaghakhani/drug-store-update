@@ -437,6 +437,10 @@ Wrapped in `UCard :ui="{ body: 'p-0' }"` with `overflow-x-auto`. `<thead>` uses 
 
 **Settings rows (SYSTEM_SETTINGS, C12a):** one row per setting in a `UCard :ui="{ body: 'p-0' }"`, `divide-y`. The left side is the label (`text-sm font-semibold`), a source `StatusBadge` (own value primary, platform/default neutral) and the key (`dir="ltr"`, `font-mono`, muted). The right side is the control (`w-full md:w-80`): a switch or a choice `USelect` saves on change; other types get a `UFormField` with a ghost «ذخیره» when dirty and a soft «بازگشت به پیش‌فرض» when the store has its own value. A platform-required rule is a disabled, on `USwitch` with an `info` «الزام پلتفرم» badge. Used by `components/panel/settings/SettingField.vue` and `pages/panel/settings/password.vue`.
 
+### Product page buy card (storefront)
+
+The buy decision lives in one bordered card (`rounded-2xl`, `lg:sticky lg:top-24`): stock badge, price block, quantity stepper + the one primary add-to-cart, a text-style wishlist button (never a second primary), then trust lines with brand icons. Below `lg`, a fixed bottom bar repeats price and add-to-cart; give the page `pb-28` so content clears it, and keep `ps-20` so the chat launcher does not cover the price. Safety text (warnings, interactions, pregnancy) sits in an orange panel: `border-warning/40 bg-warning-bg`, heading `text-orange-800`, body `text-orange-950` (dark: `bg-warning/10`, `text-orange-300`/`text-orange-100`), because `text-warning` alone is below 4.5:1 on white.
+
 ### Empty / loading / error states
 - **Empty (cart/search):** centered large gray icon + bold heading + muted line + CTA.
 - **Loading grid:** `USkeleton` ×12, `h-80 w-full`, in the product grid columns.

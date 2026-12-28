@@ -5,11 +5,11 @@
         <Transition name="sk">
           <div v-if="!loading" key="content" class="flex items-center gap-4">
             <div
-              class="w-11 h-11 rounded-xl flex items-center justify-center bg-amber-100 dark:bg-amber-900/20 flex-shrink-0"
+              class="w-11 h-11 rounded-xl flex items-center justify-center bg-warning-bg dark:bg-warning/20 flex-shrink-0"
             >
               <UIcon
                 name="i-heroicons-clock"
-                class="w-5 h-5 text-amber-600 dark:text-amber-400"
+                class="w-5 h-5 text-orange-700 dark:text-orange-300"
               />
             </div>
             <div>
@@ -37,11 +37,11 @@
         <Transition name="sk">
           <div v-if="!loading" key="content" class="flex items-center gap-4">
             <div
-              class="w-11 h-11 rounded-xl flex items-center justify-center bg-green-100 dark:bg-green-900/20 flex-shrink-0"
+              class="w-11 h-11 rounded-xl flex items-center justify-center bg-success-bg dark:bg-success/20 flex-shrink-0"
             >
               <UIcon
                 name="i-heroicons-check-circle"
-                class="w-5 h-5 text-green-600 dark:text-green-400"
+                class="w-5 h-5 text-success dark:text-green-300"
               />
             </div>
             <div>

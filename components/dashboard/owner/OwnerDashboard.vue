@@ -35,6 +35,19 @@
       </UCard>
     </div>
 
+    <UCard v-if="period !== 'all'" :ui="{ body: 'p-5' }">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-2"><h2 class="text-sm font-bold text-gray-950 dark:text-white">روند فروش</h2><span class="text-xs text-gray-500 dark:text-gray-400">{{ salesLabel }}: {{ formatPrice(salesTotal) }}</span></div>
+      <USkeleton v-if="salesTrendChartPending" class="h-40 w-full" />
+      <p v-else-if="!salesTrendBars.length" class="py-12 text-center text-sm text-gray-500 dark:text-gray-400">داده‌ای برای نمایش وجود ندارد</p>
+      <ol v-else class="flex h-40 items-end gap-1.5 overflow-x-auto sm:gap-2" aria-label="فروش در هر بازه">
+        <li v-for="bar in salesTrendBars" :key="bar.label" class="flex h-full min-w-6 flex-1 flex-col items-center justify-end gap-1.5">
+          <span class="w-full rounded-t-md bg-brand-500 dark:bg-brand-400" :style="{ height: bar.height }" :title="`${bar.label}: ${formatPrice(bar.value)}`" />
+          <span class="max-w-full truncate text-xs text-gray-500 dark:text-gray-400">{{ bar.label }}</span>
+          <span class="sr-only">{{ formatPrice(bar.value) }}</span>
+        </li>
+      </ol>
+    </UCard>
+
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
       <UCard :ui="{ body: 'p-5' }" class="lg:col-span-3">
         <div class="mb-5 flex items-center justify-between gap-2"><h2 class="text-sm font-bold text-gray-950 dark:text-white">تعداد کالا بر اساس دسته‌بندی</h2><span class="text-xs text-gray-500 dark:text-gray-400">مجموع {{ formatCount(categoryTotal) }} کالا</span></div>
@@ -77,6 +90,12 @@ const salesPending = computed(() => period.value === 'all' ? revenueSummaryPendi
 const salesTotal = computed(() => period.value === 'all' ? Number(revenueSummary.value?.totalRevenue ?? 0) : salesTrendTotal.value)
 const salesTrendTotal = computed(() => (salesTrendChart.value?.values ?? []).reduce((sum, value) => sum + Number(value ?? 0), 0))
 const salesOrderCount = computed(() => (salesTrendChart.value?.orderCounts ?? []).reduce((sum, value) => sum + Number(value ?? 0), 0))
+const salesTrendBars = computed(() => {
+  const labels = salesTrendChart.value?.labels ?? []
+  const values = labels.map((_, index) => Number(salesTrendChart.value?.values?.[index] ?? 0))
+  const max = Math.max(1, ...values)
+  return labels.map((label, index) => ({ label, value: values[index], height: `${Math.max(2, Math.round(values[index] / max * 100))}%` }))
+})
 const topProduct = computed(() => topProducts.value?.[0] ?? null)
 const topStaff = computed(() => staffActivity.value?.[0] ?? null)
 const userActivityBars = computed(() => (userActivityChart.value?.labels ?? []).map((label, index) => ({ label, value: Number(userActivityChart.value?.values?.[index] ?? 0) })))

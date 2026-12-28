@@ -66,6 +66,6 @@ const handleTrackOrder = () => {
 }
 
 const handleUploadPrescription = () => {
-  router.push('/panel/orders')
+  router.push('/panel/prescriptions/new')
 }
 </script>
