@@ -31,7 +31,7 @@
         type="button"
         role="option"
         :aria-selected="index === activeIndex"
-        class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-right hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-gray-800"
+        class="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-gray-800"
         :class="index === activeIndex ? 'bg-brand-50 dark:bg-brand-900/30' : ''"
         @mouseenter="activeIndex = index"
         @click="choose(item)"

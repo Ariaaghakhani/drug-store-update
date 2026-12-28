@@ -43,7 +43,7 @@
         @keydown.esc="closePanel(true)"
         aria-modal="false"
         :aria-label="label || 'انتخاب تاریخ'"
-        class="fixed z-[100] w-[21rem] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-3xl border border-gray-200 bg-white p-4 shadow-xl shadow-brand-950/10 dark:border-brand-800 dark:bg-brand-900"
+        class="fixed z-[100] w-[21rem] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-3xl border border-gray-200 bg-white p-4 shadow-xl shadow-brand-900/10 dark:border-brand-800 dark:bg-brand-900"
         :style="panelStyle"
       >
         <!-- سربرگ -->

@@ -37,7 +37,7 @@
       <!-- Alternative formats -->
       <aside
         aria-labelledby="format-heading"
-        class="rounded-2xl border-s-4 border-brand-600 bg-brand-50 p-5 sm:p-6 dark:border-brand-400 dark:bg-brand-950/40"
+        class="rounded-2xl border-s-4 border-brand-600 bg-brand-50 p-5 sm:p-6 dark:border-brand-400 dark:bg-brand-900/40"
       >
         <h2 id="format-heading" class="mb-1 text-base font-bold text-gray-900 sm:text-lg dark:text-white">
           نیاز به قالب دیگر؟

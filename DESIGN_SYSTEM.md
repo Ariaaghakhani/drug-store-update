@@ -4,7 +4,7 @@
 
 **Stack:** Nuxt 3 · @nuxt/ui v3 · Tailwind CSS v4 · Pinia · @vite-pwa/nuxt
 **Direction:** RTL (`dir="rtl"`, `lang="fa"`)
-**Font:** Dana (self-hosted, 7 weights) for the panel; the storefront layout uses `font-storefront` (Vazirmatn FD, self-hosted in `public/fonts/vazirmatn`, falling back to Dana)
+**Font:** Dana (self-hosted, 7 weights) everywhere, storefront and panel (`font-dana`). Dana draws Latin digits as typed, so every number goes through `fa-IR` formatting first
 **Modes:** Light + Dark (`@nuxt/ui` color-mode, `.dark` class)
 **Audiences:** Customer storefront + Pharmacist/staff panel
 
@@ -54,18 +54,9 @@ Dark mode tint overrides: `--orange-bg: #2D1A0A` · `--rose-bg: #3A1820` · `--s
 
 `--ink-50..900`: `#F6F8F8 #EAEEEE #D7DEDE #B7C1C1 #8A9696 #5F6C6C #3F4B4B #2A3434 #1A2222 #0D1313`
 
-### Storefront surface tokens (2026-12-27)
+### Storefront surfaces
 
-Registered in `assets/style/main.css` `@theme static`, so they are real utilities. Use them instead of hex brackets.
-
-| Token | Value | Use |
-|---|---|---|
-| `ink` / `ink-inverse` | `#172334` / `#f1f5f9` | home section titles, light / dark |
-| `hero` | `#e1f4f4` | hero banner background and fade |
-| `mint` / `mint-dark` | `#f1f8f4` / `#1a2823` | highlighted home sections (categories, offers) |
-| `line-soft` / `line-soft-dark` / `card-dark` | `#e6ecea` / `#2a3b37` / `#171f1e` | neutral home section card border and dark surface |
-| `action`, `action-light`, `action-soft`, `action-soft-dark` | `#008e88`, `#a3f7f5`, `#e9f9f7`, `#105d60` | header action icons and the cart button |
-| `gallery`, `gallery-ink`, `gallery-overlay` | `#eef2f1`, `#18362f`, `#102923` | product gallery surface, counter chip and modal overlay |
+The storefront has no palette of its own: it uses `brand-*`, `gray-*` and the semantic colors only. Never add hex brackets or per-page color tokens; `brand-900` is the darkest brand step (there is no `brand-950`).
 
 `text-2xs` (10px / 16px) is the smallest text size, for the product image primary chip.
 
@@ -305,7 +296,9 @@ Layout order (RTL): image (`aspect-square rounded-xl bg-gray-100`, `object-cover
 
 ### Storefront listing patterns (`/medications`, `/brands/[id]`, `/near-expiry`, home)
 
-- **Section header (home):** `text-2xl lg:text-3xl font-black` title with the section's BACK-supplied name, end-aligned `UButton color="neutral" variant="soft" trailing-icon="i-heroicons-arrow-left"` "مشاهده همه". Every second section sits on `bg-gray-50 dark:bg-gray-900/50 rounded-3xl px-6 lg:px-12`.
+- **Section header (home):** `text-2xl lg:text-3xl font-black` title with the section's BACK-supplied name, end-aligned `UButton color="neutral" variant="soft" trailing-icon="i-heroicons-arrow-left"` "مشاهده همه". Sections are `py-12`; every second one sits on `bg-gray-50 dark:bg-gray-900/50 rounded-3xl px-4 sm:px-6 lg:px-12 my-4`, the others are plain. Categories and brands titles are two-tone (key word in `text-brand-500`).
+- **Home hero:** full-width `bg-gradient-to-b from-brand-50 to-white dark:from-brand-500 dark:to-gray-900` wrapper; the banner inside is `rounded-3xl bg-brand-50 dark:bg-gray-900`, two-tone `font-black` title, slide image fading into the same `brand-50`.
+- **Listing card (`StorefrontListingCard`, horizontal or vertical) and home product cards:** `rounded-2xl border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800`, image placeholder `bg-gray-100 dark:bg-gray-700`, discount `text-error`, expiry and Rx notes `text-warning`, round add button `size-10 bg-brand-500 hover:bg-brand-600 text-white`. The large first card is `bg-brand-50 dark:bg-brand-900/40`.
 - **Product grid:** `ProductGrid` — `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6` (3 columns max beside the filter panel), skeleton cards `h-96 rounded-xl` through the `sk` transition, then the empty state (large gray icon + bold heading + muted line, optional neutral soft "clear filters" action).
 - **Filter card (`SearchFilters`):** the standard panel card — header strip with `i-heroicons-adjustments-horizontal` + "فیلترها" and a `neutral soft sm` "حذف همه (n)" at the end; `divide-y` groups of `px-4 sm:px-6 py-4`, group title `text-sm font-bold`, `UCheckbox` rows with the option count `text-xs text-gray-500` at the end, long lists `max-h-56 overflow-y-auto`. Below `lg:` it collapses behind a `block neutral soft` "فیلترها (n)" button. Layout: `grid lg:grid-cols-4`, filters `lg:col-span-1` (right in RTL), results `lg:col-span-3`.
 - **Sort:** `USelect w-48` end-aligned above the grid, next to a `text-sm` "n محصول یافت شد". The search form's "جستجو" button is the page's one primary action.
@@ -319,10 +312,15 @@ Layout order (RTL): image (`aspect-square rounded-xl bg-gray-100`, `object-cover
 ### Header (`Header.vue`)
 - Sticky, `bg-white/50 backdrop-blur-sm dark:bg-gray-900`, height `h-16 lg:h-20`.
 - Logo: always use `components/BrandLogo.vue` (props `size`, `showName`, `textClass`, `forceDark`) — never inline the SVG. Mark = circle (`#2C7A7B` light / `#14B8A6` dark) with a 45°-rotated capsule: white half + `#9EDEDE` (brand-200) half. Wordmark = "کپسول" only (Persian, no Latin text) in `text-brand-500 dark:text-brand-400`, `font-black`. Static assets: `public/logo.svg`, `public/favicon.svg`, `public/seo/pwa-*.png`.
-- Desktop nav items with optional dropdown menus (`UDropdownMenu`, `dir="rtl"`). Nav data lives in `navItems` (داروها, سلامت و تندرستی, محصولات سلامت, درباره ما).
-- Actions: search (`HeaderSearch`: `w-10 h-10` icon → `rounded-2xl` panel `sm:w-96` with `shadow-xl`, `lg` input, up to 5 result rows `p-2 rounded-xl hover:bg-teal-50` with a `w-12 h-12 rounded-lg` thumbnail, then a `neutral soft block` CTA to `/medications`), cart (with count badge `bg-red-500` top-left), dark toggle, profile, "تماس با پشتیبانی" `UButton`.
+- Desktop nav: items come from the store's header menu setting (`utils/headerMenu.js`). Links and menu triggers share one style: `text-sm lg:text-base font-semibold text-gray-600 dark:text-gray-300`, teal hover, `mdi:menu-down` on triggers.
+- **Category menus:** product categories open `ProductCascadeMenu` (nested dropdown, `w-60 rounded-xl`), articles open `ProductMegaMenu` (`rounded-3xl`, category list on `bg-gray-50 dark:bg-gray-800/50` beside the details). Surface `bg-white dark:bg-gray-900`, border `brand-100` / `brand-900`, active row `bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-100`, scrollbar `brand-300`. Mobile uses `MobileCategoryMenu` with the same active row.
+- Actions: search (`HeaderSearch`: `w-10 h-10` icon → `rounded-2xl` panel `sm:w-96` with `shadow-xl`, `lg` input, up to 5 result rows `p-2 rounded-xl hover:bg-teal-50` with a `w-12 h-12 rounded-lg` thumbnail, then a `neutral soft block` CTA to `/medications`), cart and wishlist (count badge `bg-red-500` at top-end, `fa-IR` digits), dark toggle, profile, "تماس با پشتیبانی" `UButton` from `lg:`. Each icon has a `UTooltip` (`bg-gray-900 text-white`).
 - Mobile: hamburger → full-screen slide-down menu; cart → teleported dropdown.
 - Hover convention: `hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950`.
+
+### Footer (`Footer.vue`)
+- Always dark and full width: `bg-gray-900 dark:bg-gray-950 text-gray-400 py-12 lg:py-16`, `BrandLogo force-dark`, white headings, links `hover:text-teal-400`, dividers `border-gray-800 dark:border-gray-900`.
+- Support strip: `rounded-2xl bg-gradient-to-l from-brand-700 to-brand-900` with white text. Contact card: `border-gray-800 bg-gray-800/40`.
 
 ### Cart dropdown / cart page (`cart.vue`)
 - No shipping figure in the cart: the «هزینه ارسال» row reads «در مرحله‌ی بعد محاسبه می‌شود» (muted `text-xs`), and «جمع کل» is the items total only (`cartStore.total` = `subtotal`, no shipping, no discount).
@@ -337,7 +335,7 @@ Layout order (RTL): image (`aspect-square rounded-xl bg-gray-100`, `object-cover
 - No gateway: `text-error text-xs` «درگاه پرداختی فعال نیست»; the online method button is disabled with `opacity-50 cursor-not-allowed`.
 
 ### Chatbot (`ChatbotWidget.vue`)
-- Floating `UButton` bottom-right (`fixed bottom-8 right-8`); opens a `rounded-2xl` panel.
+- Floating `brand-500` pill bottom-right; opens a rounded panel. Its scoped CSS uses `var(--color-brand-*)` / `var(--color-gray-*)`, never hex.
 - Header bar `bg-brand-500 text-white`; user bubbles `bg-brand-500 text-white` (justify-start in RTL), bot bubbles `bg-white dark:bg-gray-800` (justify-end).
 - Typing indicator: three `animate-bounce` dots.
 - Supports product recommendation cards and suggested-action buttons inside messages.

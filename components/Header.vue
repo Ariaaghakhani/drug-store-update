@@ -1,127 +1,101 @@
 <template>
   <header
-    class="sticky top-0 z-50 border-b border-gray-100 duration-300 bg-white/95 backdrop-blur-sm dark:bg-gray-900 dark:border-b-brand-700/50 md:border-b-0 md:dark:border-b-0 md:bg-transparent md:backdrop-blur-none md:dark:bg-transparent"
+    class="sticky top-0 z-50 duration-300 bg-white/50 backdrop-blur-sm dark:bg-gray-900 dark:border-b dark:border-b-brand-700/50"
   >
-    <div class="mx-auto px-4 md:max-w-[100rem] md:px-6 md:pt-3 lg:px-8">
-      <div class="flex h-16 items-center justify-between gap-4 md:gap-6 md:rounded-full md:bg-white md:px-4 md:shadow-sm md:dark:bg-gray-800 md:dark:ring-1 md:dark:ring-inset md:dark:ring-brand-700/70 lg:px-6">
-        <div class="flex shrink-0 items-center gap-1 md:hidden">
+    <div class="mx-auto px-4 lg:px-8">
+      <div class="flex items-center justify-between h-16 lg:h-20 gap-4">
+        <!-- Logo -->
+        <NuxtLink to="/" aria-label="صفحه اصلی کپسول" class="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500">
+          <BrandLogo text-class="text-xl lg:text-2xl" />
+        </NuxtLink>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="منوی اصلی" class="hidden min-w-0 flex-1 items-center justify-start gap-6 overflow-x-auto whitespace-nowrap [scrollbar-width:none] md:flex lg:gap-8">
+          <template v-for="item in navItems" :key="item.key">
+            <ProductCascadeMenu v-if="item.categorySource && item.route !== '/blog'" :categories="item.categories" :title="item.title" :base-path="item.route" :all-label="item.allLabel" />
+            <ProductMegaMenu v-else-if="item.categorySource" :categories="item.categories" :title="item.title" :base-path="item.route" :all-label="item.allLabel" />
+            <NuxtLink v-else v-slot="{ href, navigate, isExactActive }" :to="item.route" custom>
+              <a
+                :href="href"
+                :aria-current="isExactActive && (!item.route.query || $route.query.search === item.route.query.search) ? 'page' : undefined"
+                class="flex h-11 shrink-0 items-center rounded-lg px-1 text-sm font-semibold text-gray-600 transition-colors hover:text-teal-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 aria-[current=page]:text-brand-500 lg:text-base dark:text-gray-300 dark:hover:text-teal-400 dark:aria-[current=page]:text-brand-400"
+                @click="navigate"
+              >
+                {{ item.title }}
+              </a>
+            </NuxtLink>
+          </template>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex shrink-0 items-center gap-1 lg:gap-2">
+          <!-- Search -->
+          <HeaderSearch />
+
+          <!-- Cart -->
+          <UTooltip text="سبد خرید" arrow :ui="actionTooltipUi">
+            <button
+              ref="cartButton"
+              class="relative flex w-10 h-10 items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
+              aria-label="سبد خرید"
+              @click="toggleCartDropdown"
+            >
+              <UIcon name="i-heroicons-shopping-cart" class="w-5 h-5" aria-hidden="true" />
+              <span v-if="cartItemsCount > 0" class="absolute top-1 end-1 bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-4.5 text-center leading-none">
+                {{ formatCount(cartItemsCount) }}
+              </span>
+            </button>
+          </UTooltip>
+
+          <!-- Wishlist -->
+          <UTooltip v-if="wishlistEnabled" text="علاقه‌مندی‌ها" arrow :ui="actionTooltipUi">
+            <NuxtLink
+              to="/wishlist"
+              class="relative flex w-10 h-10 items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
+              :aria-label="wishlistCount ? `علاقه‌مندی‌ها، ${formatCount(wishlistCount)} مورد` : 'علاقه‌مندی‌ها'"
+            >
+              <UIcon name="i-heroicons-heart" class="w-5 h-5" aria-hidden="true" />
+              <span v-if="wishlistCount > 0" aria-hidden="true" class="absolute top-1 end-1 bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-4.5 text-center leading-none">
+                {{ formatCount(wishlistCount) }}
+              </span>
+            </NuxtLink>
+          </UTooltip>
+
+          <!-- Dark Mode Toggle - Desktop only -->
+          <UTooltip :text="colorMode === 'dark' ? 'فعال کردن حالت روشن' : 'فعال کردن حالت تیره'" arrow :ui="actionTooltipUi">
+            <button
+              class="hidden md:flex w-10 h-10 items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
+              aria-label="تغییر تم"
+              @click="toggleDarkMode"
+            >
+              <UIcon :name="colorMode === 'dark' ? 'i-heroicons-sun' : 'i-heroicons-moon'" class="w-5 h-5" />
+            </button>
+          </UTooltip>
+
+          <!-- User Profile -->
+          <UTooltip text="حساب کاربری" arrow :ui="actionTooltipUi">
+            <button
+              class="hidden sm:flex w-10 h-10 items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
+              aria-label="پروفایل کاربری"
+              @click="goToPanel"
+            >
+              <UIcon name="i-heroicons-user" class="w-5 h-5" aria-hidden="true" />
+            </button>
+          </UTooltip>
+
+          <UButton class="p-4 hidden lg:flex" icon="mdi:headset" to="/supports" size="xl" dir="ltr">
+            تماس با پشتیبانی
+          </UButton>
+
           <!-- Mobile Menu Toggle -->
           <button
-            class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg text-teal-700 dark:text-teal-300 hover:text-teal-500 dark:hover:text-teal-200 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
+            class="md:hidden flex w-10 h-10 items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
             aria-label="منو"
             :aria-expanded="mobileMenuOpen"
             @click="toggleMobileMenu"
           >
             <UIcon name="i-heroicons-bars-3" class="w-5 h-5" />
           </button>
-          <NuxtLink to="/" class="flex-shrink-0">
-            <BrandLogo text-class="text-xl lg:text-2xl" />
-          </NuxtLink>
-        </div>
-
-        <div class="hidden min-w-0 flex-1 items-center gap-2 md:flex lg:gap-6">
-          <NuxtLink
-            to="/"
-            aria-label="صفحه اصلی کپسول"
-            class="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-500"
-          >
-            <BrandLogo :size="42" text-class="text-xl xl:text-2xl" />
-          </NuxtLink>
-
-          <span aria-hidden="true" class="h-8 w-px shrink-0 bg-teal-200 dark:bg-[#2b494f]" />
-
-          <nav aria-label="منوی اصلی" class="flex min-w-0 items-center gap-0.5 overflow-x-auto whitespace-nowrap lg:gap-2 [scrollbar-width:thin]">
-            <template v-for="item in navItems" :key="item.key">
-              <ProductCascadeMenu v-if="item.categorySource && item.route !== '/blog'" :categories="item.categories" :title="item.title" :base-path="item.route" :all-label="item.allLabel" />
-              <ProductMegaMenu v-else-if="item.categorySource" :categories="item.categories" :title="item.title" :base-path="item.route" :all-label="item.allLabel" />
-              <NuxtLink v-else v-slot="{ href, navigate, isExactActive }" :to="item.route" custom>
-                <a
-                  :href="href"
-                  :aria-current="isExactActive && (!item.route.query || $route.query.search === item.route.query.search) ? 'page' : undefined"
-                  class="relative flex h-11 shrink-0 items-center rounded-t-lg px-1.5 text-xs font-semibold text-slate-700 transition-colors hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-teal-500 aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-teal-500 lg:px-3 lg:text-sm dark:text-[#dce9e9] dark:hover:text-[#60cec9]"
-                  @click="navigate"
-                >
-                  {{ item.title }}
-                </a>
-              </NuxtLink>
-            </template>
-          </nav>
-        </div>
-
-        <!-- Actions -->
-        <div class="flex items-center gap-1 lg:gap-2 text-action dark:text-action-light md:max-lg:min-w-0 md:max-lg:[&>:not(:first-child)]:shrink-0">
-          <!-- Search -->
-          <HeaderSearch class="md:max-lg:min-w-10 md:max-lg:[&>button]:max-w-full" />
-
-          <!-- Cart -->
-          <UTooltip text="سبد خرید" arrow :ui="actionTooltipUi">
-            <button
-              ref="cartButton"
-              class="relative flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-teal-50 dark:hover:bg-teal-950 bg-action-soft hover:bg-teal-100 dark:bg-action-soft-dark dark:text-white dark:hover:bg-teal-700"
-              aria-label="سبد خرید"
-              @click="toggleCartDropdown"
-            >
-              <UIcon name="i-heroicons-shopping-cart" class="size-6" aria-hidden="true" />
-              <span
-                v-if="cartItemsCount > 0"
-                class="absolute top-1 end-1 bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-4.5 text-center leading-none"
-              >
-                {{ cartItemsCount }}
-              </span>
-            </button>
-          </UTooltip>
-
-          <UTooltip v-if="wishlistEnabled" text="علاقه‌مندی‌ها" arrow :ui="actionTooltipUi">
-            <NuxtLink
-              to="/wishlist"
-              class="relative flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-teal-50 dark:hover:bg-teal-950"
-              :aria-label="wishlistCount ? `علاقه‌مندی‌ها، ${formatCount(wishlistCount)} مورد` : 'علاقه‌مندی‌ها'"
-            >
-              <UIcon name="i-heroicons-heart" class="size-6" aria-hidden="true" />
-              <span
-                v-if="wishlistCount > 0"
-                aria-hidden="true"
-                class="absolute top-1 end-1 min-w-4.5 rounded-full bg-red-500 px-1.5 py-0.5 text-center text-xs font-bold leading-none text-white"
-              >
-                {{ formatCount(wishlistCount) }}
-              </span>
-            </NuxtLink>
-          </UTooltip>
-
-          <!-- User Profile -->
-          <UTooltip text="حساب کاربری" arrow :ui="actionTooltipUi">
-            <button
-              class="hidden sm:flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-teal-50 dark:hover:bg-teal-950"
-              aria-label="پروفایل کاربری"
-              @click="goToPanel"
-            >
-              <UIcon name="i-heroicons-user" class="size-6" aria-hidden="true" />
-            </button>
-          </UTooltip>
-
-          <UTooltip text="پشتیبانی" arrow :ui="actionTooltipUi">
-            <NuxtLink to="/supports" class="hidden md:flex items-center gap-2 rounded-lg px-2 h-10 font-semibold hover:bg-teal-50 dark:hover:bg-teal-950">
-              <UIcon name="mdi:headset" class="size-6" aria-hidden="true" />
-              پشتیبانی
-            </NuxtLink>
-          </UTooltip>
-          <span aria-hidden="true" class="hidden md:block h-9 w-px bg-teal-200 dark:bg-teal-400" />
-
-          <!-- Dark Mode Toggle - Desktop only -->
-          <UTooltip :text="colorMode === 'dark' ? 'فعال کردن حالت روشن' : 'فعال کردن حالت تیره'" arrow :ui="actionTooltipUi">
-            <button
-              class="hidden md:flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-teal-50 dark:hover:bg-teal-950"
-              aria-label="تغییر تم"
-              @click="toggleDarkMode"
-            >
-              <UIcon
-                :name="
-                  colorMode === 'dark' ? 'i-heroicons-sun' : 'i-heroicons-moon'
-                "
-                :class="colorMode === 'dark' ? 'size-8' : 'size-7'"
-              />
-            </button>
-          </UTooltip>
         </div>
       </div>
     </div>
@@ -140,7 +114,7 @@
           v-if="cartStore.isOpen"
           ref="cartDropdown"
           dir="rtl"
-          class="fixed font-storefront w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-gray-900 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-800 z-[60]"
+          class="fixed font-dana w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-gray-900 rounded-xl shadow-2xl border border-gray-200 dark:border-gray-800 z-[60]"
           :style="cartDropdownStyle"
           @click.stop
         >
@@ -157,7 +131,7 @@
                 سبد خرید
               </h3>
               <span class="text-sm text-gray-500 dark:text-gray-400">
-                ({{ cartItemsCount }} مورد)
+                ({{ formatCount(cartItemsCount) }} مورد)
               </span>
             </div>
             <button
@@ -267,7 +241,7 @@
               @click="closeCartDropdown"
             >
               مشاهده سبد خرید
-              <UIcon name="i-heroicons-arrow-left" class="w-4 h-4 mr-2" />
+              <UIcon name="i-heroicons-arrow-left" class="w-4 h-4 ms-2" />
             </NuxtLink>
           </div>
         </div> </Transition
@@ -286,7 +260,7 @@
         <div
           v-if="mobileMenuOpen"
           dir="rtl"
-          class="fixed inset-0 z-[80] h-[100dvh] w-full font-storefront md:hidden"
+          class="fixed inset-0 z-[80] h-[100dvh] w-full font-dana md:hidden"
           @keydown.esc="closeMobileMenu"
           @click="closeMobileMenu"
         >
@@ -341,7 +315,7 @@
                   <div v-else class="mb-2">
                     <button
                       class="flex items-center justify-between w-full px-4 py-3 rounded-xl text-gray-900 dark:text-gray-100 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all"
-                      :class="item.categorySource && activeMobileDropdown === item.key ? 'bg-teal-100 text-teal-900 dark:bg-teal-900' : ''"
+                      :class="item.categorySource && activeMobileDropdown === item.key ? 'bg-brand-100 text-brand-900 dark:bg-brand-900' : ''"
                       :aria-expanded="activeMobileDropdown === item.key"
                       @click="toggleMobileDropdown(item.key)"
                     >
@@ -369,10 +343,10 @@
                     >
                       <div
                         v-if="activeMobileDropdown === item.key"
-                        :class="item.categorySource ? 'mt-2 overflow-hidden' : 'mr-4 mt-1 overflow-hidden'"
+                        :class="item.categorySource ? 'mt-2 overflow-hidden' : 'ms-4 mt-1 overflow-hidden'"
                       >
                         <template v-if="item.categorySource">
-                          <NuxtLink :to="item.route" class="mb-2 flex items-center gap-2 rounded-xl border border-teal-100 bg-teal-50 px-3 py-3 text-sm font-bold text-teal-800 hover:bg-teal-100 dark:border-teal-900 dark:bg-teal-950 dark:text-teal-300" @click="closeMobileMenu">
+                          <NuxtLink :to="item.route" class="mb-2 flex items-center gap-2 rounded-xl border border-brand-100 bg-brand-50 px-3 py-3 text-sm font-bold text-brand-800 hover:bg-brand-100 dark:border-brand-900 dark:bg-brand-900/40 dark:text-brand-300" @click="closeMobileMenu">
                             <UIcon name="i-heroicons-squares-2x2" class="size-4" />
                             {{ item.allLabel }}
                           </NuxtLink>
@@ -388,7 +362,7 @@
 
                 <!-- User Profile - Mobile only -->
                 <button
-                  class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-900 dark:text-gray-100 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all w-full text-right"
+                  class="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-900 dark:text-gray-100 hover:bg-teal-50 dark:hover:bg-teal-950 hover:text-teal-600 dark:hover:text-teal-400 transition-all w-full text-start"
                   @click="goToPanel"
                 >
                   <UIcon name="i-heroicons-user" class="w-5 h-5" />
@@ -476,8 +450,8 @@ export default {
     })
 
     const actionTooltipUi = {
-      content: 'z-[70] h-auto rounded-lg bg-teal-950 px-3 py-1.5 text-xs font-medium text-white shadow-lg ring-0',
-      arrow: 'fill-teal-950',
+      content: 'z-[70] h-auto rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-medium text-white shadow-lg ring-0',
+      arrow: 'fill-gray-900',
     }
     return { cartStore, wishlistEnabled, wishlistCount, formatCount, actionTooltipUi, categoryTree, scopedTrees, headerItems }
   },
@@ -681,7 +655,7 @@ export default {
 .mobile-menu-scroll {
   direction: ltr;
   scrollbar-width: thin;
-  scrollbar-color: #75c4bf transparent;
+  scrollbar-color: var(--color-brand-300) transparent;
 }
 
 .mobile-menu-scroll::-webkit-scrollbar {
@@ -689,7 +663,7 @@ export default {
 }
 
 .mobile-menu-scroll::-webkit-scrollbar-thumb {
-  background: #75c4bf;
+  background: var(--color-brand-300);
   border-radius: 999px;
 }
 

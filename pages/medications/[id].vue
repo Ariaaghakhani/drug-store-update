@@ -67,7 +67,7 @@
                     <div
                       class="flex w-full min-w-0 justify-center lg:flex-1"
                     >
-                      <div class="relative w-fit max-w-full overflow-hidden rounded-3xl" :class="{ 'grid aspect-square w-full place-items-center bg-gallery dark:bg-gray-800': !activeImage }">
+                      <div class="relative w-fit max-w-full overflow-hidden rounded-3xl" :class="{ 'grid aspect-square w-full place-items-center bg-gray-100 dark:bg-gray-800': !activeImage }">
                         <div v-if="discountPercent > 0" class="absolute bottom-3 start-3 z-10">
                           <UBadge color="error" variant="solid" size="lg">
                             {{ formatCount(Math.round(discountPercent)) }}٪ تخفیف
@@ -79,7 +79,7 @@
                           :title="productHeading.title"
                           :description="product.brandTitle || undefined"
                           :ui="{
-                            overlay: 'bg-gallery-overlay/90',
+                            overlay: 'bg-gray-900/90',
                             content: 'w-[calc(100%-1rem)] max-w-[49rem] overflow-auto rounded-2xl bg-default sm:w-[calc(100%-3rem)]',
                           }"
                         >
@@ -116,7 +116,7 @@
                                 />
                               </header>
 
-                              <div class="relative isolate h-[min(54dvh,27rem)] overflow-hidden rounded-xl bg-gallery dark:bg-gray-800">
+                              <div class="relative isolate h-[min(54dvh,27rem)] overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800">
                                 <img
                                   :src="activeImage.url"
                                   :alt="productHeading.title"
@@ -140,7 +140,7 @@
                                   >
                                     <UIcon name="i-heroicons-chevron-left" class="size-5" aria-hidden="true" />
                                   </button>
-                                  <p role="status" class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-gallery-ink/85 px-3 py-1 text-xs text-white">
+                                  <p role="status" class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-gray-900/85 px-3 py-1 text-xs text-white">
                                     {{ formatCount(activeImageIndex + 1) }} از {{ formatCount(images.length) }}
                                   </p>
                                 </template>
@@ -152,7 +152,7 @@
                                     v-for="(image, index) in images"
                                     :key="image.id ?? index"
                                     type="button"
-                                    class="size-14 shrink-0 overflow-hidden rounded-lg border-2 bg-gallery focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:size-18 dark:bg-gray-800"
+                                    class="size-14 shrink-0 overflow-hidden rounded-lg border-2 bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:size-18 dark:bg-gray-800"
                                     :class="index === activeImageIndex ? 'border-brand-600' : 'border-transparent opacity-75 hover:opacity-100'"
                                     :aria-label="`نمایش تصویر ${formatCount(index + 1)}`"
                                     :aria-pressed="index === activeImageIndex"
@@ -178,7 +178,7 @@
                         v-for="(image, index) in images"
                         :key="image.id ?? index"
                         type="button"
-                        class="size-16 shrink-0 overflow-hidden rounded-xl border-2 bg-gallery transition-colors focus-visible:outline-2 focus-visible:outline-brand-600 sm:size-18 xl:size-20 dark:bg-gray-800"
+                        class="size-16 shrink-0 overflow-hidden rounded-xl border-2 bg-gray-100 transition-colors focus-visible:outline-2 focus-visible:outline-brand-600 sm:size-18 xl:size-20 dark:bg-gray-800"
                         :aria-label="`نمایش تصویر ${index + 1}`"
                         :aria-pressed="index === activeImageIndex"
                         :class="index === activeImageIndex ? 'border-brand-500' : 'border-transparent hover:border-brand-300 dark:hover:border-brand-500'"
@@ -210,7 +210,7 @@
                       </UBadge>
                     </div>
                     <h1
-                      class="text-3xl font-black leading-snug text-[#172334] sm:text-4xl xl:text-5xl dark:text-white"
+                      class="text-3xl font-black leading-snug text-gray-900 sm:text-4xl xl:text-5xl dark:text-white"
                     >
                       {{ productHeading.title }}
                     </h1>
@@ -280,11 +280,11 @@
 
                       <div class="flex flex-wrap items-stretch gap-2 sm:gap-3">
                         <div v-if="canAddToCart" role="group" aria-label="تعداد برای افزودن به سبد" class="flex items-center rounded-xl border border-gray-200 dark:border-gray-700">
-                          <button type="button" aria-label="افزایش تعداد" :disabled="purchaseQuantity >= maximumQuantity" class="grid size-10 place-items-center rounded-xl text-brand-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600 disabled:opacity-40 dark:text-brand-300 dark:hover:bg-brand-950" @click="requestedQuantity = purchaseQuantity + 1">
+                          <button type="button" aria-label="افزایش تعداد" :disabled="purchaseQuantity >= maximumQuantity" class="grid size-10 place-items-center rounded-xl text-brand-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600 disabled:opacity-40 dark:text-brand-300 dark:hover:bg-brand-900/40" @click="requestedQuantity = purchaseQuantity + 1">
                             <UIcon name="i-heroicons-plus" class="size-5" aria-hidden="true" />
                           </button>
                           <output aria-live="polite" class="min-w-7 text-center font-semibold tabular-nums text-gray-900 dark:text-white">{{ formatCount(purchaseQuantity) }}</output>
-                          <button type="button" aria-label="کاهش تعداد" :disabled="purchaseQuantity <= minimumQuantity" class="grid size-10 place-items-center rounded-xl text-brand-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600 disabled:opacity-40 dark:text-brand-300 dark:hover:bg-brand-950" @click="requestedQuantity = purchaseQuantity - 1">
+                          <button type="button" aria-label="کاهش تعداد" :disabled="purchaseQuantity <= minimumQuantity" class="grid size-10 place-items-center rounded-xl text-brand-700 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-600 disabled:opacity-40 dark:text-brand-300 dark:hover:bg-brand-900/40" @click="requestedQuantity = purchaseQuantity - 1">
                             <UIcon name="i-heroicons-minus" class="size-5" aria-hidden="true" />
                           </button>
                         </div>
@@ -396,10 +396,10 @@
                           :key="section.key"
                           class="group min-w-0 rounded-xl border"
                           :class="group.key === 'safety'
-                            ? 'border-amber-200/80 bg-amber-50/80 dark:border-amber-900/60 dark:bg-amber-950/25'
+                            ? 'border-warning/30 bg-warning/10'
                             : 'border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900'"
                         >
-                          <summary class="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3.5 font-bold focus-visible:outline-2 focus-visible:outline-brand-600 [&::-webkit-details-marker]:hidden" :class="group.key === 'safety' ? 'text-amber-900 dark:text-amber-200' : 'text-gray-900 dark:text-white'">
+                          <summary class="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3.5 font-bold focus-visible:outline-2 focus-visible:outline-brand-600 [&::-webkit-details-marker]:hidden" :class="group.key === 'safety' ? 'text-warning' : 'text-gray-900 dark:text-white'">
                             <UIcon :name="INFO_ICONS[section.key]" class="size-5 shrink-0" aria-hidden="true" />
                             {{ section.title }}
                             <UIcon name="i-heroicons-chevron-down" class="ms-auto size-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
@@ -416,7 +416,7 @@
                       </h3>
                       <div class="overflow-x-auto">
                         <table aria-labelledby="product-ingredients-heading" class="w-full min-w-md text-sm">
-                          <thead class="bg-brand-50 text-brand-800 dark:bg-brand-950/30 dark:text-brand-200">
+                          <thead class="bg-brand-50 text-brand-800 dark:bg-brand-900/30 dark:text-brand-200">
                             <tr>
                               <th scope="col" class="px-4 py-3 text-start">نام ماده</th>
                               <th scope="col" class="px-4 py-3 text-start">مقدار در هر وعده</th>
@@ -430,7 +430,7 @@
                               <td class="whitespace-nowrap px-4 py-3 font-medium tabular-nums">{{ formatIngredientNumber(row.amountPerServing) }}</td>
                               <td class="px-4 py-3">{{ row.unit }}</td>
                               <td class="px-4 py-3">
-                                <span v-if="row.dailyValuePercent != null" class="inline-flex rounded-full bg-brand-50 px-2.5 py-0.5 font-semibold tabular-nums text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">
+                                <span v-if="row.dailyValuePercent != null" class="inline-flex rounded-full bg-brand-50 px-2.5 py-0.5 font-semibold tabular-nums text-brand-700 dark:bg-brand-900/50 dark:text-brand-300">
                                   {{ formatIngredientNumber(row.dailyValuePercent) }}٪
                                 </span>
                                 <span v-else class="text-gray-500 dark:text-gray-400">—</span>

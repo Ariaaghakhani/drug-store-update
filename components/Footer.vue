@@ -1,18 +1,19 @@
 <template>
   <footer
-    dir="rtl" class="mx-auto mt-6 mb-4 w-[calc(100%_-_1rem)] max-w-[82rem] rounded-3xl border border-brand-200 bg-brand-50 py-7 text-slate-700 transition-colors sm:w-[calc(100%_-_2rem)] lg:mb-6 lg:py-9 dark:border-brand-900 dark:bg-slate-950 dark:text-slate-300"
+    dir="rtl"
+    class="bg-gray-900 dark:bg-gray-950 text-gray-400 py-12 lg:py-16 transition-colors duration-300"
   >
     <div class="max-w-7xl mx-auto px-4 lg:px-8">
       <ClientOnly>
-      <div class="relative mb-7 flex min-h-[11rem] flex-wrap items-center justify-between gap-6 overflow-hidden rounded-2xl border border-brand-200 bg-gradient-to-l from-brand-200 to-brand-50 px-4 py-2 dark:border-brand-800 dark:bg-brand-900 dark:bg-none sm:flex-nowrap sm:px-7">
-        <div class="relative z-10 text-right">
-          <h2 class="text-2xl font-black text-brand-900 dark:text-brand-100 sm:text-3xl">نیاز به مشاوره دارید؟</h2>
-          <p class="mt-2 text-sm font-medium text-brand-900 dark:text-brand-100">با داروساز یا پشتیبانی ما صحبت کنید</p>
+      <div class="relative mb-7 flex min-h-[11rem] flex-wrap items-center justify-between gap-6 overflow-hidden rounded-2xl border border-brand-800 bg-gradient-to-l from-brand-700 to-brand-900 px-4 py-2 sm:flex-nowrap sm:px-7">
+        <div class="relative z-10 text-start">
+          <h2 class="text-2xl font-black text-white sm:text-3xl">نیاز به مشاوره دارید؟</h2>
+          <p class="mt-2 text-sm font-medium text-brand-100">با داروساز یا پشتیبانی ما صحبت کنید</p>
         </div>
         <div class="flex items-center gap-2 sm:gap-6">
           <div class="relative hidden h-40 w-64 shrink-0 sm:block" aria-hidden="true">
-            <div class="absolute top-1/2 left-1/2 size-[11.5rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-600/25 dark:border-white/15"></div>
-            <div class="absolute top-1/2 left-1/2 size-32 -translate-x-1/2 -translate-y-1/2 rounded-full border border-brand-600/35 dark:border-white/20"></div>
+            <div class="absolute top-1/2 left-1/2 size-[11.5rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15"></div>
+            <div class="absolute top-1/2 left-1/2 size-32 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20"></div>
             <svg viewBox="0 0 260 160" class="relative size-full overflow-visible">
               <defs>
                 <linearGradient id="footer-pill-white" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#fff" /><stop offset="1" stop-color="#d5eeea" /></linearGradient>
@@ -36,21 +37,21 @@
             </svg>
           </div>
           <div class="relative z-10 flex w-full min-w-52 flex-col gap-3 sm:w-60">
-            <NuxtLink to="/contact" class="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-full bg-brand-400 px-5 text-sm font-bold text-brand-950 transition-colors hover:bg-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700"><UIcon name="i-heroicons-chat-bubble-left-right" class="size-5" aria-hidden="true" />ارسال پیام</NuxtLink>
-            <a v-if="contactPhone" :href="phoneHref" class="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-full border border-brand-700/50 px-4 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-100/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700 dark:border-brand-300/50 dark:text-brand-100 dark:hover:bg-brand-800/40"><UIcon name="i-heroicons-phone" class="size-5" aria-hidden="true" /><bdi dir="ltr">{{ contactPhone }}</bdi></a>
+            <NuxtLink to="/contact" class="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-full bg-brand-400 px-5 text-sm font-bold text-brand-900 transition-colors hover:bg-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300"><UIcon name="i-heroicons-chat-bubble-left-right" class="size-5" aria-hidden="true" />ارسال پیام</NuxtLink>
+            <a v-if="contactPhone" :href="phoneHref" class="inline-flex min-h-[3.25rem] items-center justify-center gap-2 rounded-full border border-white/40 px-4 text-sm font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300"><UIcon name="i-heroicons-phone" class="size-5" aria-hidden="true" /><bdi dir="ltr">{{ toFaDigits(contactPhone) }}</bdi></a>
           </div>
         </div>
       </div>
       </ClientOnly>
       <!-- Footer Top -->
       <div
-        class="mb-5 grid grid-cols-1 items-start gap-6 border-b border-brand-200 pb-6 sm:grid-cols-2 lg:grid-cols-[1.15fr_0.75fr_0.75fr_1.35fr] lg:gap-8 dark:border-brand-900"
+        class="mb-8 grid grid-cols-1 items-start gap-8 border-b border-gray-800 pb-8 sm:grid-cols-2 lg:grid-cols-[1.15fr_0.75fr_0.75fr_1.35fr] lg:mb-12 lg:gap-12 lg:pb-12 dark:border-gray-900"
       >
         <!-- Brand Section -->
         <div class="sm:col-span-2 lg:col-span-1">
           <NuxtLink to="/" aria-label="صفحه اصلی" class="inline-flex mb-4 rounded-lg">
             <img v-if="logoUrl" :src="logoUrl" alt="لوگوی فروشگاه" class="h-12 max-w-36 rounded-lg bg-white object-contain p-1.5" />
-            <BrandLogo v-else />
+            <BrandLogo v-else force-dark />
           </NuxtLink>
           <p class="mb-5 max-w-sm text-sm leading-7">
             داروخانه آنلاین قابل اعتماد شما که راه‌حل‌های سلامت و تندرستی را با
@@ -65,10 +66,10 @@
                 :aria-label="social.accessibleLabel"
                 :target="social.url ? '_blank' : undefined"
                 :rel="social.url ? 'noopener noreferrer' : undefined"
-                class="peer grid size-10 place-items-center rounded-xl border transition-colors focus-visible:outline-2 focus-visible:outline-teal-300"
+                class="peer grid size-10 place-items-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-teal-300"
                 :class="social.url
-                  ? 'border-brand-200 bg-brand-100/60 text-brand-800 hover:border-brand-500 hover:bg-brand-200 dark:border-brand-800 dark:bg-brand-900/40 dark:text-brand-300 dark:hover:bg-brand-800'
-                  : 'cursor-default border-brand-200/70 bg-brand-100/40 text-brand-700/80 dark:border-brand-900 dark:bg-brand-900/25 dark:text-brand-300/70'"
+                  ? 'text-gray-400 hover:bg-teal-950 hover:text-teal-400'
+                  : 'cursor-default text-gray-600'"
               >
                 <svg viewBox="0 0 24 24" class="size-5 fill-current" aria-hidden="true">
                   <path :d="social.icon" />
@@ -76,7 +77,7 @@
               </component>
               <span
                 aria-hidden="true"
-                class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-max max-w-36 -translate-x-1/2 rounded-lg bg-teal-950 px-3 py-1.5 text-center text-xs font-medium text-white shadow-lg after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-x-4 after:border-t-4 after:border-x-transparent after:border-t-teal-950 peer-hover:block peer-focus-visible:block"
+                class="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 hidden w-max max-w-36 -translate-x-1/2 rounded-lg bg-gray-800 px-3 py-1.5 text-center text-xs font-medium text-white shadow-lg after:absolute after:top-full after:left-1/2 after:-translate-x-1/2 after:border-x-4 after:border-t-4 after:border-x-transparent after:border-t-gray-800 peer-hover:block peer-focus-visible:block"
               >
                 {{ social.accessibleLabel }}
               </span>
@@ -86,12 +87,12 @@
 
         <!-- Quick Links -->
         <div>
-          <h3 class="mb-4 text-base font-bold text-slate-950 dark:text-white">دسترسی سریع</h3>
+          <h3 class="mb-4 text-base font-bold text-white">دسترسی سریع</h3>
           <ul class="space-y-3">
             <li>
               <NuxtLink
                 to="/upload"
-                class="inline-block text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+                class="inline-block text-sm transition-colors hover:text-teal-400"
               >
                 بارگذاری نسخه
               </NuxtLink>
@@ -99,7 +100,7 @@
             <li>
               <NuxtLink
                 to="/search"
-                class="inline-block text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+                class="inline-block text-sm transition-colors hover:text-teal-400"
               >
                 جستجوی دارو
               </NuxtLink>
@@ -107,7 +108,7 @@
             <li>
               <NuxtLink
                 to="/products"
-                class="inline-block text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+                class="inline-block text-sm transition-colors hover:text-teal-400"
               >
                 محصولات سلامت
               </NuxtLink>
@@ -115,14 +116,14 @@
             <li>
               <NuxtLink
                 to="/blog"
-                class="inline-block text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+                class="inline-block text-sm transition-colors hover:text-teal-400"
               >
                 وبلاگ سلامتی
               </NuxtLink>
             </li>
             <li>
               <button type="button" @click="chatStore.openChat()"
-                class="inline-block text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+                class="inline-block text-sm transition-colors hover:text-teal-400"
               >دستیار هوشمند</button>
             </li>
           </ul>
@@ -130,12 +131,12 @@
 
         <!-- Support -->
         <div>
-          <h3 class="mb-4 text-base font-bold text-slate-950 dark:text-white">پشتیبانی</h3>
+          <h3 class="mb-4 text-base font-bold text-white">پشتیبانی</h3>
           <ul class="space-y-3">
             <li>
               <NuxtLink
                 to="/help"
-                class="inline-block text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+                class="inline-block text-sm transition-colors hover:text-teal-400"
               >
                 مرکز راهنمایی
               </NuxtLink>
@@ -143,7 +144,7 @@
             <li>
               <NuxtLink
                 to="/contact"
-                class="inline-block text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+                class="inline-block text-sm transition-colors hover:text-teal-400"
               >
                 تماس با داروساز
               </NuxtLink>
@@ -151,7 +152,7 @@
             <li>
               <NuxtLink
                 to="/track-order"
-                class="inline-block text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+                class="inline-block text-sm transition-colors hover:text-teal-400"
               >
                 پیگیری سفارش
               </NuxtLink>
@@ -159,7 +160,7 @@
             <li>
               <NuxtLink
                 to="/returns"
-                class="inline-block text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+                class="inline-block text-sm transition-colors hover:text-teal-400"
               >
                 بازگشت کالا
               </NuxtLink>
@@ -167,7 +168,7 @@
             <li>
               <NuxtLink
                 to="/privacy"
-                class="inline-block text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+                class="inline-block text-sm transition-colors hover:text-teal-400"
               >
                 حریم خصوصی
               </NuxtLink>
@@ -175,36 +176,36 @@
           </ul>
         </div>
 
-        <div class="min-w-0 rounded-2xl border border-brand-200 bg-brand-100/40 p-4 sm:p-5 dark:border-brand-800 dark:bg-brand-900/25">
-          <h3 class="mb-4 text-base font-bold text-slate-950 dark:text-white">تماس با ما</h3>
+        <div class="min-w-0 rounded-2xl border border-gray-800 bg-gray-800/40 p-4 sm:p-5">
+          <h3 class="mb-4 text-base font-bold text-white">تماس با ما</h3>
           <ul v-if="contactPhone || contactEmail || address || location || workingHours" class="space-y-3 text-sm leading-6">
             <li v-if="contactPhone" class="flex items-start gap-3">
-              <UIcon name="i-heroicons-phone" class="size-5 shrink-0 text-brand-800 dark:text-brand-300" aria-hidden="true" />
-              <a :href="`tel:${contactPhone.replace(/[^+0-9]/g, '')}`" dir="ltr" class="hover:text-brand-800 dark:hover:text-brand-300">
-                {{ contactPhone }}
+              <UIcon name="i-heroicons-phone" class="size-5 shrink-0 text-teal-400" aria-hidden="true" />
+              <a :href="`tel:${contactPhone.replace(/[^+0-9]/g, '')}`" dir="ltr" class="hover:text-teal-400">
+                {{ toFaDigits(contactPhone) }}
               </a>
             </li>
             <li v-if="contactEmail" class="flex min-w-0 items-start gap-3">
-              <UIcon name="i-heroicons-envelope" class="size-5 shrink-0 text-brand-800 dark:text-brand-300" aria-hidden="true" />
-              <a :href="`mailto:${contactEmail}`" dir="ltr" class="break-all hover:text-brand-800 dark:hover:text-brand-300">
+              <UIcon name="i-heroicons-envelope" class="size-5 shrink-0 text-teal-400" aria-hidden="true" />
+              <a :href="`mailto:${contactEmail}`" dir="ltr" class="break-all hover:text-teal-400">
                 {{ contactEmail }}
               </a>
             </li>
             <li v-if="address || location" class="flex items-start gap-3">
-              <UIcon name="i-heroicons-map-pin" class="size-5 shrink-0 text-brand-800 dark:text-brand-300" aria-hidden="true" />
+              <UIcon name="i-heroicons-map-pin" class="size-5 shrink-0 text-teal-400" aria-hidden="true" />
               <div class="min-w-0 space-y-1">
-                <p v-if="address" class="whitespace-pre-line break-words">{{ address }}</p>
-                <NuxtLink v-if="location" to="/contact#store-location" class="font-medium text-brand-800 hover:underline dark:text-brand-300">
+                <p v-if="address" class="whitespace-pre-line break-words">{{ toFaDigits(address) }}</p>
+                <NuxtLink v-if="location" to="/contact#store-location" class="font-medium text-teal-400 hover:underline">
                   نقشه و مسیریابی
                 </NuxtLink>
               </div>
             </li>
             <li v-if="workingHours" class="flex items-start gap-3">
-              <UIcon name="i-heroicons-clock" class="size-5 shrink-0 text-brand-800 dark:text-brand-300" aria-hidden="true" />
-              <span class="whitespace-pre-line break-words">{{ workingHours }}</span>
+              <UIcon name="i-heroicons-clock" class="size-5 shrink-0 text-teal-400" aria-hidden="true" />
+              <span class="whitespace-pre-line break-words">{{ toFaDigits(workingHours) }}</span>
             </li>
           </ul>
-          <NuxtLink v-else to="/contact" class="text-sm font-medium text-brand-800 hover:underline dark:text-brand-300">
+          <NuxtLink v-else to="/contact" class="text-sm font-medium text-teal-400 hover:underline">
             راه‌های ارتباطی
           </NuxtLink>
         </div>
@@ -212,32 +213,32 @@
 
       <!-- Footer Bottom -->
       <div
-        class="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-right"
+        class="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-start"
       >
-        <p class="text-sm text-slate-600 dark:text-slate-400">
+        <p class="text-sm text-gray-400">
           © {{ copyrightYear }}<template v-if="profile?.storeName"> {{ profile.storeName }}.</template> تمام حقوق محفوظ است.
           <template v-if="profile?.pharmacyLicenseNumber">
-            · شماره پروانه داروخانه: <bdi>{{ profile.pharmacyLicenseNumber }}</bdi>
+            · شماره پروانه داروخانه: <bdi>{{ toFaDigits(profile.pharmacyLicenseNumber) }}</bdi>
           </template>
         </p>
         <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
           <NuxtLink
             to="/terms"
-            class="text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+            class="text-sm transition-colors hover:text-teal-400"
           >
             شرایط استفاده
           </NuxtLink>
-          <span class="text-brand-400 dark:text-brand-700" aria-hidden="true">•</span>
+          <span class="text-gray-700" aria-hidden="true">•</span>
           <NuxtLink
             to="/privacy"
-            class="text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+            class="text-sm transition-colors hover:text-teal-400"
           >
             حریم خصوصی
           </NuxtLink>
-          <span class="text-brand-400 dark:text-brand-700" aria-hidden="true">•</span>
+          <span class="text-gray-700" aria-hidden="true">•</span>
           <NuxtLink
             to="/accessibility"
-            class="text-sm transition-colors hover:text-brand-800 hover:underline dark:hover:text-brand-300"
+            class="text-sm transition-colors hover:text-teal-400"
           >
             دسترسی‌پذیری
           </NuxtLink>
@@ -248,10 +249,10 @@
 </template>
 
 <script setup>
-import { useChatStore } from '~/stores/chat'
-const chatStore = useChatStore()
 import { mdiInstagram, mdiSend, mdiWhatsapp } from '@mdi/js'
+import { useChatStore } from '~/stores/chat'
 
+const chatStore = useChatStore()
 const { $api } = useNuxtApp()
 const { profile } = useStoreProfile()
 const copyrightYear = useState('footer-copyright-year', () => new Intl.DateTimeFormat('fa-IR', {
@@ -271,6 +272,9 @@ function webLink(value) {
     return null
   }
 }
+
+// Store-entered text can hold Latin digits; Dana draws them as typed
+const toFaDigits = (value) => String(value).replace(/[0-9]/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[digit])
 
 const logoUrl = computed(() => {
   const value = about.value?.logoUrl?.trim()

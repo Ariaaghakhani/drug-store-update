@@ -25,3 +25,4 @@ None declare `<slot/>`s — all render `<NuxtPage />` directly (standard Nuxt la
 - `auth.vue` deliberately omits `dir="rtl"`/`font-dana` — a new auth-flow page expecting RTL globally won't get it from this layout.
 
 Last synced: 2026-10-29 (default.vue ordering-closed banner)
+- **(2026-12-28)** `default.vue` uses `font-dana` (the storefront-only Vazirmatn font was removed) and mounts `ChatbotWidget` on every storefront page.

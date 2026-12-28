@@ -1,8 +1,8 @@
 <template>
-  <section v-if="status !== 'unavailable' && (status !== 'ready' || categories.length > 0) && categoryIds?.length !== 0" aria-labelledby="product-categories-heading" class="rounded-2xl bg-mint dark:bg-mint-dark px-4 py-4 sm:px-6 sm:py-5">
-    <div class="mb-5 flex items-center justify-between gap-4">
-      <h2 id="product-categories-heading" class="text-xl font-black text-ink sm:text-2xl dark:text-ink-inverse">دسته‌بندی محصولات</h2>
-      <UButton color="neutral" variant="soft" trailing-icon="i-heroicons-arrow-left" to="/medications">مشاهده همه</UButton>
+  <section v-if="status !== 'unavailable' && (status !== 'ready' || categories.length > 0) && categoryIds?.length !== 0" aria-labelledby="product-categories-heading" class="py-12" :class="alternate ? 'bg-gray-50 dark:bg-gray-900/50 rounded-3xl px-4 sm:px-6 lg:px-12 my-4' : ''">
+    <div class="mb-8 flex items-center justify-between gap-4">
+      <h2 id="product-categories-heading" class="text-2xl font-black text-gray-900 lg:text-3xl dark:text-white">دسته‌بندی <span class="text-brand-500 dark:text-brand-400">محصولات</span></h2>
+      <UButton color="neutral" variant="soft" trailing-icon="i-heroicons-arrow-left" to="/medications" class="shrink-0">مشاهده همه</UButton>
     </div>
     <!-- Loading -->
     <div v-if="status === 'loading' || status === 'idle'" class="flex gap-4 overflow-hidden">
@@ -49,7 +49,7 @@
             v-for="category in categories"
             :key="category.id"
             :to="`/medications?categoryId=${category.id}`"
-            class="min-w-0 snap-start px-2 py-3 rounded-xl bg-white dark:bg-[#18302D] hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-all group"
+            class="min-w-0 snap-start px-2 py-3 rounded-xl bg-white dark:bg-transparent hover:bg-brand-50 dark:hover:bg-brand-900/20 transition-all group"
           >
             <span class="flex flex-col items-center gap-2">
               <span
@@ -93,7 +93,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 const { tree, status, load } = useStoreCategories()
 
 const capsuleArtwork = useRuntimeConfig().public.TENANT_ID === 'capsule-pharmacy'
-const props = defineProps({ categoryIds: { type: Array, default: null }, alternateDark: { type: Boolean, default: false } })
+const props = defineProps({ categoryIds: { type: Array, default: null }, alternate: { type: Boolean, default: false } })
 const orderedCategories = computed(() => {
   if (props.categoryIds === null) return tree.value
   const byId = new Map(tree.value.map((category) => [String(category.id), category]))

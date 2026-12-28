@@ -16,7 +16,7 @@
               <UButton size="xs" variant="ghost" icon="i-heroicons-arrow-down" :aria-label="'انتقال به پایین: ' + HOME_SECTION_LABELS[key]" :disabled="disabled || index === layout.sectionOrder.length - 1" @click="move('sectionOrder', layout.sectionOrder, index, 1)" />
             </div>
           </div>
-          <div v-if="HOME_PRODUCT_SECTION_KEYS.includes(key)" class="space-y-2 pr-6">
+          <div v-if="HOME_PRODUCT_SECTION_KEYS.includes(key)" class="space-y-2 ps-6">
             <UFormField label="نوع نمایش">
               <USelect :model-value="layout.displayModes[key]" :items="displayModeItems" :disabled="disabled" :aria-label="'نوع نمایش ' + HOME_SECTION_LABELS[key]" class="w-full" @update:model-value="setDisplayMode(key, $event)" />
             </UFormField>

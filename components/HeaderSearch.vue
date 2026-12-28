@@ -4,27 +4,27 @@
       v-if="!banner"
       text="جست‌وجوی دارو و محصولات"
       arrow
-      :ui="{ content: 'z-[70] h-auto rounded-lg bg-teal-950 px-3 py-1.5 text-xs font-medium text-white shadow-lg ring-0', arrow: 'fill-teal-950' }"
+      :ui="{ content: 'z-[70] h-auto rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-medium text-white shadow-lg ring-0', arrow: 'fill-gray-900' }"
     >
       <button
         type="button"
-        class="h-10 w-10 md:w-56 lg:w-64 flex items-center justify-between px-3 rounded-xl border border-gray-200 dark:border-gray-600 text-teal-700 dark:text-teal-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
+        class="w-10 h-10 flex items-center justify-center rounded-lg text-gray-600 dark:text-gray-300 hover:text-teal-500 dark:hover:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950 transition-all"
         aria-label="جستجو"
         :aria-expanded="open"
         @click="toggle"
       >
-        <span class="hidden md:block text-sm truncate">جست‌وجوی دارو و محصولات</span><UIcon :name="open ? 'i-heroicons-x-mark' : 'i-heroicons-magnifying-glass'" class="w-5 h-5" />
+        <UIcon :name="open ? 'i-heroicons-x-mark' : 'i-heroicons-magnifying-glass'" class="w-5 h-5" />
       </button>
     </UTooltip>
 
-    <form v-else role="search" class="flex h-12 items-center gap-2 rounded-full border border-gray-300 bg-white px-4 text-slate-700 focus-within:ring-2 focus-within:ring-teal-500 dark:border-slate-500 dark:bg-gray-900 dark:text-slate-100" @submit.prevent="submit">
+    <form v-else role="search" class="flex h-12 items-center gap-2 rounded-full border border-gray-300 bg-white px-4 text-gray-700 focus-within:ring-2 focus-within:ring-brand-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100" @submit.prevent="submit">
       <button type="submit" class="grid size-8 shrink-0 place-items-center rounded-full" aria-label="جست‌وجو">
         <UIcon name="i-heroicons-magnifying-glass" class="size-6" aria-hidden="true" />
       </button>
       <input
         v-model="query"
         type="search"
-        class="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-600 dark:placeholder:text-slate-300"
+        class="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-600 dark:placeholder:text-gray-300"
         placeholder="جست‌وجوی دارو و محصولات"
         aria-label="جست‌وجوی دارو و محصولات"
         autocomplete="off"
@@ -39,7 +39,7 @@
       <div
         v-if="open && (!banner || text.length >= MIN_CHARS)"
         :class="banner ? 'absolute inset-x-0 top-full mt-2' : 'fixed inset-x-4 top-18 sm:absolute sm:inset-x-auto sm:top-full sm:end-0 sm:mt-2 sm:w-96'"
-        class="z-50 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-xl p-3 font-storefront"
+        class="z-50 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 shadow-xl p-3 font-dana"
         dir="rtl"
       >
         <form v-if="!banner" @submit.prevent="submit">

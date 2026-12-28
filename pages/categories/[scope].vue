@@ -8,8 +8,8 @@
     <div v-if="pending" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"><USkeleton v-for="i in 6" :key="i" class="h-28 rounded-xl" /></div>
     <div v-else-if="error" class="rounded-xl border p-6 text-center"><p>دریافت دسته‌بندی‌ها ناموفق بود.</p><UButton class="mt-3" variant="soft" @click="refresh()">تلاش دوباره</UButton></div>
     <div v-else-if="visible.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <NuxtLink v-for="category in visible" :key="category.id" :to="{ path: route.path, query: { categoryId: String(category.id) } }" class="flex items-center gap-3 rounded-xl border border-teal-100 bg-white p-4 hover:bg-teal-50 dark:border-teal-900 dark:bg-gray-800 dark:hover:bg-teal-950">
-        <span class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-900 dark:text-teal-200">
+      <NuxtLink v-for="category in visible" :key="category.id" :to="{ path: route.path, query: { categoryId: String(category.id) } }" class="flex items-center gap-3 rounded-xl border border-brand-100 bg-white p-4 hover:bg-brand-50 dark:border-brand-900 dark:bg-gray-800 dark:hover:bg-brand-900/40">
+        <span class="grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900 dark:text-brand-200">
           <img v-if="category.imageUrl" :src="category.imageUrl" alt="" class="size-full object-contain" />
           <CategoryMenuIcon v-else :name="category.name" class="size-8" />
         </span>

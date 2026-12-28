@@ -1,10 +1,10 @@
 <template>
-  <section v-if="loading || failed || displayedBrands.length > 0" class="rounded-2xl border border-line-soft bg-white px-4 py-4 sm:px-6 sm:py-5 dark:border-line-soft-dark dark:bg-card-dark">
-    <div class="flex items-center justify-between mb-4 gap-4">
-      <h2 class="text-2xl lg:text-3xl font-black text-ink dark:text-ink-inverse">
-        برندهای محبوب
+  <section v-if="loading || failed || displayedBrands.length > 0" class="py-12" :class="alternate ? 'bg-gray-50 dark:bg-gray-900/50 rounded-3xl px-4 sm:px-6 lg:px-12 my-4' : ''">
+    <div class="flex items-center justify-between mb-8 gap-4">
+      <h2 class="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white">
+        برندهای <span class="text-brand-500 dark:text-brand-400">محبوب</span>
       </h2>
-      <UButton color="neutral" variant="soft" trailing-icon="i-heroicons-arrow-left" to="/brands">مشاهده همه</UButton>
+      <UButton color="neutral" variant="soft" trailing-icon="i-heroicons-arrow-left" to="/brands" class="shrink-0">مشاهده همه</UButton>
     </div>
 
     <div class="relative">
@@ -28,7 +28,7 @@
             v-for="brand in displayedBrands"
             :key="brand.id"
             :to="`/brands/${brand.id}`"
-            class="shrink-0 w-36 h-28 rounded-xl bg-white dark:bg-[#20423D] border border-gray-200 dark:border-[#2B4D49] hover:border-brand-300 dark:hover:border-brand-500 hover:shadow-md transition-all flex flex-col items-center justify-center gap-2 p-3"
+            class="shrink-0 w-36 h-28 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-brand-300 dark:hover:border-brand-500 hover:shadow-md transition-all flex flex-col items-center justify-center gap-2 p-3"
           >
             <img
               v-if="brand.logoUrl"
@@ -58,7 +58,7 @@
 // two can be told apart.
 import { readHomeLayout } from '@/utils/homeLayout'
 
-defineProps({ alternateDark: { type: Boolean, default: false } })
+defineProps({ alternate: { type: Boolean, default: false } })
 const { $api } = useNuxtApp()
 const { profile } = useStoreProfile()
 const selectedBrandIds = computed(() => readHomeLayout(profile.value?.homeLayout).brandIds)
