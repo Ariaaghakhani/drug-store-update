@@ -4,7 +4,7 @@
  */
 export default (apiCaller) => ({
   askDrugAssistant(question, drug) {
-    return apiCaller.post('api/medical/assistant/ask', { data: { question, drug } })
+    return apiCaller.post('api/medical/assistant/ask', { data: { question, drug }, timeout: 130000, retry: 0 })
   },
 
   // ========== PATIENTS ==========

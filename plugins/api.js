@@ -55,6 +55,8 @@ export const apiCaller = (apiCallerInstances, nuxtApp) => {
     if (method !== 'get') fetchOptions.body = config.data || undefined
     // 'blob' for file downloads (PDF/attachments); onResponse then wraps the Blob as { data: Blob }
     if (config.responseType) fetchOptions.responseType = config.responseType
+    if (config.timeout) fetchOptions.timeout = config.timeout
+    if (config.retry !== undefined) fetchOptions.retry = config.retry
 
     try {
       return await apiCallerInstance(url, fetchOptions)

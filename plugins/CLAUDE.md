@@ -35,3 +35,4 @@ Registers Nuxt 3 app plugins that bootstrap app-wide singletons before component
 - No token-expiry handling here; `utils/auth.js` references `tokenGeneratedAtLocalStorageKey` but it isn't set or checked anywhere in these plugin files.
 
 Last synced: 2026-11-10 (api.js: `config.responseType` pass-through for blob downloads + responseType in the GET de-dupe key; workflow 202 `pending` handling; earlier 2026-10-27 refresh-token rotation + credentials:'include')
+- **(2026-12-28)** `request()` passes an optional `config.timeout` (ms) and `config.retry` through to `$fetch`; only `medical.askDrugAssistant` uses them today.

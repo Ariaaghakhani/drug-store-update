@@ -337,6 +337,8 @@ Layout order (RTL): image (`aspect-square rounded-xl bg-gray-100`, `object-cover
 
 ### Chatbot (`ChatbotWidget.vue`)
 - Floating `brand-500` pill bottom-right; opens a rounded panel. Its scoped CSS uses `var(--color-brand-*)` / `var(--color-gray-*)`, never hex.
+- **Drug answers:** an assistant answer opens with `text-xs font-bold text-brand-600` «پاسخ درباره‌ی: <drug>» (the name in `<bdi>`). Field errors show under their field as `text-xs font-bold text-error`. While an answer loads, a spinning `i-heroicons-arrow-path` status line says it can take up to a minute.
+- **Drug question chips:** in the AI drug-question mode, once the drug name field holds a name (Persian or English), a «سؤال آماده درباره <name>» row of `chat-link` chips appears under it (uses, dose, side effects, interactions, pregnancy and breastfeeding, storage, each with a heroicon). A tap fills the question field with a ready Persian question that names the drug and focuses it; nothing is sent until the user presses send. The chip whose question is in the field shows the pressed outline.
 - Header bar `bg-brand-500 text-white`; user bubbles `bg-brand-500 text-white` (justify-start in RTL), bot bubbles `bg-white dark:bg-gray-800` (justify-end).
 - Typing indicator: three `animate-bounce` dots.
 - Supports product recommendation cards and suggested-action buttons inside messages.

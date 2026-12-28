@@ -10,6 +10,24 @@ export const starterQuestions = [
 ]
 
 const link = (label, to) => ({ label, to })
+
+const DRUG_ERROR_TEXT = {
+  400: 'دارو پیدا نشد یا ورودی نامعتبر است. نام دارو را بررسی کنید.',
+  429: 'سقف پرسش امروز پر شده یا در یک دقیقه پرسش زیادی فرستاده‌اید. کمی بعد دوباره امتحان کنید.',
+  503: 'دستیار دارویی موقتاً در دسترس نیست. لطفاً کمی بعد دوباره تلاش کنید.',
+  default: 'دستیار دارویی فعلاً در دسترس نیست. لطفاً بعداً دوباره تلاش کنید.',
+}
+
+function fieldErrorsOf(validationErrors) {
+  const errors = {}
+  const add = (field, message) => {
+    const text = Array.isArray(message) ? message.join('، ') : message
+    if (field && text) errors[field] = errors[field] ? errors[field] + '، ' + text : String(text)
+  }
+  if (Array.isArray(validationErrors)) validationErrors.forEach((item) => add(item?.field, item?.message ?? item?.defaultMessage))
+  else if (validationErrors && typeof validationErrors === 'object') Object.entries(validationErrors).forEach(([field, message]) => add(field, message))
+  return errors
+}
 const welcome = () => ({ id: 'welcome', role: 'assistant', content: 'سلام! به دستیار داروخانه کپسول خوش آمدید. برای پیدا کردن محصولات، راهنمای خرید، پیگیری سفارش و ارتباط با داروساز در خدمت شما هستم.', timestamp: new Date() })
 
 export const useChatStore = defineStore('chat', {
@@ -30,31 +48,32 @@ export const useChatStore = defineStore('chat', {
     async sendMessage(content, drug = null) {
       const { $api } = useNuxtApp()
       content = content.trim()
-      if (!content || this.isTyping) return
+      if (!content || this.isTyping) return { ok: false }
       this.initSession()
       const session = this.currentSession
       session.messages.push({ id: crypto.randomUUID(), role: 'user', content: drug ? drug + ' — ' + content : content, timestamp: new Date() })
       this.isTyping = true
+      let outcome = { ok: true }
       try {
         await new Promise(resolve => setTimeout(resolve, 300))
-        if (this.currentSession !== session) return
+        if (this.currentSession !== session) return { ok: false }
         let response = this.getContextualResponse(content)
         if (drug) {
           try {
             const result = await $api.medical.askDrugAssistant(content, drug)
             const answer = result.data.data
-            response = { content: answer.answer, sourceUrl: answer.sourceUrl, remaining: answer.remaining }
+            response = { content: answer.answer, recognizedDrug: answer.drug, sourceUrl: answer.sourceUrl, remaining: answer.remaining, limit: answer.limit }
           } catch (error) {
             const status = error?.response?.status
-            response = { content: error?.response?.data?.message || (status === 401
-              ? 'برای پرسش دارویی وارد حساب کاربری شوید.'
-              : 'دستیار دارویی فعلاً در دسترس نیست. لطفاً بعداً دوباره تلاش کنید.'),
-              suggestedActions: [link('ارتباط با داروساز', '/contact')] }
+            const body = error?.response?.data
+            response = { content: body?.message || DRUG_ERROR_TEXT[status] || DRUG_ERROR_TEXT.default, suggestedActions: [link('ارتباط با داروساز', '/contact')] }
+            outcome = { ok: false, fieldErrors: status === 400 ? fieldErrorsOf(body?.data?.validationErrors) : {} }
           }
         }
         session.messages.push({ id: crypto.randomUUID(), role: 'assistant', ...response, timestamp: new Date() })
         session.updatedAt = new Date()
         this.saveToStorage()
+        return outcome
       } finally {
         this.isTyping = false
       }
