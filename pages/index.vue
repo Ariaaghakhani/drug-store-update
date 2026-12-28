@@ -14,5 +14,5 @@
 </template>
 
 <script setup>
-useSeoMeta({ title: '7285141' })
+useSeoMeta({ title: '۷۲۸۵۱۴۱' })
 </script>
