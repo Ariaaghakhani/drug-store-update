@@ -10,6 +10,8 @@
       </div>
     </div>
 
+    <DashboardShortcuts />
+
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <UCard :ui="{ body: 'p-4 sm:p-5' }" class="min-w-0">
         <div class="flex items-center justify-between gap-2"><span class="text-xs text-gray-500 dark:text-gray-400">درآمد این ماه</span><span class="grid size-9 place-items-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300"><UIcon name="i-heroicons-banknotes" class="size-5" /></span></div>

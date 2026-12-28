@@ -9,20 +9,9 @@
           خلاصه وضعیت کلی فروشگاه
         </p>
       </div>
-      <nav aria-label="دسترسی سریع" class="flex flex-wrap gap-2">
-        <UButton
-          v-for="link in quickLinks"
-          :key="link.to"
-          :to="link.to"
-          :icon="link.icon"
-          color="neutral"
-          variant="soft"
-          size="md"
-        >
-          {{ link.label }}
-        </UButton>
-      </nav>
     </div>
+
+    <DashboardShortcuts />
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       <UCard v-for="stat in summaryStats" :key="stat.key" :ui="{ body: 'p-4 sm:p-5' }">
@@ -182,13 +171,6 @@ const { summary, summaryPending, lowStock, lowStockPending, expiringGoods, expir
   useAdminDashboard()
 
 const { formatCount, formatPrice } = useFormat()
-const { prescriptionEnabled } = useStoreProfile()
-
-const quickLinks = computed(() => [
-  { label: 'سفارشات', to: '/panel/orders', icon: 'i-heroicons-shopping-bag' },
-  prescriptionEnabled.value && { label: 'نسخه‌ها', to: '/panel/prescriptions', icon: 'i-heroicons-document-text' },
-  { label: 'موجودی انبار', to: '/panel/inventory', icon: 'i-heroicons-archive-box' },
-].filter(Boolean))
 
 const summaryStats = computed(() => [
   {

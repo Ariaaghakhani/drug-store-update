@@ -113,3 +113,5 @@ Last synced: 2026-11-15 (workflow/definitions/[id].vue step editor wiring for C2
 - Product create/edit expiry-date fields use JalaliDatePicker and submit Gregorian ISO values.
 - Audit log filters now use a dedicated rounded card with a two-row responsive four-column grid, header reset action, and a footer for search/reset actions and guidance. Results remain in a separate card.
 - Audit administrators choose action, user ID and username from searchable selectors. Users come from GET api/users; action options come from GET api/admin/audit/actions with a bundled AuditLabels fallback while older backend deployments remain active.
+
+- **(2026-12-28)** `pages/panel.vue` provides its `handleLogout` as `panelLogout` (injected by `components/dashboard/DashboardShortcuts.vue` for the «خروج» tile).

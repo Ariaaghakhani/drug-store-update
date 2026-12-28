@@ -11,14 +11,13 @@
         <UButton v-if="prescriptionEnabled" to="/panel/prescriptions/new" color="primary" icon="i-heroicons-document-plus">
           ثبت نسخه
         </UButton>
-        <UButton to="/panel/orders" color="neutral" variant="soft" icon="i-heroicons-shopping-bag">
-          سفارش‌های من
-        </UButton>
         <UButton to="/medications" color="neutral" variant="soft" icon="i-heroicons-magnifying-glass">
           خرید محصولات
         </UButton>
       </nav>
     </div>
+
+    <DashboardShortcuts customer />
 
     <DashboardStats
       :pending-count="stats?.pendingCount ?? 0"
