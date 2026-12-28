@@ -1,5 +1,5 @@
 <template>
-  <InfoPage title="تماس با ما" icon="i-heroicons-envelope" subtitle="پیام خود را بنویسید؛ پشتیبانی در اسرع وقت پاسخ می‌دهد.">
+  <InfoPage title="تماس با ما" accent="تماس" icon="i-heroicons-envelope" subtitle="پیام خود را بنویسید؛ پشتیبانی در اسرع وقت پاسخ می‌دهد.">
     <div class="space-y-6">
       <div v-if="sent" class="rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center dark:border-gray-800 dark:bg-gray-900">
         <UIcon name="i-heroicons-check-circle" class="w-20 h-20 text-success mx-auto" />

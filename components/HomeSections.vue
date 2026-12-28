@@ -5,14 +5,14 @@
       <BrandsStrip v-else-if="section.key === 'BRANDS'" :alternate="sectionIndex % 2 === 1" />
       <section
         v-else
-        class="py-8 lg:py-10"
-        :class="sectionIndex % 2 === 1 ? 'my-4 rounded-3xl bg-gray-50 px-4 sm:px-6 lg:px-10 dark:bg-gray-900/50' : ''"
+        class="py-12"
+        :class="sectionIndex % 2 === 1 ? 'my-4 rounded-3xl bg-gray-50 px-4 sm:px-6 lg:px-12 dark:bg-gray-900/50' : ''"
       >
-        <div class="mb-6 flex items-center justify-between gap-4">
-          <h2 class="text-xl font-black text-gray-900 lg:text-2xl dark:text-white">
+        <div class="mb-8 flex items-center justify-between gap-4">
+          <h2 class="text-2xl font-black text-gray-900 lg:text-3xl dark:text-white">
             {{ section.title }}
           </h2>
-          <UButton color="primary" variant="ghost" trailing-icon="i-heroicons-arrow-left"
+          <UButton color="neutral" variant="soft" trailing-icon="i-heroicons-arrow-left"
             class="shrink-0"
             :to="section.link || '/medications'"
           >

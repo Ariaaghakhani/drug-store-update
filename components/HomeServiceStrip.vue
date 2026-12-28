@@ -1,6 +1,6 @@
 <template>
-  <section aria-labelledby="home-services-heading" class="py-8 lg:py-10">
-    <h2 id="home-services-heading" class="mb-6 text-xl font-black text-gray-900 lg:text-2xl dark:text-white">
+  <section aria-labelledby="home-services-heading" class="py-12">
+    <h2 id="home-services-heading" class="mb-8 text-2xl font-black text-gray-900 lg:text-3xl dark:text-white">
       خدمات <span class="text-brand-500 dark:text-brand-400">کپسول</span>
     </h2>
     <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

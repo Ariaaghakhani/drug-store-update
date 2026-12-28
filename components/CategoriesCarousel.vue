@@ -1,8 +1,8 @@
 <template>
-  <section v-if="status !== 'unavailable' && (status !== 'ready' || categories.length > 0) && categoryIds?.length !== 0" aria-labelledby="product-categories-heading" class="py-8 lg:py-10" :class="alternate ? 'my-4 rounded-3xl bg-gray-50 px-4 sm:px-6 lg:px-10 dark:bg-gray-900/50' : ''">
-    <div class="mb-6 flex items-center justify-between gap-4">
-      <h2 id="product-categories-heading" class="text-xl font-black text-gray-900 lg:text-2xl dark:text-white">دسته‌بندی <span class="text-brand-500 dark:text-brand-400">محصولات</span></h2>
-      <UButton color="primary" variant="ghost" trailing-icon="i-heroicons-arrow-left" to="/medications" class="shrink-0">مشاهده همه</UButton>
+  <section v-if="status !== 'unavailable' && (status !== 'ready' || categories.length > 0) && categoryIds?.length !== 0" aria-labelledby="product-categories-heading" class="py-12" :class="alternate ? 'my-4 rounded-3xl bg-gray-50 px-4 sm:px-6 lg:px-12 dark:bg-gray-900/50' : ''">
+    <div class="mb-8 flex items-center justify-between gap-4">
+      <h2 id="product-categories-heading" class="text-2xl font-black text-gray-900 lg:text-3xl dark:text-white">دسته‌بندی <span class="text-brand-500 dark:text-brand-400">محصولات</span></h2>
+      <UButton color="neutral" variant="soft" trailing-icon="i-heroicons-arrow-left" to="/medications" class="shrink-0">مشاهده همه</UButton>
     </div>
     <!-- Loading -->
     <div v-if="status === 'loading' || status === 'idle'" class="flex gap-4 overflow-hidden">

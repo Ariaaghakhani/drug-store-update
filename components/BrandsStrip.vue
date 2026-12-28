@@ -1,10 +1,10 @@
 <template>
-  <section v-if="loading || failed || displayedBrands.length > 0" class="py-8 lg:py-10" :class="alternate ? 'my-4 rounded-3xl bg-gray-50 px-4 sm:px-6 lg:px-10 dark:bg-gray-900/50' : ''">
-    <div class="mb-6 flex items-center justify-between gap-4">
-      <h2 class="text-xl font-black text-gray-900 lg:text-2xl dark:text-white">
+  <section v-if="loading || failed || displayedBrands.length > 0" class="py-12" :class="alternate ? 'my-4 rounded-3xl bg-gray-50 px-4 sm:px-6 lg:px-12 dark:bg-gray-900/50' : ''">
+    <div class="mb-8 flex items-center justify-between gap-4">
+      <h2 class="text-2xl font-black text-gray-900 lg:text-3xl dark:text-white">
         برندهای <span class="text-brand-500 dark:text-brand-400">محبوب</span>
       </h2>
-      <UButton color="primary" variant="ghost" trailing-icon="i-heroicons-arrow-left" to="/brands" class="shrink-0">مشاهده همه</UButton>
+      <UButton color="neutral" variant="soft" trailing-icon="i-heroicons-arrow-left" to="/brands" class="shrink-0">مشاهده همه</UButton>
     </div>
 
     <div class="relative">

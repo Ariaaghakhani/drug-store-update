@@ -1,5 +1,5 @@
 <template>
-  <component :is="pageTitle ? InfoPage : UContainer" v-bind="pageTitle ? { title: pageTitle, icon } : {}">
+  <component :is="pageTitle ? InfoPage : UContainer" v-bind="pageTitle ? { title: pageTitle, accent: titleAccent, icon } : {}">
     <div :class="pageTitle ? '' : 'mx-auto max-w-3xl py-12'">
       <div class="relative">
         <Transition name="sk">
@@ -37,6 +37,7 @@ import { InfoPage, UContainer } from '#components'
 // Generic public text page: pass `documents` = [{ key, title, content, meta? }]
 defineProps({
   pageTitle: { type: String, default: '' },
+  titleAccent: { type: String, default: '' },
   icon: { type: String, default: 'i-heroicons-document-text' },
   documents: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },

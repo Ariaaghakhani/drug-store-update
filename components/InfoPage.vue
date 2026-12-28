@@ -12,7 +12,7 @@
           <UIcon :name="icon" aria-hidden="true" class="size-6 sm:size-7" />
         </span>
         <div class="min-w-0">
-          <h1 class="text-2xl font-black text-gray-900 sm:text-3xl dark:text-white">{{ title }}</h1>
+          <h1 class="text-2xl font-black text-gray-900 sm:text-3xl dark:text-white">{{ titleParts.before }}<span class="text-brand-500 dark:text-brand-400">{{ titleParts.accent }}</span>{{ titleParts.after }}</h1>
           <p v-if="subtitle" class="mt-1 text-sm text-gray-600 sm:text-base dark:text-gray-400">{{ subtitle }}</p>
         </div>
       </header>
@@ -51,10 +51,17 @@
 </template>
 
 <script setup>
-defineProps({
+const props = defineProps({
   title: { type: String, required: true },
+  accent: { type: String, default: '' },
   icon: { type: String, required: true },
   subtitle: { type: String, default: '' },
+})
+
+const titleParts = computed(() => {
+  const word = props.accent && props.title.includes(props.accent) ? props.accent : props.title.split(' ').at(-1)
+  const start = props.title.lastIndexOf(word)
+  return { before: props.title.slice(0, start), accent: word, after: props.title.slice(start + word.length) }
 })
 
 const INFO_LINKS = [

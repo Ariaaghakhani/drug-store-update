@@ -1,5 +1,5 @@
 <template>
-  <InfoPage title="درباره ما" icon="i-heroicons-building-storefront">
+  <InfoPage title="درباره ما" accent="درباره" icon="i-heroicons-building-storefront">
     <div>
       <div class="relative">
         <Transition name="sk">
