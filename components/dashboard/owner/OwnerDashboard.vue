@@ -37,18 +37,28 @@
       </UCard>
     </div>
 
-    <UCard v-if="period !== 'all'" :ui="{ body: 'p-5' }">
-      <div class="mb-5 flex flex-wrap items-center justify-between gap-2"><h2 class="text-sm font-bold text-gray-950 dark:text-white">روند فروش</h2><span class="text-xs text-gray-500 dark:text-gray-400">{{ salesLabel }}: {{ formatPrice(salesTotal) }}</span></div>
-      <USkeleton v-if="salesTrendChartPending" class="h-40 w-full" />
-      <p v-else-if="!salesTrendBars.length" class="py-12 text-center text-sm text-gray-500 dark:text-gray-400">داده‌ای برای نمایش وجود ندارد</p>
-      <ol v-else class="flex h-40 items-end gap-1.5 overflow-x-auto sm:gap-2" aria-label="فروش در هر بازه">
-        <li v-for="bar in salesTrendBars" :key="bar.label" class="flex h-full min-w-6 flex-1 flex-col items-center justify-end gap-1.5">
-          <span class="w-full rounded-t-md bg-brand-500 dark:bg-brand-400" :style="{ height: bar.height }" :title="`${bar.label}: ${formatPrice(bar.value)}`" />
-          <span class="max-w-full truncate text-xs text-gray-500 dark:text-gray-400">{{ bar.label }}</span>
-          <span class="sr-only">{{ formatPrice(bar.value) }}</span>
-        </li>
-      </ol>
-    </UCard>
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
+      <DashboardColumnChart
+        class="lg:col-span-3"
+        title="روند فروش"
+        :caption="trendCaption"
+        :labels="salesTrendChart?.labels ?? []"
+        :values="salesTrendChart?.values ?? []"
+        :line-values="salesTrendChart?.orderCounts ?? []"
+        value-label="مبلغ فروش"
+        line-label="تعداد سفارش"
+        :format-value="formatPrice"
+        :format-line="(value) => `${formatCount(value)} سفارش`"
+        :loading="salesTrendChartPending"
+      />
+      <DashboardBarList
+        class="lg:col-span-2"
+        title="پرفروش‌ترین کالاها"
+        caption="بر اساس تعداد فروش"
+        :items="topProductBars"
+        :loading="topProductsPending"
+      />
+    </div>
 
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
       <UCard :ui="{ body: 'p-5' }" class="lg:col-span-3">
@@ -74,6 +84,28 @@
         </div>
       </UCard>
     </div>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <DashboardBarList
+        title="فعال‌ترین کارکنان"
+        :items="staffBars"
+        :loading="staffActivityPending"
+      />
+      <DashboardBarList
+        v-if="popularSearches !== null"
+        title="بیشترین جستجوها"
+        caption="۷ روز اخیر"
+        :items="searchBars(popularSearches)"
+        :loading="popularSearchesPending"
+      />
+      <DashboardBarList
+        v-if="zeroResultSearches !== null"
+        title="جستجوهای بی‌نتیجه"
+        caption="کالایی که مشتری پیدا نکرد"
+        tone="warning"
+        :items="searchBars(zeroResultSearches)"
+        :loading="zeroResultSearchesPending"
+      />
+    </div>
   </div>
 </template>
 
@@ -92,12 +124,11 @@ const salesPending = computed(() => period.value === 'all' ? revenueSummaryPendi
 const salesTotal = computed(() => period.value === 'all' ? Number(revenueSummary.value?.totalRevenue ?? 0) : salesTrendTotal.value)
 const salesTrendTotal = computed(() => (salesTrendChart.value?.values ?? []).reduce((sum, value) => sum + Number(value ?? 0), 0))
 const salesOrderCount = computed(() => (salesTrendChart.value?.orderCounts ?? []).reduce((sum, value) => sum + Number(value ?? 0), 0))
-const salesTrendBars = computed(() => {
-  const labels = salesTrendChart.value?.labels ?? []
-  const values = labels.map((_, index) => Number(salesTrendChart.value?.values?.[index] ?? 0))
-  const max = Math.max(1, ...values)
-  return labels.map((label, index) => ({ label, value: values[index], height: `${Math.max(2, Math.round(values[index] / max * 100))}%` }))
-})
+const { popularSearches, popularSearchesPending, zeroResultSearches, zeroResultSearchesPending } = useDemandInsights()
+const trendCaption = computed(() => period.value === 'all' ? '۳۰ روز اخیر' : `${salesLabel.value}: ${formatPrice(salesTotal.value)}`)
+const topProductBars = computed(() => (topProducts.value ?? []).map((row) => ({ key: row.goodsId, label: row.nameFa, value: row.unitsSold, display: `${formatCount(row.unitsSold)} عدد` })))
+const staffBars = computed(() => (staffActivity.value ?? []).map((row) => ({ key: row.userId, label: row.fullName, value: row.actionCount, display: `${formatCount(row.actionCount)} فعالیت` })))
+const searchBars = (rows) => (rows ?? []).map((row) => ({ key: row.queryText, label: row.queryText, value: row.count, display: `${formatCount(row.count)} بار` }))
 const topProduct = computed(() => topProducts.value?.[0] ?? null)
 const topStaff = computed(() => staffActivity.value?.[0] ?? null)
 const userActivityBars = computed(() => (userActivityChart.value?.labels ?? []).map((label, index) => ({ label, value: Number(userActivityChart.value?.values?.[index] ?? 0) })))

@@ -68,3 +68,5 @@ Last synced: 2026-11-15 (useApproverOptions.js added for C22d; useWorkflowSubjec
 
 - **Push state is module-level, not `useState`** (`usePushNotifications.js`): the server's `'unsupported'` permission would otherwise be serialized into the payload and override the browser's real `Notification.permission`. Push token + opt-out live in `localStorage` (`push.token`, `push.opted-out`).
 - **Menu fallback caveat**: if `POST api/auth/me/permissions` fails or returns nothing, a narrow staff role (e.g. inventory) falls back to the 3-role `admin` list. Empty permissions mean "not loaded", not "no access" — otherwise the guard would bounce to `/panel/dashboard` forever.
+
+- **(2026-12-28)** `useDemandInsights()` → `{popularSearches, zeroResultSearches, topWishlist, topStockAlerts}` (+ `…Pending`), client-only, each `null` when its call fails (staff without WISHLIST / STOCK_ALERT / GLOBAL_SEARCH) so the dashboard card can hide. `useOwnerDashboard` now asks the sales trend without dates for the «کلی» period (BACK's default last 30 days) and top products with `limit: 5`.

@@ -47,6 +47,27 @@
       </UCard>
     </div>
 
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <DashboardBarList
+        title="ارزش موجودی انبار"
+        :caption="marginCaption"
+        :items="stockValueBars"
+        :loading="summaryPending"
+      />
+      <DashboardDonut
+        title="وضعیت موجودی کالاها"
+        center-label="کالای فعال"
+        :segments="stockHealthSegments"
+        :loading="summaryPending"
+      />
+      <DashboardDonut
+        title="تاریخ انقضا"
+        center-label="کالا در فهرست"
+        :segments="expirySegments"
+        :loading="expiringGoodsPending"
+      />
+    </div>
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <UCard :ui="{ body: 'p-0' }">
         <div class="flex items-center gap-2 px-5 py-4 border-b border-gray-100 dark:border-gray-800">
@@ -159,6 +180,30 @@
       </UCard>
     </div>
 
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <DashboardBarList
+        v-if="popularSearches !== null"
+        title="بیشترین جستجوها"
+        caption="۷ روز اخیر"
+        :items="searchBars(popularSearches)"
+        :loading="popularSearchesPending"
+      />
+      <DashboardBarList
+        v-if="topWishlist !== null"
+        title="محبوب‌ترین در علاقه‌مندی‌ها"
+        :items="wishlistBars"
+        :loading="topWishlistPending"
+      />
+      <DashboardBarList
+        v-if="topStockAlerts !== null"
+        title="منتظر موجود شدن"
+        caption="مشتریانی که «خبرم کن» زده‌اند"
+        tone="warning"
+        :items="stockAlertBars"
+        :loading="topStockAlertsPending"
+      />
+    </div>
   </div>
 </template>
 
@@ -171,6 +216,34 @@ const { summary, summaryPending, lowStock, lowStockPending, expiringGoods, expir
   useAdminDashboard()
 
 const { formatCount, formatPrice } = useFormat()
+const { popularSearches, popularSearchesPending, topWishlist, topWishlistPending, topStockAlerts, topStockAlertsPending } = useDemandInsights()
+
+const stockValueBars = computed(() => [
+  { key: 'purchase', label: 'به قیمت خرید', value: Number(summary.value?.stockValueAtPurchasePrice ?? 0), display: formatPrice(summary.value?.stockValueAtPurchasePrice ?? 0) },
+  { key: 'sale', label: 'به قیمت فروش', value: Number(summary.value?.stockValueAtSalePrice ?? 0), display: formatPrice(summary.value?.stockValueAtSalePrice ?? 0) },
+])
+const marginCaption = computed(() => {
+  const margin = Number(summary.value?.stockValueAtSalePrice ?? 0) - Number(summary.value?.stockValueAtPurchasePrice ?? 0)
+  return margin > 0 ? `سود بالقوه ${formatPrice(margin)}` : ''
+})
+const stockHealthSegments = computed(() => {
+  const total = Number(summary.value?.totalGoods ?? 0)
+  const low = Math.min(total, Number(summary.value?.lowStockCount ?? 0))
+  return [
+    { label: 'موجودی کافی', value: total - low, color: '#2c7a7b' },
+    { label: 'به نقطه سفارش رسیده', value: low, color: '#B83A4B' },
+  ]
+})
+const expirySegments = computed(() => {
+  const rows = expiringGoods.value ?? []
+  return [
+    { label: 'نزدیک به انقضا', value: rows.filter((row) => !row.expired).length, color: '#ea580c' },
+    { label: 'منقضی شده', value: rows.filter((row) => row.expired).length, color: '#B83A4B' },
+  ]
+})
+const searchBars = (rows) => (rows ?? []).map((row) => ({ key: row.queryText, label: row.queryText, value: row.count, display: `${formatCount(row.count)} بار` }))
+const wishlistBars = computed(() => (topWishlist.value ?? []).map((row) => ({ key: row.goodsId, label: row.goodsName, value: row.wishCount, display: `${formatCount(row.wishCount)} نفر` })))
+const stockAlertBars = computed(() => (topStockAlerts.value ?? []).map((row) => ({ key: row.goodsId, label: row.goodsName, value: row.waitingCount, display: `${formatCount(row.waitingCount)} نفر` })))
 
 const summaryStats = computed(() => [
   {

@@ -42,13 +42,13 @@ export const useOwnerDashboard = (period) => {
 
   const { data: salesTrendChart, pending: salesTrendChartPending } = useAsyncData(
     'owner-dashboard-sales-trend-chart',
-    async () => dates.value ? (await $api.analytics.getSalesTrendChart({ data: dates.value })).data.data : { labels: [], values: [], orderCounts: [] },
+    async () => (await $api.analytics.getSalesTrendChart(dates.value ? { data: dates.value } : undefined)).data.data,
     { watch: [dates] }
   )
 
   const { data: topProducts, pending: topProductsPending } = useAsyncData(
     'owner-dashboard-top-products',
-    async () => (await $api.analytics.getTopProducts({ data: { ...(dates.value ?? {}), limit: 1 } })).data.data,
+    async () => (await $api.analytics.getTopProducts({ data: { ...(dates.value ?? {}), limit: 5 } })).data.data,
     { watch: [dates] }
   )
 
