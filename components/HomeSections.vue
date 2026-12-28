@@ -5,17 +5,14 @@
       <BrandsStrip v-else-if="section.key === 'BRANDS'" :alternate="sectionIndex % 2 === 1" />
       <section
         v-else
-        class="py-12"
-        :class="sectionIndex % 2 === 1 ? 'bg-gray-50 dark:bg-gray-900/50 rounded-3xl px-4 sm:px-6 lg:px-12 my-4' : ''"
+        class="py-8 lg:py-10"
+        :class="sectionIndex % 2 === 1 ? 'my-4 rounded-3xl bg-gray-50 px-4 sm:px-6 lg:px-10 dark:bg-gray-900/50' : ''"
       >
-        <div class="flex items-center justify-between mb-8 gap-4">
-          <h2 class="text-2xl lg:text-3xl font-black text-gray-900 dark:text-white">
+        <div class="mb-6 flex items-center justify-between gap-4">
+          <h2 class="text-xl font-black text-gray-900 lg:text-2xl dark:text-white">
             {{ section.title }}
           </h2>
-          <UButton
-            color="neutral"
-            variant="soft"
-            trailing-icon="i-heroicons-arrow-left"
+          <UButton color="primary" variant="ghost" trailing-icon="i-heroicons-arrow-left"
             class="shrink-0"
             :to="section.link || '/medications'"
           >
@@ -43,7 +40,7 @@
                   {{ product.nameFa || 'نام محصول' }}
                 </h3>
                 <p v-if="!product.inStock" class="text-xs text-error">ناموجود</p>
-                <p v-else-if="product.expiryLabel" class="text-xs text-warning">
+                <p v-else-if="product.expiryLabel" class="text-xs text-orange-700 dark:text-orange-300">
                   {{ product.expiryLabel }}
                 </p>
                 <template v-if="hasPrice(product)">
@@ -97,7 +94,7 @@
               <div>
                 <span v-if="index === 0 && section.key === 'SPECIAL' && isLargeFirst(section.key)" class="mb-3 inline-block rounded-full bg-brand-500 px-4 py-1 text-sm font-bold text-white">انتخاب ویژه</span>
                 <NuxtLink :to="productLink(product)" class="block"><h3 class="line-clamp-2 text-sm font-bold leading-5 text-gray-900 dark:text-white">{{ product.nameFa || 'نام محصول' }}</h3></NuxtLink>
-                <p v-if="product.expiryLabel" class="mt-1 text-xs text-warning">{{ product.expiryLabel }}</p>
+                <p v-if="product.expiryLabel" class="mt-1 text-xs text-orange-700 dark:text-orange-300">{{ product.expiryLabel }}</p>
                 <p v-if="!product.inStock" class="mt-1 text-xs text-error">ناموجود</p>
                 <p v-if="product.discountPercent" class="mt-1 text-xs font-bold text-error">{{ formatCount(product.discountPercent) }}٪ تخفیف</p>
               </div>

@@ -1,6 +1,6 @@
 <template>
   <component :is="pageTitle ? InfoPage : UContainer" v-bind="pageTitle ? { title: pageTitle, icon } : {}">
-    <div :class="pageTitle ? 'mx-auto max-w-4xl' : 'mx-auto max-w-3xl py-12'">
+    <div :class="pageTitle ? '' : 'mx-auto max-w-3xl py-12'">
       <div class="relative">
         <Transition name="sk">
           <div v-if="loading" key="skeleton" class="space-y-3">
@@ -13,7 +13,7 @@
           <div v-else-if="documents.length" key="content" class="space-y-10">
             <article v-for="doc in documents" :key="doc.key" :class="pageTitle && 'rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8 dark:border-gray-800 dark:bg-gray-900'">
               <component :is="pageTitle ? 'h2' : 'h1'" v-if="doc.title !== pageTitle" class="mb-3 text-xl font-bold text-gray-900 sm:text-2xl dark:text-white">{{ doc.title }}</component>
-              <p v-if="doc.meta" class="text-xs text-gray-500 dark:text-gray-400 mb-6">{{ doc.meta }}</p>
+              <p v-if="doc.meta" class="mb-6 inline-flex rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">{{ doc.meta }}</p>
               <!-- Store-authored text is rendered as plain text on purpose (no v-html) -->
               <InfoText v-if="pageTitle" :text="doc.content" />
               <div v-else class="text-gray-700 dark:text-gray-300 leading-loose whitespace-pre-line">{{ doc.content }}</div>

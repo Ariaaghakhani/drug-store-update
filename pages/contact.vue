@@ -1,19 +1,15 @@
 <template>
-  <UContainer>
-    <div class="py-12 max-w-xl mx-auto">
-      <h1 class="text-3xl font-black text-gray-900 dark:text-white mb-2">
-        تماس <span class="text-brand-500">با ما</span>
-      </h1>
-      <p class="text-gray-600 dark:text-gray-400 mb-8">پیام خود را بنویسید؛ پشتیبانی در اسرع وقت پاسخ می‌دهد.</p>
-
-      <div v-if="sent" class="text-center py-12">
+  <InfoPage title="تماس با ما" icon="i-heroicons-envelope" subtitle="پیام خود را بنویسید؛ پشتیبانی در اسرع وقت پاسخ می‌دهد.">
+    <div class="space-y-6">
+      <div v-if="sent" class="rounded-2xl border border-gray-200 bg-white px-6 py-12 text-center dark:border-gray-800 dark:bg-gray-900">
         <UIcon name="i-heroicons-check-circle" class="w-20 h-20 text-success mx-auto" />
         <h2 class="text-xl font-black text-gray-900 dark:text-white mt-4 mb-2">پیام شما ارسال شد</h2>
         <p class="text-gray-600 dark:text-gray-400 mb-6">از تماس شما سپاسگزاریم.</p>
         <UButton to="/" color="primary" icon="i-heroicons-home">بازگشت به صفحه اصلی</UButton>
       </div>
 
-      <UCard v-else>
+      <section v-else aria-labelledby="contact-form-heading" class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8 dark:border-gray-800 dark:bg-gray-900">
+        <h2 id="contact-form-heading" class="mb-5 text-lg font-black text-gray-900 dark:text-white">ارسال <span class="text-brand-500 dark:text-brand-400">پیام</span></h2>
         <form class="space-y-4" novalidate @submit.prevent="submit">
           <UFormField label="نام و نام خانوادگی" required :error="errors.fullName">
             <UInput v-model="form.fullName" maxlength="100" class="w-full" @update:model-value="clearError('fullName')" />
@@ -36,13 +32,13 @@
           <input v-model="form.website" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
           <p class="text-xs text-gray-500 dark:text-gray-400">وارد کردن حداقل یکی از شماره موبایل یا ایمیل الزامی است.</p>
           <CaptchaField ref="captchaField" v-model="captcha" :error="captchaError" />
-          <UButton type="submit" block color="primary" :loading="sending">ارسال پیام</UButton>
+          <UButton type="submit" block size="lg" color="primary" :loading="sending">ارسال پیام</UButton>
         </form>
-      </UCard>
+      </section>
 
-      <StoreLocationCard class="mt-8" />
+      <StoreLocationCard />
     </div>
-  </UContainer>
+  </InfoPage>
 </template>
 
 <script setup>
