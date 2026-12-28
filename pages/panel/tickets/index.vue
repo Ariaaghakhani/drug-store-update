@@ -184,7 +184,8 @@ async function fetchTickets({ silent = false } = {}) {
 }
 
 watch(statusFilter, () => {
-  pageNumber.value === 1 ? fetchTickets() : (pageNumber.value = 1)
+  if (pageNumber.value === 1) fetchTickets()
+  else pageNumber.value = 1
 })
 watch(pageNumber, () => fetchTickets())
 // A new inbox item may be a reply on a listed ticket: refresh in place so its mark shows without a reload

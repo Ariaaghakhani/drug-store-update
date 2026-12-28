@@ -1,5 +1,5 @@
 // middleware/panel-access.js
-export default defineNuxtRouteMiddleware(async (to, from) => {
+export default defineNuxtRouteMiddleware(async (to) => {
   if (import.meta.dev) return
 
   // Only run on client side

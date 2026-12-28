@@ -377,7 +377,7 @@ export default {
             if (this.otpInputs[0]) this.otpInputs[0].focus()
           })
         }
-      } catch (error) {
+      } catch {
         this.phoneError = 'خطا در ارسال کد. لطفاً دوباره تلاش کنید.'
       } finally {
         this.loading = false
@@ -458,7 +458,7 @@ export default {
         if (this.redirectAfterAuth) {
           navigateTo(this.redirectAfterAuth)
         }
-      } catch (error) {
+      } catch {
         this.otpError = 'کد تایید نادرست است.'
       } finally {
         this.loading = false
@@ -509,7 +509,7 @@ export default {
         if (this.redirectAfterAuth) {
           navigateTo(this.redirectAfterAuth)
         }
-      } catch (error) {
+      } catch {
         this.registerError = 'خطا در ثبت نام. لطفاً دوباره تلاش کنید.'
       } finally {
         this.loading = false

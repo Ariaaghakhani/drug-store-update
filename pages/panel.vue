@@ -430,15 +430,6 @@ const todayDate = computed(() =>
 
 const userRole = computed(() => getUserRole())
 
-const roleBadgeColor = computed(() => {
-  const colors = {
-    customer: 'blue',
-    admin: 'purple',
-    owner: 'orange',
-  }
-  return colors[userRole.value] || 'gray'
-})
-
 // The tasks entry carries the open count as a Persian-digit badge (undefined when there is nothing open)
 const menuItems = computed(() => {
   const openTasks = userRole.value === 'owner'

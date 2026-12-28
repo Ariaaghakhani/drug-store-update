@@ -278,7 +278,7 @@ export interface PaymentInitiationRequest {
   orderId: number
   amount: number
   callbackUrl: string
-  metadata?: Record<string, any>
+  metadata?: Record<string, unknown>
 }
 
 export interface CheckoutResponse {
@@ -639,8 +639,8 @@ export interface AuditLogDTO {
   entityId: number
   userId: number
   user?: PersonDTO
-  oldValue?: Record<string, any>
-  newValue?: Record<string, any>
+  oldValue?: Record<string, unknown>
+  newValue?: Record<string, unknown>
   timestamp: string
   ipAddress?: string
   changes?: string
