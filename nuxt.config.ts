@@ -19,7 +19,8 @@ export default defineNuxtConfig({
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'apple-mobile-web-app-title', content: 'کپسول' },
-        { name: 'enamad', content: '7285141' },
+        { key: 'enamad-fa', name: 'enamad', content: '۷۲۸۵۱۴۱' },
+        { key: 'enamad-en', name: 'enamad', content: '7285141' },
       ],
       link: [
         { rel: 'apple-touch-icon', href: '/seo/pwa-512x512.png' },
