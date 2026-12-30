@@ -1,6 +1,6 @@
 <template>
   <InfoPage title="دسترسی‌پذیری" icon="i-heroicons-user-circle">
-    <div class="mx-auto max-w-3xl space-y-4 text-sm text-gray-700 sm:text-base dark:text-gray-300">
+    <div class="space-y-4 rounded-2xl border border-gray-200 bg-white p-5 text-sm text-gray-700 shadow-sm sm:p-8 sm:text-base dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
       <!-- Intro -->
       <p class="leading-8">
         تلاش می‌کنیم استفاده از فروشگاه برای همه آسان‌تر باشد. اگر برای خواندن محتوا، کار با صفحه‌کلید یا صفحه‌خوان، یا تکمیل فرم‌ها با مشکلی روبه‌رو شدید، می‌توانید آن را با ما در میان بگذارید.

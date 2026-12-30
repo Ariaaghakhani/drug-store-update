@@ -494,6 +494,8 @@ const handleLogout = async () => {
   }
 }
 
+provide('panelLogout', handleLogout)
+
 // SEO
 useHead({
   title: 'پنل کاربری | داروخانه آنلاین',

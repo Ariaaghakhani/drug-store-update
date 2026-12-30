@@ -1,5 +1,5 @@
 <template>
-  <InfoDocument :documents="documents" :loading="loading" empty-title="سیاست مرجوعی و لغو سفارش یافت نشد" />
+  <InfoDocument page-title="بازگشت کالا و لغو سفارش" title-accent="بازگشت کالا" icon="i-heroicons-arrow-uturn-right" :documents="documents" :loading="loading" empty-title="سیاست مرجوعی و لغو سفارش یافت نشد" />
 </template>
 
 <script setup>

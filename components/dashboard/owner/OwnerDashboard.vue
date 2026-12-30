@@ -10,6 +10,8 @@
       </div>
     </div>
 
+    <DashboardShortcuts />
+
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <UCard :ui="{ body: 'p-4 sm:p-5' }" class="min-w-0">
         <div class="flex items-center justify-between gap-2"><span class="text-xs text-gray-500 dark:text-gray-400">درآمد این ماه</span><span class="grid size-9 place-items-center rounded-lg bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300"><UIcon name="i-heroicons-banknotes" class="size-5" /></span></div>
@@ -36,6 +38,29 @@
     </div>
 
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
+      <DashboardColumnChart
+        class="lg:col-span-3"
+        title="روند فروش"
+        :caption="trendCaption"
+        :labels="salesTrendChart?.labels ?? []"
+        :values="salesTrendChart?.values ?? []"
+        :line-values="salesTrendChart?.orderCounts ?? []"
+        value-label="مبلغ فروش"
+        line-label="تعداد سفارش"
+        :format-value="formatPrice"
+        :format-line="(value) => `${formatCount(value)} سفارش`"
+        :loading="salesTrendChartPending"
+      />
+      <DashboardBarList
+        class="lg:col-span-2"
+        title="پرفروش‌ترین کالاها"
+        caption="بر اساس تعداد فروش"
+        :items="topProductBars"
+        :loading="topProductsPending"
+      />
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-5">
       <UCard :ui="{ body: 'p-5' }" class="lg:col-span-3">
         <div class="mb-5 flex items-center justify-between gap-2"><h2 class="text-sm font-bold text-gray-950 dark:text-white">تعداد کالا بر اساس دسته‌بندی</h2><span class="text-xs text-gray-500 dark:text-gray-400">مجموع {{ formatCount(categoryTotal) }} کالا</span></div>
         <div v-if="categoryChartPending" class="space-y-5"><USkeleton v-for="i in 5" :key="i" class="h-9 w-full" /></div>
@@ -59,6 +84,28 @@
         </div>
       </UCard>
     </div>
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <DashboardBarList
+        title="فعال‌ترین کارکنان"
+        :items="staffBars"
+        :loading="staffActivityPending"
+      />
+      <DashboardBarList
+        v-if="popularSearches !== null"
+        title="بیشترین جستجوها"
+        caption="۷ روز اخیر"
+        :items="searchBars(popularSearches)"
+        :loading="popularSearchesPending"
+      />
+      <DashboardBarList
+        v-if="zeroResultSearches !== null"
+        title="جستجوهای بی‌نتیجه"
+        caption="کالایی که مشتری پیدا نکرد"
+        tone="warning"
+        :items="searchBars(zeroResultSearches)"
+        :loading="zeroResultSearchesPending"
+      />
+    </div>
   </div>
 </template>
 
@@ -77,6 +124,11 @@ const salesPending = computed(() => period.value === 'all' ? revenueSummaryPendi
 const salesTotal = computed(() => period.value === 'all' ? Number(revenueSummary.value?.totalRevenue ?? 0) : salesTrendTotal.value)
 const salesTrendTotal = computed(() => (salesTrendChart.value?.values ?? []).reduce((sum, value) => sum + Number(value ?? 0), 0))
 const salesOrderCount = computed(() => (salesTrendChart.value?.orderCounts ?? []).reduce((sum, value) => sum + Number(value ?? 0), 0))
+const { popularSearches, popularSearchesPending, zeroResultSearches, zeroResultSearchesPending } = useDemandInsights()
+const trendCaption = computed(() => period.value === 'all' ? '۳۰ روز اخیر' : `${salesLabel.value}: ${formatPrice(salesTotal.value)}`)
+const topProductBars = computed(() => (topProducts.value ?? []).map((row) => ({ key: row.goodsId, label: row.nameFa, value: row.unitsSold, display: `${formatCount(row.unitsSold)} عدد` })))
+const staffBars = computed(() => (staffActivity.value ?? []).map((row) => ({ key: row.userId, label: row.fullName, value: row.actionCount, display: `${formatCount(row.actionCount)} فعالیت` })))
+const searchBars = (rows) => (rows ?? []).map((row) => ({ key: row.queryText, label: row.queryText, value: row.count, display: `${formatCount(row.count)} بار` }))
 const topProduct = computed(() => topProducts.value?.[0] ?? null)
 const topStaff = computed(() => staffActivity.value?.[0] ?? null)
 const userActivityBars = computed(() => (userActivityChart.value?.labels ?? []).map((label, index) => ({ label, value: Number(userActivityChart.value?.values?.[index] ?? 0) })))

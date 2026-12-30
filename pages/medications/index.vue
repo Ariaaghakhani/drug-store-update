@@ -1,34 +1,34 @@
 <template>
   <UContainer>
     <div class="py-5 sm:py-8 lg:py-10">
-      <!-- Page Header -->
-      <div class="mb-6 rounded-3xl border border-brand-100 dark:border-gray-800 bg-gradient-to-bl from-brand-50 via-white to-white dark:from-gray-900 dark:via-gray-900 dark:to-gray-950 px-5 py-6 sm:px-8 sm:py-8">
-        <h1 class="text-3xl sm:text-4xl font-black text-gray-900 dark:text-white mb-2">
-          <template v-if="state.search">
-            نتایج <span class="text-brand-500">جستجو</span>
-          </template>
-          <template v-else>
-            همه <span class="text-brand-500">محصولات</span>
-          </template>
-        </h1>
-        <p class="text-sm sm:text-base text-gray-600 dark:text-gray-400">
-          <template v-if="state.search">برای «{{ state.search }}»</template>
-          <template v-else>جستجو و انتخاب محصولات سلامت، دارویی و بهداشتی</template>
-        </p>
-
-      <!-- Search + sort -->
-      <form class="mt-5 flex gap-2 sm:gap-3 max-w-3xl" @submit.prevent="submitSearch">
-        <UInput
-          v-model="searchInput"
-          placeholder="جستجو در محصولات..."
-          size="xl"
-          icon="i-heroicons-magnifying-glass"
-          class="flex-1"
-        />
-        <UButton type="submit" size="xl" color="primary" icon="i-heroicons-magnifying-glass">
-          جستجو
-        </UButton>
-      </form>
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-black text-gray-900 sm:text-3xl dark:text-white">
+            <template v-if="state.search">
+              نتایج <span class="text-brand-500 dark:text-brand-400">جستجو</span>
+            </template>
+            <template v-else>
+              همه <span class="text-brand-500 dark:text-brand-400">محصولات</span>
+            </template>
+          </h1>
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+            <template v-if="state.search">برای «{{ state.search }}»</template>
+            <template v-else>جستجو و انتخاب محصولات سلامت، دارویی و بهداشتی</template>
+          </p>
+        </div>
+        <form role="search" class="flex w-full max-w-xl gap-2" @submit.prevent="submitSearch">
+          <UInput
+            v-model="searchInput"
+            placeholder="جستجو در محصولات..."
+            aria-label="جستجو در محصولات"
+            size="lg"
+            icon="i-heroicons-magnifying-glass"
+            class="flex-1"
+          />
+          <UButton type="submit" size="lg" color="primary">
+            جستجو
+          </UButton>
+        </form>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-5 xl:gap-7 items-start">
@@ -60,18 +60,32 @@
 
         <!-- Results -->
         <section class="min-w-0 space-y-5">
-          <div class="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 sm:p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <p class="text-sm font-bold text-gray-700 dark:text-gray-200 min-h-5" aria-live="polite">
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="min-h-5 text-sm font-bold text-gray-700 dark:text-gray-200" aria-live="polite">
                 <template v-if="!fetching && !failed">{{ totalElements.toLocaleString('fa-IR') }} محصول</template>
                 <template v-else-if="fetching">در حال دریافت محصولات...</template>
               </p>
+              <UButton v-if="activeCount > 0" color="neutral" variant="soft" size="sm" icon="i-heroicons-x-mark" class="rounded-full" @click="clearFilters">
+                پاک کردن فیلترها ({{ activeCount.toLocaleString('fa-IR') }})
+              </UButton>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="listing-sort" class="text-sm text-gray-600 dark:text-gray-400">مرتب‌سازی</label>
+              <USelect
+                id="listing-sort"
+                :model-value="state.sort || 'DEFAULT'"
+                :items="sortItems"
+                class="min-w-44"
+                @update:model-value="changeSort"
+              />
               <div class="flex items-center gap-1 rounded-xl bg-gray-100 p-1 dark:bg-gray-800" role="group" aria-label="نوع نمایش محصولات">
                 <UButton
                   v-for="option in viewOptions"
                   :key="option.value"
                   :icon="option.icon"
                   size="sm"
+                  square
                   :color="cardStyle === option.value ? 'primary' : 'neutral'"
                   :variant="cardStyle === option.value ? 'solid' : 'ghost'"
                   :aria-pressed="cardStyle === option.value"
@@ -79,30 +93,8 @@
                   :title="option.label"
                   class="rounded-lg"
                   @click="viewPreference = option.value"
-                >
-                  <span class="hidden sm:inline">{{ option.label }}</span>
-                </UButton>
+                />
               </div>
-              <UButton v-if="activeCount > 0" color="neutral" variant="ghost" size="sm" icon="i-heroicons-x-mark" @click="clearFilters">
-                پاک کردن فیلترها ({{ activeCount.toLocaleString('fa-IR') }})
-              </UButton>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-1 gap-y-2" aria-label="مرتب‌سازی محصولات">
-              <span class="shrink-0 text-xs font-medium text-gray-500 flex items-center gap-1">
-                <UIcon name="i-heroicons-bars-arrow-down" class="size-4" /> مرتب‌سازی
-              </span>
-              <UButton
-                v-for="item in sortItems"
-                :key="item.value"
-                :color="(state.sort || 'DEFAULT') === item.value ? 'primary' : 'neutral'"
-                :variant="(state.sort || 'DEFAULT') === item.value ? 'soft' : 'ghost'"
-                :aria-pressed="(state.sort || 'DEFAULT') === item.value"
-                size="sm"
-                class="shrink-0 rounded-full whitespace-nowrap"
-                @click="changeSort(item.value)"
-              >
-                {{ item.label }}
-              </UButton>
             </div>
           </div>
 

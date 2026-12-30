@@ -36,3 +36,4 @@ Centralized Pinia client-state layer for the storefront: shopping cart, AI chatb
 - `products.js` and `roles.ts` data is in-memory only — a page refresh discards any admin edits.
 
 Last synced: 2026-11-11 (cart.js total = items total, B2 follow-up)
+- **(2026-12-28) Drug assistant contract.** `sendMessage(content, drug)` now returns `{ ok, fieldErrors }`. With a `drug` it calls `$api.medical.askDrugAssistant` (no login needed; the token goes along only when present) and stores `{ content: answer, recognizedDrug, sourceUrl, remaining, limit }`. Errors show the response `message` (fallbacks per 400/429/503 in `DRUG_ERROR_TEXT`), and a 400's `data.validationErrors` (array of `{field, message}` or a field map) comes back as `fieldErrors` for the form. The old 401 «وارد حساب شوید» text is gone.

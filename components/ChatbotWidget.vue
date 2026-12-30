@@ -25,13 +25,14 @@
             <div class="flex gap-2" :class="message.role === 'user' ? 'justify-start' : 'justify-start flex-row-reverse'">
               <div v-if="message.role === 'assistant'" class="chat-avatar"><UIcon name="i-heroicons-sparkles" class="size-4" /></div>
               <div class="chat-bubble" :class="message.role === 'user' ? 'chat-user' : 'chat-assistant'">
+                <p v-if="message.recognizedDrug" class="mb-2 text-xs font-bold text-brand-600 dark:text-brand-300">پاسخ درباره‌ی: <bdi>{{ message.recognizedDrug }}</bdi></p>
                 <p class="whitespace-pre-wrap break-words leading-7">{{ message.content }}</p>
                 <div v-if="message.suggestedActions?.length" class="mt-3 flex flex-wrap gap-2">
                   <NuxtLink v-for="action in message.suggestedActions" :key="action.label" :to="action.to" class="chat-link" @click="chatStore.closeChat()">{{ action.label }} <UIcon name="i-heroicons-arrow-left" class="size-3.5" /></NuxtLink>
                 </div>
                 <div v-if="message.sourceUrl" class="mt-2 text-xs">
                   <a :href="message.sourceUrl" target="_blank" rel="noopener noreferrer" class="chat-link">منبع رسمی برچسب دارو (DailyMed)</a>
-                  <p class="mt-1">پرسش باقیمانده امروز: {{ Number(message.remaining).toLocaleString('fa-IR') }}</p>
+                  <p v-if="message.remaining != null" class="mt-1">پرسش باقیمانده امروز: {{ Number(message.remaining).toLocaleString('fa-IR') }}<template v-if="message.limit != null"> از {{ Number(message.limit).toLocaleString('fa-IR') }}</template></p>
                 </div>
                 <time class="mt-1 block text-end text-[11px] opacity-70">{{ formatTime(message.timestamp) }}</time>
               </div>
@@ -46,25 +47,33 @@
               </button>
             </div>
           </div>
-          <p v-if="chatStore.isTyping" class="text-xs text-gray-500" role="status">در حال آماده‌سازی پاسخ…</p>
+          <p v-if="chatStore.isTyping" class="flex items-center gap-2 text-xs text-gray-500" role="status"><UIcon name="i-heroicons-arrow-path" class="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />{{ waitingDrug ? 'در حال بررسی پرسش دارویی… ممکن است تا یک دقیقه طول بکشد.' : 'در حال آماده‌سازی پاسخ…' }}</p>
         </div>
         <footer class="chat-footer">
           <div class="mb-2 flex gap-2" aria-label="نوع پرسش">
-            <button type="button" class="chat-link" :aria-pressed="!medicalMode" :disabled="chatStore.isTyping" @click="medicalMode = false">خدمات فروشگاه</button>
+            <button type="button" class="chat-link" :aria-pressed="!medicalMode" :disabled="chatStore.isTyping" @click="medicalMode = false; fieldErrors = {}">خدمات فروشگاه</button>
             <button type="button" class="chat-link" :aria-pressed="medicalMode" :disabled="chatStore.isTyping" @click="medicalMode = true"><UIcon name="i-heroicons-sparkles" class="size-4" /> پرسش دارویی با هوش مصنوعی</button>
           </div>
           <div v-if="medicalMode" class="mb-2">
-            <div v-if="!loggedIn" class="text-xs leading-6">برای پرسش دارویی <NuxtLink to="/login" class="chat-link" @click="chatStore.closeChat()">وارد حساب شوید</NuxtLink>.</div>
-            <template v-else>
-              <label class="block text-xs mb-1" for="chat-drug">نام ژنریک محصول (انگلیسی)</label>
-              <input id="chat-drug" v-model="drugName" dir="ltr" class="chat-input w-full" maxlength="80" placeholder="ibuprofen" :disabled="chatStore.isTyping" />
-              <p class="mt-1 text-[11px] leading-5">سؤال با هوش مصنوعی پاسخ داده می‌شود.</p>
-            </template>
+            <label class="mb-1 block text-xs" for="chat-drug">نام دارو</label>
+            <input id="chat-drug" v-model="drugName" dir="auto" class="chat-input w-full" maxlength="80" placeholder="نام دارو، مثلاً ژلوفن یا ibuprofen" :aria-invalid="Boolean(fieldErrors.drug)" :aria-describedby="fieldErrors.drug ? 'chat-drug-error' : 'chat-drug-help'" :disabled="chatStore.isTyping" @input="clearFieldError('drug')" />
+            <p v-if="fieldErrors.drug" id="chat-drug-error" class="mt-1 text-xs font-bold text-error">{{ fieldErrors.drug }}</p>
+            <p v-else id="chat-drug-help" class="mt-1 text-[11px] leading-5">نام تجاری یا ژنریک، به فارسی یا انگلیسی. سؤال با هوش مصنوعی پاسخ داده می‌شود.</p>
+            <div v-if="drugSuggestions.length" class="mt-2" role="group" aria-label="پیشنهاد سؤال">
+              <p class="mb-1.5 text-xs font-bold text-gray-500 dark:text-gray-400">سؤال آماده درباره <bdi>{{ validDrugName }}</bdi></p>
+              <div class="flex flex-wrap gap-1.5">
+                <button v-for="item in drugSuggestions" :key="item.label" type="button" class="chat-link" :aria-pressed="newMessage === item.question" :disabled="chatStore.isTyping" @click="applySuggestion(item.question)">
+                  <UIcon :name="item.icon" class="size-4 shrink-0" aria-hidden="true" />
+                  {{ item.label }}
+                </button>
+              </div>
+            </div>
           </div>
           <form class="flex min-w-0 items-center gap-2" @submit.prevent="sendMessage">
-            <input v-model="newMessage" type="text" class="chat-input" placeholder="سؤال خود را بنویسید…" aria-label="پیام شما" maxlength="1000" :disabled="chatStore.isTyping" />
+            <input ref="messageInput" v-model="newMessage" type="text" dir="auto" class="chat-input" placeholder="سؤال خود را بنویسید…" aria-label="پیام شما" maxlength="1000" :aria-invalid="Boolean(fieldErrors.question)" :aria-describedby="fieldErrors.question ? 'chat-question-error' : undefined" :disabled="chatStore.isTyping" @input="clearFieldError('question')" />
             <button type="submit" class="chat-send" aria-label="ارسال پیام" :disabled="!canSend"><UIcon name="i-heroicons-paper-airplane" class="size-5 rotate-180" /></button>
           </form>
+          <p v-if="fieldErrors.question" id="chat-question-error" class="mt-1 text-xs font-bold text-error">{{ fieldErrors.question }}</p>
           <p class="mt-2 text-center text-[11px] leading-5 text-gray-500 dark:text-gray-400">برای مشاوره تخصصی دارویی با داروساز تماس بگیرید.</p>
         </footer>
       </template>
@@ -79,17 +88,47 @@ const chatStore = useChatStore()
 const newMessage = ref('')
 const medicalMode = ref(false)
 const drugName = ref('')
-const { $auth } = useNuxtApp()
-const loggedIn = computed(() => Boolean(unref($auth?.loggedIn)))
-const canSend = computed(() => Boolean(newMessage.value.trim()) && !chatStore.isTyping &&
-  (!medicalMode.value || (loggedIn.value && /^[A-Za-z0-9 .-]+$/.test(drugName.value.trim()))))
+const fieldErrors = ref({})
+const waitingDrug = ref(false)
+const canSend = computed(() => Boolean(newMessage.value.trim()) && newMessage.value.trim().length <= 1000 && !chatStore.isTyping)
 const messagesContainer = ref(null)
+const messageInput = ref(null)
+const DRUG_QUESTIONS = [
+  { label: 'موارد مصرف', icon: 'i-heroicons-clipboard-document-check', text: (name) => `${name} برای چه مواردی استفاده می‌شود؟` },
+  { label: 'دوز مصرف', icon: 'i-heroicons-beaker', text: (name) => `دوز معمول مصرف ${name} چقدر است؟` },
+  { label: 'عوارض جانبی', icon: 'i-heroicons-exclamation-triangle', text: (name) => `عوارض جانبی ${name} چیست؟` },
+  { label: 'تداخل دارویی', icon: 'i-heroicons-arrows-right-left', text: (name) => `${name} با چه داروهایی تداخل دارد؟` },
+  { label: 'بارداری و شیردهی', icon: 'i-heroicons-heart', text: (name) => `مصرف ${name} در بارداری و شیردهی بی‌خطر است؟` },
+  { label: 'نگهداری', icon: 'i-heroicons-archive-box', text: (name) => `${name} را چطور نگهداری کنم؟` },
+]
+const validDrugName = computed(() => drugName.value.trim())
+const drugSuggestions = computed(() => validDrugName.value
+  ? DRUG_QUESTIONS.map((item) => ({ label: item.label, icon: item.icon, question: item.text(validDrugName.value) }))
+  : [])
 
-function sendMessage() {
-  const content = newMessage.value.trim()
+async function sendMessage() {
   if (!canSend.value) return
-  newMessage.value = ''
-  chatStore.sendMessage(content, medicalMode.value ? drugName.value.trim() : null)
+  const content = newMessage.value.trim()
+  const drug = drugName.value.trim()
+  if (medicalMode.value && !drug) {
+    fieldErrors.value = { drug: 'نام دارو را وارد کنید.' }
+    return
+  }
+  fieldErrors.value = {}
+  waitingDrug.value = medicalMode.value
+  if (!medicalMode.value) newMessage.value = ''
+  const result = await chatStore.sendMessage(content, medicalMode.value ? drug : null)
+  waitingDrug.value = false
+  if (!medicalMode.value) return
+  if (result?.ok) newMessage.value = ''
+  else fieldErrors.value = result?.fieldErrors || {}
+}
+function clearFieldError(field) {
+  if (fieldErrors.value[field]) fieldErrors.value = { ...fieldErrors.value, [field]: '' }
+}
+function applySuggestion(question) {
+  newMessage.value = question
+  messageInput.value?.focus()
 }
 function formatTime(date) {
   return new Date(date).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
@@ -112,6 +151,7 @@ watch(() => [chatStore.isOpen, chatStore.isMinimized, chatStore.currentMessages.
 .chat-prompts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .chat-prompt { display: flex; text-align: start; align-items: center; gap: .45rem; min-height: 3.2rem; padding: .65rem; border: 1px solid var(--color-gray-300); border-radius: .75rem; background: white; font-size: .78rem; font-weight: 600; }
 .chat-prompt:hover, .chat-link:hover { border-color: var(--color-brand-500); background: var(--color-brand-50); }
+.chat-link:disabled { opacity: .5; }
 .chat-link[aria-pressed="true"] { outline: 2px solid var(--color-brand-500); outline-offset: 1px; }
 .chat-link { display: inline-flex; align-items: center; gap: .3rem; padding: .4rem .55rem; background: var(--color-brand-50); border: 1px solid var(--color-brand-200); border-radius: .5rem; color: var(--color-brand-500); font-size: .75rem; font-weight: 700; }
 .chat-footer { flex: 0 0 auto; padding: .8rem 1rem max(.7rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-gray-200); background: white; }

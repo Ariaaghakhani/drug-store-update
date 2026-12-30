@@ -1,5 +1,5 @@
 <template>
-  <section v-if="status !== 'unavailable' && (status !== 'ready' || categories.length > 0) && categoryIds?.length !== 0" aria-labelledby="product-categories-heading" class="py-12" :class="alternate ? 'bg-gray-50 dark:bg-gray-900/50 rounded-3xl px-4 sm:px-6 lg:px-12 my-4' : ''">
+  <section v-if="status !== 'unavailable' && (status !== 'ready' || categories.length > 0) && categoryIds?.length !== 0" aria-labelledby="product-categories-heading" class="py-12" :class="alternate ? 'my-4 rounded-3xl bg-gray-50 px-4 sm:px-6 lg:px-12 dark:bg-gray-900/50' : ''">
     <div class="mb-8 flex items-center justify-between gap-4">
       <h2 id="product-categories-heading" class="text-2xl font-black text-gray-900 lg:text-3xl dark:text-white">دسته‌بندی <span class="text-brand-500 dark:text-brand-400">محصولات</span></h2>
       <UButton color="neutral" variant="soft" trailing-icon="i-heroicons-arrow-left" to="/medications" class="shrink-0">مشاهده همه</UButton>

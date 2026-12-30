@@ -9,6 +9,7 @@
 
     <UContainer>
       <HomeSections />
+      <HomeServiceStrip />
     </UContainer>
   </div>
 </template>

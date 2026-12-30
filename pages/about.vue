@@ -1,6 +1,6 @@
 <template>
-  <InfoPage title="درباره ما" icon="i-heroicons-building-storefront">
-    <div class="mx-auto max-w-4xl">
+  <InfoPage title="درباره ما" accent="درباره" icon="i-heroicons-building-storefront">
+    <div>
       <div class="relative">
         <Transition name="sk">
           <div v-if="loading" key="skeleton" class="space-y-3">
@@ -18,27 +18,31 @@
             </section>
 
             <div v-if="about.mission || about.vision" class="grid sm:grid-cols-2 gap-4">
-              <UCard v-if="about.mission">
-                <h2 class="font-bold text-gray-900 dark:text-white mb-2">مأموریت ما</h2>
+              <section v-if="about.mission" class="rounded-2xl border border-brand-100 bg-brand-50 p-5 dark:border-brand-900 dark:bg-brand-900/30">
+                <h2 class="mb-2 flex items-center gap-2 font-black text-brand-900 dark:text-brand-100"><UIcon name="i-heroicons-flag" class="size-5" aria-hidden="true" />مأموریت ما</h2>
                 <InfoText :text="htmlToText(about.mission)" />
-              </UCard>
-              <UCard v-if="about.vision">
-                <h2 class="font-bold text-gray-900 dark:text-white mb-2">چشم‌انداز</h2>
+              </section>
+              <section v-if="about.vision" class="rounded-2xl border border-brand-100 bg-brand-50 p-5 dark:border-brand-900 dark:bg-brand-900/30">
+                <h2 class="mb-2 flex items-center gap-2 font-black text-brand-900 dark:text-brand-100"><UIcon name="i-heroicons-eye" class="size-5" aria-hidden="true" />چشم‌انداز</h2>
                 <InfoText :text="htmlToText(about.vision)" />
-              </UCard>
+              </section>
             </div>
 
-            <UCard v-if="contactRows.length">
-              <h2 class="font-bold text-gray-900 dark:text-white mb-3">راه‌های ارتباطی</h2>
-              <ul class="space-y-2 text-sm">
-                <li v-for="row in contactRows" :key="row.icon" class="flex items-start gap-2">
-                  <UIcon :name="row.icon" class="w-5 h-5 text-brand-500 dark:text-brand-400 flex-shrink-0" />
-                  <a v-if="row.href" :href="row.href" class="text-gray-700 dark:text-gray-300 hover:underline" dir="auto">{{ row.text }}</a>
-                  <span v-else class="text-gray-700 dark:text-gray-300 whitespace-pre-line">{{ row.text }}</span>
+            <section v-if="contactRows.length" aria-labelledby="about-contact-heading" class="space-y-4">
+              <h2 id="about-contact-heading" class="text-lg font-black text-gray-900 dark:text-white">راه‌های <span class="text-brand-500 dark:text-brand-400">ارتباطی</span></h2>
+              <ul class="grid gap-3 sm:grid-cols-2">
+                <li v-for="row in contactRows" :key="row.icon" class="flex items-start gap-3 rounded-2xl border border-gray-200 bg-white p-4 text-sm dark:border-gray-800 dark:bg-gray-900">
+                  <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">
+                    <UIcon :name="row.icon" class="size-5" aria-hidden="true" />
+                  </span>
+                  <span class="min-w-0 space-y-0.5">
+                    <span class="block text-xs text-gray-500 dark:text-gray-400">{{ row.label }}</span>
+                    <a v-if="row.href" :href="row.href" class="block break-words font-bold text-gray-900 hover:text-brand-700 dark:text-white dark:hover:text-brand-300" dir="auto">{{ row.text }}</a>
+                    <span v-else class="block whitespace-pre-line break-words font-bold text-gray-900 dark:text-white">{{ row.text }}</span>
+                  </span>
                 </li>
               </ul>
-              <UButton to="/contact" color="primary" class="mt-4" icon="i-heroicons-envelope">تماس با ما</UButton>
-            </UCard>
+            </section>
           </div>
 
           <div v-else key="empty" class="text-center py-16">
@@ -64,13 +68,13 @@ const contactRows = computed(() => {
   const a = about.value
   if (!a) return []
   return [
-    a.contactPhone && { icon: 'i-heroicons-phone', text: a.contactPhone, href: `tel:${a.contactPhone}` },
-    a.contactEmail && { icon: 'i-heroicons-envelope', text: a.contactEmail, href: `mailto:${a.contactEmail}` },
-    a.address && { icon: 'i-heroicons-map-pin', text: a.address },
-    a.workingHours && { icon: 'i-heroicons-clock', text: a.workingHours },
-    a.instagram && { icon: 'i-heroicons-camera', text: a.instagram },
-    a.telegram && { icon: 'i-heroicons-paper-airplane', text: a.telegram },
-    a.whatsapp && { icon: 'i-heroicons-chat-bubble-left-right', text: a.whatsapp },
+    a.contactPhone && { icon: 'i-heroicons-phone', label: 'تلفن', text: a.contactPhone, href: `tel:${a.contactPhone}` },
+    a.contactEmail && { icon: 'i-heroicons-envelope', label: 'ایمیل', text: a.contactEmail, href: `mailto:${a.contactEmail}` },
+    a.address && { icon: 'i-heroicons-map-pin', label: 'نشانی', text: a.address },
+    a.workingHours && { icon: 'i-heroicons-clock', label: 'ساعت کاری', text: a.workingHours },
+    a.instagram && { icon: 'i-heroicons-camera', label: 'اینستاگرام', text: a.instagram },
+    a.telegram && { icon: 'i-heroicons-paper-airplane', label: 'تلگرام', text: a.telegram },
+    a.whatsapp && { icon: 'i-heroicons-chat-bubble-left-right', label: 'واتس‌اپ', text: a.whatsapp },
   ].filter(Boolean)
 })
 

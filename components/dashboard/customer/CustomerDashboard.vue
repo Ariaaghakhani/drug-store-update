@@ -1,5 +1,24 @@
 <template>
   <div class="space-y-4">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-xl font-black text-gray-900 dark:text-white">
+          داشبورد <span class="text-brand-500 dark:text-brand-400">من</span>
+        </h1>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">سفارش‌ها، نسخه‌ها و خریدهای تکراری شما</p>
+      </div>
+      <nav aria-label="دسترسی سریع" class="flex flex-wrap gap-2">
+        <UButton v-if="prescriptionEnabled" to="/panel/prescriptions/new" color="primary" icon="i-heroicons-document-plus">
+          ثبت نسخه
+        </UButton>
+        <UButton to="/medications" color="neutral" variant="soft" icon="i-heroicons-magnifying-glass">
+          خرید محصولات
+        </UButton>
+      </nav>
+    </div>
+
+    <DashboardShortcuts customer />
+
     <DashboardStats
       :pending-count="stats?.pendingCount ?? 0"
       :completed-count="stats?.completedCount ?? 0"
@@ -40,6 +59,7 @@ import { useCartStore } from '@/stores/cart'
 const cartStore = useCartStore()
 const router = useRouter()
 const toast = useToast()
+const { prescriptionEnabled } = useStoreProfile()
 
 const {
   stats,
@@ -66,6 +86,6 @@ const handleTrackOrder = () => {
 }
 
 const handleUploadPrescription = () => {
-  router.push('/panel/orders')
+  router.push('/panel/prescriptions/new')
 }
 </script>
